@@ -1,4 +1,4 @@
-﻿import { createHmac, randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { normalizePath } from '../../services/game-engine/security/verifySignature.js';
 
 export async function callEngine(path, payload) {
@@ -11,7 +11,8 @@ export async function callEngine(path, payload) {
   const message = ['POST', cleanPath, timestamp, nonce, body].join('\n');
   const signature = createHmac('sha256', secret).update(message).digest('hex');
 
-  const res = await fetch(${process.env.ENGINE_URL}, {
+  const baseUrl = String(process.env.ENGINE_URL || '').replace(/\/+$/, '');
+  const res = await fetch(`${baseUrl}${cleanPath}`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
