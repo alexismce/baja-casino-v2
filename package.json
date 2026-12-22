@@ -1,0 +1,21 @@
+﻿{
+  "name": "lucky-lounge-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gateway": "node apps/web-gateway/server.js",
+    "engine": "node services/game-engine/server.js",
+    "worker": "node services/worker/worker.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.13.0",
+    "redis": "^4.7.0",
+    "socket.io": "^4.8.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
