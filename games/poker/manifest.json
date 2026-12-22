@@ -1,0 +1,19 @@
+{
+  "id": "poker",
+  "title": "Baja Hold'em (Local Demo)",
+  "version": "0.1.0-demo",
+  "category": "table",
+  "entry": "./index.js",
+  "demoOnly": true,
+  "demoNotice": "Local simulation only — server-authoritative deck, turns, and showdown pending.",
+  "ui": {
+    "themeClass": "stage--poker",
+    "dockMode": "table_bet",
+    "primaryAction": "deal",
+    "supportsMultiplayer": false
+  },
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
+}
