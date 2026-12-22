@@ -1,0 +1,23 @@
+{
+  "id": "candy-cluster",
+  "title": "Candy Cluster",
+  "version": "1.0.0",
+  "category": "match3",
+  "entry": "./index.js",
+  "stylesheet": "./theme.css",
+  "ui": {
+    "themeClass": "stage--candy",
+    "dockMode": "puzzle_bet",
+    "primaryAction": "swap",
+    "supportsMultiplayer": false
+  },
+  "display": {
+    "rows": 6,
+    "columns": 6,
+    "gemTypes": 6
+  },
+  "economy": {
+    "currency": "VC",
+    "creditMode": "per_move_or_cascade"
+  }
+}
