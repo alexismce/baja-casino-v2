@@ -386,10 +386,12 @@ test('concurrent duplicate requests serialize through transaction lock', async (
         }
         return new MockQueryResult([], 0);
       }
-      if (upper.includes('INSERT') && upper.includes('GAME_ROUNDS')) {
+      if (upper.includes('GAME_ROUNDS') && upper.includes('INSERT')) {
+        const requestHash = params.find((p) => typeof p === 'string' && /^[a-f0-9]{64}$/i.test(p)) ?? params[5];
+        const rawResult = params.find((p) => typeof p === 'string' && p.trim().startsWith('{')) ?? params[8];
         storedRound = {
-          requestHash: params[5],
-          result: typeof params[8] === 'string' ? JSON.parse(params[8]) : params[8]
+          requestHash,
+          result: typeof rawResult === 'string' ? JSON.parse(rawResult) : rawResult
         };
         return new MockQueryResult([], 1);
       }
