@@ -1,10 +1,13 @@
-﻿import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
 const MAX_AGE = 30_000;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export function normalizePath(urlOrPath) {
   const i = urlOrPath.indexOf('?');
   return i === -1 ? urlOrPath : urlOrPath.slice(0, i);
 }
+
 export async function verifySignature(req, pool) {
   const secret = process.env.INTERNAL_ENGINE_SECRET;
   if (!secret || secret.length < 32) throw new Error('Engine secret not configured');
@@ -18,6 +21,9 @@ export async function verifySignature(req, pool) {
   const expected = createHmac('sha256', secret).update(message).digest();
   const received = Buffer.from(signature, 'hex');
   if (expected.length !== received.length || !timingSafeEqual(expected, received)) return false;
-  const res = await pool.query('INSERT INTO engine_nonces (nonce) VALUES () ON CONFLICT DO NOTHING RETURNING nonce', [nonce]);
+  const res = await pool.query(
+    'INSERT INTO engine_nonces (nonce) VALUES ($1) ON CONFLICT DO NOTHING RETURNING nonce',
+    [nonce]
+  );
   return res.rowCount === 1;
 }

@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import pg from 'pg';
 import { verifySignature } from './security/verifySignature.js';
 import { executeAction } from './wallet/transaction.js';
@@ -51,12 +51,17 @@ app.post('/internal/actions', async (req, res) => {
 app.post('/internal/wallet', async (req, res) => {
   const { userId } = req.body ?? {};
   if (!UUID_V4.test(userId)) return res.status(400).json({ error: 'INVALID_USER' });
-  const r = await pool.query(
-    "SELECT w.balance FROM wallets w JOIN users u ON u.id = w.user_id WHERE w.user_id =  AND u.status = 'active'",
-    [userId]
-  );
-  if (!r.rowCount) return res.status(404).json({ error: 'WALLET_NOT_FOUND' });
-  res.json({ balance: Number(r.rows[0].balance) });
+  try {
+    const r = await pool.query(
+      "SELECT w.balance FROM wallets w JOIN users u ON u.id = w.user_id WHERE w.user_id = $1 AND u.status = 'active'",
+      [userId]
+    );
+    if (!r.rowCount) return res.status(404).json({ error: 'WALLET_NOT_FOUND' });
+    res.json({ balance: Number(r.rows[0].balance) });
+  } catch (err) {
+    console.error('internal/wallet failed:', err);
+    res.status(500).json({ error: 'WALLET_LOOKUP_FAILED' });
+  }
 });
 
 app.listen(Number(process.env.PORT || 4000), '::', () => {
