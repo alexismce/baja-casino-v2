@@ -1,0 +1,44 @@
+{
+  "pageBackgrounds": {
+    "lobby": "/assets/lounge-kit/backgrounds/bg_lobby_floor.webp",
+    "catalog": "/assets/lounge-kit/backgrounds/bg_lobby_floor.webp",
+    "tables": "/assets/lounge-kit/backgrounds/bg_vip_hall.webp",
+    "vip": "/assets/lounge-kit/backgrounds/bg_vip_hall.webp"
+  },
+  "banners": {
+    "lobby": "/assets/lounge-kit/banners/banner_roulette_hero.webp",
+    "vip": "/assets/lounge-kit/banners/banner_roulette_hero.webp"
+  },
+  "slotVariants": [
+    {
+      "id": "slot_lucky_slots",
+      "name": "Lucky Slots",
+      "thumb": "/assets/lounge-kit/variants/slot_lucky_slots.webp"
+    },
+    {
+      "id": "slot_jungle_temple",
+      "name": "Jungle Temple",
+      "thumb": "/assets/lounge-kit/variants/slot_jungle_temple.webp"
+    },
+    {
+      "id": "slot_solar_temple",
+      "name": "Solar Temple",
+      "thumb": "/assets/lounge-kit/variants/slot_solar_temple.webp"
+    },
+    {
+      "id": "slot_asgard_thunder",
+      "name": "Asgard Thunder",
+      "thumb": "/assets/lounge-kit/variants/slot_asgard_thunder.webp"
+    },
+    {
+      "id": "slot_neon_royale",
+      "name": "Neon Royale",
+      "thumb": "/assets/lounge-kit/variants/slot_neon_royale.webp"
+    },
+    {
+      "id": "slot_high_roller_cards",
+      "name": "High Roller Cards",
+      "thumb": "/assets/lounge-kit/variants/slot_high_roller_cards.webp"
+    }
+  ]
+}
