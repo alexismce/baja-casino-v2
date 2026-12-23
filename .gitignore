@@ -36,3 +36,10 @@ public/assets/lounge-kit/**/*.webp
 
 # Operator patterns
 .DS_Store
+# Scratch test output logs
+test*.txt
+final-*.txt
+new-test*.txt
+all-tests.txt
+verify-sig-out*.txt
+summary.txt

@@ -156,61 +156,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       window.__bajaWalletDomBound = true;
     }
 
-    const catalogEl = doc?.querySelector?.('#game-catalog');
-    const renderCatalogCards = (entries = []) => {
-      if (!catalogEl) return;
-      catalogEl.replaceChildren();
-      for (const entry of entries) {
-        const id = entry?.gameId ?? entry?.id;
-        if (!id) continue;
-        const isDemo = entry?.mode === 'demoOnly' || entry?.demoOnly === true;
-
-        const btn = doc.createElement('button');
-        btn.type = 'button';
-        btn.className = 'catalog-item';
-        btn.dataset.gameId = id;
-
-        const title = doc.createElement('span');
-        title.className = 'catalog-title';
-        title.textContent = entry?.title ?? id;
-        btn.appendChild(title);
-
-        if (isDemo) {
-          const tag = doc.createElement('span');
-          tag.className = 'catalog-tag';
-          tag.textContent = 'DEMO';
-          btn.appendChild(tag);
-        }
-
-        btn.addEventListener('click', () => {
-          void gameHost.mount?.(id, { dockEl: doc.querySelector('#game-dock') });
-        });
-        catalogEl.appendChild(btn);
-      }
-    };
-
-    void (async () => {
-      try {
-        const res = await fetch('/api/wallet', { credentials: 'same-origin' });
-        if (res.ok) {
-          const data = await res.json();
-          if (typeof data?.balance === 'number') {
-            walletStore.sync({ balance: data.balance });
-          }
-        }
-      } catch {
-        // Sin sesión o preview local
-      }
-
-      try {
-        const entries = await loadGameCatalog({
-          fetcher: (url) => fetch(url, { credentials: 'same-origin' })
-        });
-        renderCatalogCards(entries);
-      } catch {
-        // Fallback ya manejado arriba
-      }
-    })();
+    // --- Catálogo: delegar render a suite-shell.js para evitar doble render ---
+    // initSuiteShell ya tiene search/filter chips y el handler baja:select-game
+    // con fallback a window.BajaGameHost.mount. Solo mantenemos el host bridge;
+    // el render UI y el observer de wallet los administra suite-shell.
 
     window.__bajaGameHostInstalled = true;
   }

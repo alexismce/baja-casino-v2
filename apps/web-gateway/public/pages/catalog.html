@@ -15,12 +15,12 @@
         <h1 class="brand-title">Catálogo de Juegos</h1>
       </div>
       <nav class="lounge-nav" aria-label="Suite">
-        <a href="/">Inicio</a>
-        <a href="/lobby">Lobby</a>
-        <a href="/catalog">Catálogo</a>
-        <a href="/tables">Mesas</a>
-        <a href="/vip">VIP</a>
-        <a href="/legal">18+ / VC</a>
+        <a href="/" class="btn btn-secondary">Inicio</a>
+        <a href="/lobby" class="btn btn-secondary">Lobby</a>
+        <a href="/catalog" class="btn btn-secondary">Catálogo</a>
+        <a href="/tables" class="btn btn-secondary">Mesas</a>
+        <a href="/vip" class="btn btn-secondary">VIP</a>
+        <a href="/legal" class="btn btn-secondary">18+ / VC</a>
       </nav>
       <div id="demo-only-banner" data-demo-only-badge class="demo-badge">VIRTUAL CREDITS ONLY (VC) · 18+</div>
       <div class="wallet-plaque lounge-balance" aria-live="polite">
@@ -28,14 +28,59 @@
         <strong id="wallet-balance" class="wallet-value">0</strong>
       </div>
     </header>
-    <main class="suite-main" data-route="catalog">
-      <section class="welcome-hero">
-        <span class="welcome-pill">Gabinetes · GameHost</span>
-        <h2 class="welcome-title">Catálogo de Juegos</h2>
-        <div id="suite-route-mount" class="suite-route-mount"></div>
+
+    <main class="lounge-grid">
+      <section class="stage-panel">
+        <div class="welcome-hero">
+          <span class="welcome-pill">Gabinetes · GameHost</span>
+          <h2 class="welcome-title">Catálogo de Juegos</h2>
+          <p class="welcome-subtitle">
+            Navega por el catálogo completo, filtra por categoría y selecciona un
+            cartucho para jugar en modo virtual de créditos.
+          </p>
+          <div class="welcome-actions" style="justify-content: center; margin-top: 16px;">
+            <a href="/lobby" class="btn btn-secondary">Regresar al Lobby</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="rail-panel" id="game-catalog">
+        <h2 class="card-block-heading">Catálogo <span class="lounge-mono">VC</span></h2>
+
+        <div class="catalog-tools">
+          <input
+            id="catalog-search"
+            type="search"
+            class="catalog-search"
+            placeholder="Buscar juego o proveedor..."
+            autocomplete="off"
+          />
+          <div class="catalog-filters" role="group" aria-label="Categorías">
+            <button type="button" class="filter-chip is-active" data-filter="all">Todos</button>
+            <button type="button" class="filter-chip" data-filter="slots">Slots</button>
+            <button type="button" class="filter-chip" data-filter="tables">Mesas</button>
+            <button type="button" class="filter-chip" data-filter="demo">Demo</button>
+          </div>
+        </div>
+
+        <div class="catalog-list" id="game-catalog-list">
+          <!-- Cards injected by suite-shell.js -->
+          <p class="log-feed" style="grid-auto-rows: min-content;">
+            <span class="muted-placeholder">
+              Selecciona un filtro arriba para ver los cartuchos disponibles.
+            </span>
+          </span>
+        </div>
       </section>
     </main>
   </div>
-  <script type="module" src="/core/suite-router.js"></script>
+
+  <script type="module">
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
+    } else {
+      import('/core/suite-shell.js').then(m => m.initSuiteShell());
+    }
+  </script>
 </body>
 </html>

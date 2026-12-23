@@ -15,12 +15,12 @@
         <h1 class="brand-title">Sala de Mesas</h1>
       </div>
       <nav class="lounge-nav" aria-label="Suite">
-        <a href="/">Inicio</a>
-        <a href="/lobby">Lobby</a>
-        <a href="/catalog">Catálogo</a>
-        <a href="/tables">Mesas</a>
-        <a href="/vip">VIP</a>
-        <a href="/legal">18+ / VC</a>
+        <a href="/" class="btn btn-secondary">Inicio</a>
+        <a href="/lobby" class="btn btn-secondary">Lobby</a>
+        <a href="/catalog" class="btn btn-secondary">Catálogo</a>
+        <a href="/tables" class="btn btn-secondary">Mesas</a>
+        <a href="/vip" class="btn btn-secondary">VIP</a>
+        <a href="/legal" class="btn btn-secondary">18+ / VC</a>
       </nav>
       <div id="demo-only-banner" data-demo-only-badge class="demo-badge">VIRTUAL CREDITS ONLY (VC) · 18+</div>
       <div class="wallet-plaque lounge-balance" aria-live="polite">
@@ -28,14 +28,59 @@
         <strong id="wallet-balance" class="wallet-value">0</strong>
       </div>
     </header>
-    <main class="suite-main" data-route="tables">
-      <section class="welcome-hero">
-        <span class="welcome-pill">Fieltro Verde · VC</span>
-        <h2 class="welcome-title">Sala de Mesas</h2>
-        <div id="suite-route-mount" class="suite-route-mount"></div>
+
+    <main class="lounge-grid">
+      <section class="stage-panel">
+        <div class="welcome-hero">
+          <span class="welcome-pill">Fieltro Verde · VC</span>
+          <h2 class="welcome-title">Sala de Mesas</h2>
+          <p class="welcome-subtitle">
+            Clásicos de casino en modo virtual de créditos. Próximamente: Blackjack,
+            Ruleta y Póker en mesas con límites variables.
+          </p>
+          <div class="welcome-actions" style="justify-content: center; margin-top: 16px;">
+            <a href="/lobby" class="btn btn-secondary">Regresar al Lobby</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="rail-panel">
+        <div class="card-block">
+          <h2>Mesas Disponibles <span class="lounge-mono">VC</span></h2>
+          <p>
+            El modo de mesa está en desarrollo. Las siguientes categorías
+            estarán disponibles en la próxima actualización:
+          </p>
+          <ul>
+            <li>♠ <strong>Blackjack VC</strong> — 21 puntos clásico</li>
+            <li>♦ <strong>Ruleta VC</strong> — Apuesta a números o colores</li>
+            <li>♣ <strong>Póker VC</strong> — Modo demo y torneos</li>
+            <li>♥ <strong>Baccarat VC</strong> — Tarjeta comparativa</li>
+          </ul>
+          <p class="muted-note">
+            Mantén el control: todas las sesiones son Virtual Credits Only (VC).
+          </p>
+        </div>
+
+        <div class="card-block">
+          <h2>Etiqueta de Mesa <span class="lounge-mono">VC</span></h2>
+          <ol>
+            <li>Respetar los límites de apuesta VC</li>
+            <li>Esperar tu turno antes de actuar</li>
+            <li>Mantener la cordialidad con otros jugadores</li>
+            <li>No persseguir pérdidas — el VC no tiene valor real</li>
+          </ol>
+        </div>
       </section>
     </main>
   </div>
-  <script type="module" src="/core/suite-router.js"></script>
+
+  <script type="module">
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
+    } else {
+      import('/core/suite-shell.js').then(m => m.initSuiteShell());
+    }
+  </script>
 </body>
 </html>

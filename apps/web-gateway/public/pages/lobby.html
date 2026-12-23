@@ -14,13 +14,13 @@
         <span class="brand-eyebrow">Baja Casino</span>
         <h1 class="brand-title">Salón Privado</h1>
       </div>
-      <nav class="lounge-nav" aria-label="Suite">
-        <a href="/">Inicio</a>
-        <a href="/lobby">Lobby</a>
-        <a href="/catalog">Catálogo</a>
-        <a href="/tables">Mesas</a>
-        <a href="/vip">VIP</a>
-        <a href="/legal">18+ / VC</a>
+      <nav class="lounge-nav" aria-label="Suite principal">
+        <a href="/" class="btn btn-secondary">Inicio</a>
+        <a href="/lobby" class="btn btn-secondary">Lobby</a>
+        <a href="/catalog" class="btn btn-secondary">Catálogo</a>
+        <a href="/tables" class="btn btn-secondary">Mesas</a>
+        <a href="/vip" class="btn btn-secondary">VIP</a>
+        <a href="/legal" class="btn btn-secondary">18+ / VC</a>
       </nav>
       <div id="demo-only-banner" data-demo-only-badge class="demo-badge">VIRTUAL CREDITS ONLY (VC) · 18+</div>
       <div class="wallet-plaque lounge-balance" aria-live="polite">
@@ -28,14 +28,71 @@
         <strong id="wallet-balance" class="wallet-value">0</strong>
       </div>
     </header>
-    <main class="suite-main" data-route="lobby">
-      <section class="welcome-hero">
-        <span class="welcome-pill">Piso Principal · VC</span>
-        <h2 class="welcome-title">Salón Privado</h2>
-        <div id="suite-route-mount" class="suite-route-mount"></div>
+
+    <main class="lounge-grid">
+      <section class="stage-panel">
+        <div class="welcome-hero">
+          <span class="welcome-pill">Piso Principal · VC</span>
+          <h2 class="welcome-title">Salón Privado</h2>
+          <p class="welcome-subtitle">
+            Selecciona un cartucho de abajo o explora el catálogo de juegos disponibles.
+          </p>
+          <div class="welcome-actions">
+            <a href="#catalog-panel" class="btn btn-primary">Ver Catálogo</a>
+            <a href="#tables-section" class="btn btn-secondary">Mesas de Juego</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="rail-panel" id="catalog-panel">
+        <h2 class="card-block-heading">Catálogo <span class="lounge-mono">VC</span></h2>
+
+        <div class="catalog-tools">
+          <input
+            id="catalog-search"
+            type="search"
+            class="catalog-search"
+            placeholder="Buscar juego..."
+            autocomplete="off"
+          />
+          <div class="catalog-filters" role="group" aria-label="Categorías">
+            <button type="button" class="filter-chip is-active" data-filter="all">Todos</button>
+            <button type="button" class="filter-chip" data-filter="slots">Slots</button>
+            <button type="button" class="filter-chip" data-filter="tables">Mesas</button>
+            <button type="button" class="filter-chip" data-filter="demo">Demo</button>
+          </div>
+        </div>
+
+        <div class="catalog-list" id="game-catalog">
+          <!-- Cards injected by suite-shell.js or main.js -->
+          <p class="log-feed" style="grid-auto-rows: min-content;">
+            <span class="muted-placeholder">Selecciona un filtro arriba para ver juegos.</span>
+          </span>
+        </div>
+      </section>
+
+      <section class="card-block" id="tables-section">
+        <h2>Sala de Mesas <span class="lounge-mono">VC</span></h2>
+        <p>
+          Las mesas de cartas y ruleta estarán disponibles próximamente. El
+          catálogo actual incluye tragamonedas y juegos de estilo casino.
+        </p>
+        <ul>
+          <li>Blackjack VC — próximamente</li>
+          <li>Ruleta VC — próximamente</li>
+          <li>Póker VC — modo demo</li>
+        </ul>
       </section>
     </main>
   </div>
-  <script type="module" src="/core/suite-router.js"></script>
+
+  <script type="module">
+    // Inicializar suite-shell si está disponible, de lo contrario usar el bridge de main.js
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
+    } else {
+      import('/core/suite-shell.js').then(m => m.initSuiteShell());
+    }
+  </script>
 </body>
 </html>

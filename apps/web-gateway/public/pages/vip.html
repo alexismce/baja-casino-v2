@@ -14,13 +14,13 @@
         <span class="brand-eyebrow">Baja Casino</span>
         <h1 class="brand-title">Club VIP</h1>
       </div>
-      <nav class="lounge-nav" aria-label="Suite">
-        <a href="/">Inicio</a>
-        <a href="/lobby">Lobby</a>
-        <a href="/catalog">Catálogo</a>
-        <a href="/tables">Mesas</a>
-        <a href="/vip">VIP</a>
-        <a href="/legal">18+ / VC</a>
+      <nav class="lounge-nav" aria-label="Suite VIP">
+        <a href="/" class="btn btn-secondary">Inicio</a>
+        <a href="/lobby" class="btn btn-secondary">Lobby</a>
+        <a href="/catalog" class="btn btn-secondary">Catálogo</a>
+        <a href="/tables" class="btn btn-secondary">Mesas</a>
+        <a href="/vip" class="btn btn-secondary active">VIP</a>
+        <a href="/legal" class="btn btn-secondary">18+ / VC</a>
       </nav>
       <div id="demo-only-banner" data-demo-only-badge class="demo-badge">VIRTUAL CREDITS ONLY (VC) · 18+</div>
       <div class="wallet-plaque lounge-balance" aria-live="polite">
@@ -28,14 +28,57 @@
         <strong id="wallet-balance" class="wallet-value">0</strong>
       </div>
     </header>
-    <main class="suite-main" data-route="vip">
-      <section class="welcome-hero">
-        <span class="welcome-pill">Membresía Virtual</span>
-        <h2 class="welcome-title">Club VIP</h2>
-        <div id="suite-route-mount" class="suite-route-mount"></div>
+
+    <main class="lounge-grid">
+      <section class="stage-panel">
+        <div class="welcome-hero">
+          <span class="welcome-pill">Membresía Virtual</span>
+          <h2 class="welcome-title">Club VIP</h2>
+          <p class="welcome-subtitle">
+            Acceso exclusivo a juegos de alto límite, promociones personalizadas
+            y servicio preferencial en modo Virtual Credits.
+          </p>
+          <div class="welcome-actions" style="justify-content: center; margin-top: 16px;">
+            <a href="/lobby" class="btn btn-secondary">Regresar al Lobby</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="rail-panel">
+        <div class="card-block">
+          <h2>Beneficios VIP <span class="lounge-mono">VC</span></h2>
+          <ul>
+            <li>Límites de apuesta elevados</li>
+            <li>Gestor de cuenta personalizado</li>
+            <li>Promociones y bonos exclusivos</li>
+            <li>Retiros prioritarios (modo demo)</li>
+            <li>Invitaciones a eventos virtuales</li>
+          </ul>
+        </div>
+
+        <div class="card-block">
+          <h2>Niveles VIP <span class="lounge-mono">VC</span></span></h2>
+          <p>
+            El progreso se mide en créditos virtuales acumulados y tiempo
+            de juego activo.
+          </p>
+          <ul class="vip-levels">
+            <li class="level-bronze">Bronze — Acceso básico</li>
+            <li class="level-silver">Silver — Funciones mejoradas</li>
+            <li class="level-gold">Gold — VIP completo</li>
+            <li class="level-platinum">Platino — Elite</li>
+          </ul>
+        </div>
       </section>
     </main>
   </div>
-  <script type="module" src="/core/suite-router.js"></script>
+
+  <script type="module">
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
+    } else {
+      import('/core/suite-shell.js').then(m => m.initSuiteShell());
+    }
+  </script>
 </body>
 </html>

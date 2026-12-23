@@ -14,13 +14,13 @@
         <span class="brand-eyebrow">Baja Casino</span>
         <h1 class="brand-title">Créditos Virtuales y 18+</h1>
       </div>
-      <nav class="lounge-nav" aria-label="Suite">
-        <a href="/">Inicio</a>
-        <a href="/lobby">Lobby</a>
-        <a href="/catalog">Catálogo</a>
-        <a href="/tables">Mesas</a>
-        <a href="/vip">VIP</a>
-        <a href="/legal">18+ / VC</a>
+      <nav class="lounge-nav" aria-label="Suite legal">
+        <a href="/" class="btn btn-secondary">Inicio</a>
+        <a href="/lobby" class="btn btn-secondary">Lobby</a>
+        <a href="/catalog" class="btn btn-secondary">Catálogo</a>
+        <a href="/tables" class="btn btn-secondary">Mesas</a>
+        <a href="/vip" class="btn btn-secondary">VIP</a>
+        <a href="/legal" class="btn btn-secondary active">18+ / VC</a>
       </nav>
       <div id="demo-only-banner" data-demo-only-badge class="demo-badge">VIRTUAL CREDITS ONLY (VC) · 18+</div>
       <div class="wallet-plaque lounge-balance" aria-live="polite">
@@ -28,14 +28,77 @@
         <strong id="wallet-balance" class="wallet-value">0</strong>
       </div>
     </header>
-    <main class="suite-main" data-route="legal">
-      <section class="welcome-hero">
-        <span class="welcome-pill">Cumplimiento · Demo</span>
-        <h2 class="welcome-title">Créditos Virtuales y 18+</h2>
-        <div id="suite-route-mount" class="suite-route-mount"></div>
+
+    <main class="lounge-grid">
+      <section class="stage-panel">
+        <div class="welcome-hero">
+          <span class="welcome-pill">Cumplimiento · Demo</span>
+          <h2 class="welcome-title">Créditos Virtuales y 18+</h2>
+          <p class="welcome-subtitle">
+            Este sitio opera en modo Virtual Credits Only (VC). No se ofrecen
+            apuestas con dinero real, premios en efectivo ni transacciones
+ financieras de ningún tipo.
+          </p>
+          <div class="welcome-actions" style="justify-content: center; margin-top: 16px;">
+            <a href="/lobby" class="btn btn-secondary">Regresar al Lobby</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="rail-panel">
+        <div class="card-block">
+          <h2>Aviso Importante <span class="lounge-mono">VC</span></h2>
+          <p>
+            <strong>Baja Casino v2</strong> es una plataforma de entretenimiento
+            social en modo Virtual Credits (VC). Lo siguiente se aplica:
+          </p>
+          <ul>
+            <li>
+              <strong>Sin dinero real:</strong> Todos los saldos, apuestas y
+              premios son créditos virtuales con ningún valor financiero real.
+            </li>
+            <li>
+              <strong>Restricción etaria:</strong> Accesible únicamente por
+              personas mayores de 18 años. Se verifica la edad al ingresar.
+            </li>
+            <li>
+              <strong>No hay pagos:</strong> No se aceptan depósitos, retiros
+              ni transacciones financieras de ningún tipo.
+            </li>
+            <li>
+              <strong>Entretenimiento únicamente:</strong> La plataforma está
+              diseñada para diversión social en modo demo.
+            </li>
+          </ul>
+        </div>
+
+        <div class="card-block">
+          <h2>Responsabilidad <span class="lounge-mono">VC</span></h2>
+          <p>
+            Dado que este es un entorno Virtual Credits Only (VC), se recomienda
+            mantener hábitos saludables de entretenimiento:
+          </p>
+          <ul>
+            <li>Establecer límites de tiempo de juego</li>
+            <li>Recordar que los VC no tienen valor real</li>
+            <li>Tomar pausas regulares entre sesiones</li>
+            <li>Buscar ayuda si el entretenimiento se vuelve compulsivo</li>
+          </ul>
+          <p class="small-print">
+            <em>Para información sobre juego responsable con dinero real,
+            consulta organizaciones locales de apoyo.</em>
+          </p>
+        </div>
       </section>
     </main>
   </div>
-  <script type="module" src="/core/suite-router.js"></script>
+
+  <script type="module">
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
+    } else {
+      import('/core/suite-shell.js').then(m => m.initSuiteShell());
+    }
+  </script>
 </body>
 </html>

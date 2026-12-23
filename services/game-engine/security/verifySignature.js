@@ -21,6 +21,8 @@ export async function verifySignature(req, pool) {
   const expected = createHmac('sha256', secret).update(message).digest();
   const received = Buffer.from(signature, 'hex');
   if (expected.length !== received.length || !timingSafeEqual(expected, received)) return false;
+  // Replay prevention: INSERT ON CONFLICT (nonce is PRIMARY KEY). First use inserts
+  // and returns 1 row; replay (conflict) returns 0 rows and is rejected.
   const res = await pool.query(
     'INSERT INTO engine_nonces (nonce) VALUES ($1) ON CONFLICT DO NOTHING RETURNING nonce',
     [nonce]
