@@ -125,6 +125,24 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     window.GameRegistry = registry;
     window.GameHost = gameHost;
+
+    window.BajaGameHost = Object.freeze({
+      mount: (gameId) => {
+        if (typeof gameId !== 'string' || !gameId.trim()) return;
+        const dockEl = globalThis.document?.querySelector?.('#game-dock');
+        if (typeof gameHost.mount === 'function') {
+          return gameHost.mount(gameId, { dockEl });
+        }
+        if (typeof gameHost.loadGame === 'function') {
+          return gameHost.loadGame(gameId);
+        }
+      }
+    });
+
+    globalThis.addEventListener?.('baja:select-game', (ev) => {
+      const gameId = ev?.detail?.gameId;
+      if (gameId) void window.BajaGameHost.mount(gameId);
+    });
     const doc = globalThis.document;
     const walletBalanceEl = doc?.querySelector?.('#wallet-balance');
     if (walletBalanceEl && !window.__bajaWalletDomBound) {
