@@ -8,6 +8,60 @@
     {
       "id": "poker",
       "manifest": "/games/poker/manifest.json"
+    },
+    {
+      "id": "lucky-slots",
+      "title": "Lucky Slots",
+      "category": "slots",
+      "mode": "vc",
+      "demoOnly": true,
+      "thumb": "/assets/lounge-kit/variants/slot_lucky_slots.webp",
+      "theme": "classic"
+    },
+    {
+      "id": "jungle-temple",
+      "title": "Jungle Temple",
+      "category": "slots",
+      "mode": "vc",
+      "demoOnly": true,
+      "thumb": "/assets/lounge-kit/variants/slot_jungle_temple.webp",
+      "theme": "gold"
+    },
+    {
+      "id": "solar-temple",
+      "title": "Solar Temple",
+      "category": "slots",
+      "mode": "vc",
+      "demoOnly": true,
+      "thumb": "/assets/lounge-kit/variants/slot_solar_temple.webp",
+      "theme": "gold"
+    },
+    {
+      "id": "asgard-thunder",
+      "title": "Asgard Thunder",
+      "category": "slots",
+      "mode": "vc",
+      "demoOnly": true,
+      "thumb": "/assets/lounge-kit/variants/slot_asgard_thunder.webp",
+      "theme": "mythic"
+    },
+    {
+      "id": "neon-royale",
+      "title": "Neon Royale",
+      "category": "slots",
+      "mode": "vc",
+      "demoOnly": true,
+      "thumb": "/assets/lounge-kit/variants/slot_neon_royale.webp",
+      "theme": "neon"
+    },
+    {
+      "id": "high-roller-cards",
+      "title": "High Roller Cards",
+      "category": "tables",
+      "mode": "vc",
+      "demoOnly": true,
+      "thumb": "/assets/lounge-kit/variants/slot_high_roller_cards.webp",
+      "theme": "classic"
     }
   ]
 }
