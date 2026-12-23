@@ -6,11 +6,16 @@
   "mode": "demoOnly",
   "demoOnly": true,
   "entry": "./index.js",
-  "thumb": "/assets/lounge-kit/variants/slot_asgard_thunder.webp",
-  "theme": "mythic",
-  "primaryAction": "spin",
+  "thumb": "/assets/thumbs/slots/slot_thumb_02.png",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
+  },
+  "ui": {
+    "title": "Asgard Thunder",
+    "category": "slots",
+    "tag": "Mythic",
+    "thumb": "/assets/thumbs/slots/slot_thumb_02.png",
+    "primaryAction": "spin"
   }
 }

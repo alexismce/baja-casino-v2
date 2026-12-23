@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "schemaVersion": 1,
   "games": [
     {
       "id": "candy-cluster",
@@ -11,57 +11,27 @@
     },
     {
       "id": "lucky-slots",
-      "title": "Lucky Slots",
-      "category": "slots",
-      "mode": "vc",
-      "demoOnly": true,
-      "manifest": "/games/lucky-slots/manifest.json",
-      "thumb": "/assets/lounge-kit/variants/slot_lucky_slots.webp"
+      "manifest": "/games/lucky-slots/manifest.json"
     },
     {
       "id": "jungle-temple",
-      "title": "Jungle Temple",
-      "category": "slots",
-      "mode": "vc",
-      "demoOnly": true,
-      "manifest": "/games/jungle-temple/manifest.json",
-      "thumb": "/assets/lounge-kit/variants/slot_jungle_temple.webp"
+      "manifest": "/games/jungle-temple/manifest.json"
     },
     {
       "id": "solar-temple",
-      "title": "Solar Temple",
-      "category": "slots",
-      "mode": "vc",
-      "demoOnly": true,
-      "manifest": "/games/solar-temple/manifest.json",
-      "thumb": "/assets/lounge-kit/variants/slot_solar_temple.webp"
+      "manifest": "/games/solar-temple/manifest.json"
     },
     {
       "id": "asgard-thunder",
-      "title": "Asgard Thunder",
-      "category": "slots",
-      "mode": "vc",
-      "demoOnly": true,
-      "manifest": "/games/asgard-thunder/manifest.json",
-      "thumb": "/assets/lounge-kit/variants/slot_asgard_thunder.webp"
+      "manifest": "/games/asgard-thunder/manifest.json"
     },
     {
       "id": "neon-royale",
-      "title": "Neon Royale",
-      "category": "slots",
-      "mode": "vc",
-      "demoOnly": true,
-      "manifest": "/games/neon-royale/manifest.json",
-      "thumb": "/assets/lounge-kit/variants/slot_neon_royale.webp"
+      "manifest": "/games/neon-royale/manifest.json"
     },
     {
       "id": "high-roller-cards",
-      "title": "High Roller Cards",
-      "category": "tables",
-      "mode": "vc",
-      "demoOnly": true,
-      "manifest": "/games/high-roller-cards/manifest.json",
-      "thumb": "/assets/lounge-kit/variants/slot_high_roller_cards.webp"
+      "manifest": "/games/high-roller-cards/manifest.json"
     }
   ]
 }

@@ -6,11 +6,16 @@
   "mode": "demoOnly",
   "demoOnly": true,
   "entry": "./index.js",
-  "thumb": "/assets/lounge-kit/variants/slot_lucky_slots.webp",
-  "theme": "classic",
-  "primaryAction": "spin",
+  "thumb": "/assets/thumbs/slots/slot_thumb_14.png",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
+  },
+  "ui": {
+    "title": "Lucky Slots",
+    "category": "slots",
+    "tag": "Classic",
+    "thumb": "/assets/thumbs/slots/slot_thumb_14.png",
+    "primaryAction": "spin"
   }
 }

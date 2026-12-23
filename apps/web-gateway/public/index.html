@@ -1,112 +1,88 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Lucky Lounge — Baja Casino</title>
-  <link rel="stylesheet" href="/styles/lounge.css" />
-  <link rel="stylesheet" href="/styles/lounge-kit.css" />
+  <title>Baja Casino — Modern Lounge</title>
+  <link rel="stylesheet" href="/styles/home-modern.css" />
 </head>
 <body>
-  <div class="lounge-shell">
-    <header class="lounge-topbar">
-      <div class="brand-lockup">
-        <span class="brand-eyebrow">Baja Casino</span>
-        <h1 class="brand-title">Lucky Lounge</h1>
-      </div>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">BC</span>
+      <span>
+        <span class="brand-name">Baja Casino</span>
+        <span class="brand-sub">Virtual Credits Lounge</span>
+      </span>
+    </a>
 
-      <nav class="lounge-nav" aria-label="Navegación principal">
-        <a href="#welcome-hero" class="nav-link">Bienvenida</a>
-        <a href="#lounge-floor" class="nav-link">Lobby</a>
-        <a href="#catalog-panel" class="nav-link">Catálogo</a>
-      </nav>
+    <nav class="nav-links" aria-label="Primary">
+      <a class="nav-link active" href="/">Home</a>
+      <a class="nav-link" href="/lobby">Lobby</a>
+      <a class="nav-link" href="/lobby?category=slots">Slots</a>
+      <a class="nav-link" href="/lobby?category=tables">Tables</a>
+    </nav>
 
-      <div id="demo-only-banner" data-demo-only-badge class="demo-badge" hidden></div>
+    <div class="topbar-right">
+      <span class="vc-pill"><span class="vc-dot"></span><span>VC Mode</span></span>
+    </div>
+  </header>
 
-      <div class="wallet-plaque lounge-balance" aria-live="polite">
-        <span class="wallet-label">VC</span>
-        <strong id="wallet-balance" class="wallet-value">0</strong>
-      </div>
-    </header>
-
-    <section id="welcome-hero" class="welcome-hero" aria-label="Bienvenida a Lucky Lounge">
-      <div class="welcome-copy">
-        <span class="welcome-pill">VIRTUAL CREDITS ONLY (VC) · 18+</span>
-        <h2 class="welcome-title">Una sala física, moderna y lista para jugar.</h2>
-        <p class="welcome-subtitle">
-          Explora los gabinetes de <strong>Lucky Lounge</strong> en modo créditos virtuales mientras activamos el resto del catálogo bajo <code>GameHost</code>.
-        </p>
-        <div class="welcome-actions">
-          <a href="#lounge-floor" class="btn-primary">Entrar al Lobby</a>
-          <a href="#catalog-panel" class="btn-secondary">Ver Catálogo</a>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-main">
+        <div>
+          <span class="eyebrow">Baja Casino V2 · Redesigned Floor</span>
+          <h1>Play clean, fast, modern casino classics.</h1>
+          <p>
+            A streamlined dark-lounge lobby built for instant game discovery, crisp visual
+            hierarchy, and Virtual Credits gameplay across desktop and mobile.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/lobby">Enter Full Lobby</a>
+          <a class="btn btn-secondary" href="#catalog">Browse Games</a>
         </div>
       </div>
 
-      <div class="welcome-featured" aria-label="Juegos destacados">
-        <article class="featured-card sunstone-stage">
-          <span class="featured-tag">Slot · Próximamente</span>
-          <h3>Tenochtitlan: Sun Stone</h3>
-        </article>
-        <article class="featured-card">
-          <span class="featured-tag">Slot · Showcase</span>
-          <h3>Lounge Vault 777</h3>
-        </article>
-        <article class="featured-card table-felt-stage">
-          <span class="featured-tag">Mesa · Clásico</span>
-          <h3>Blackjack</h3>
-        </article>
+      <div class="hero-side">
+        <div class="stat-card">
+          <span class="stat-label">Active Catalog</span>
+          <span class="stat-value" id="stat-total">8</span>
+          <span class="stat-note">Validated manifests ready</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Economy Mode</span>
+          <span class="stat-value">VC Only</span>
+          <span class="stat-note">Safe demo cartridges · No real-money settlement</span>
+        </div>
       </div>
     </section>
 
-    <main id="lounge-floor" class="lounge-grid">
-      <section class="stage-panel" aria-label="Mesa de juego">
-        <div id="game-stage" class="game-stage">
-          <div class="stage-placeholder">
-            <h2>Selecciona un cartucho</h2>
-            <p>El catálogo se carga desde <code>/games/catalog.json</code> bajo <code>GameHost</code>.</p>
-          </div>
+    <section id="catalog">
+      <div class="controls">
+        <div class="pills" id="category-pills">
+          <button type="button" class="pill active" data-cat="all">All Games</button>
+          <button type="button" class="pill" data-cat="slots">Slots</button>
+          <button type="button" class="pill" data-cat="tables">Tables</button>
         </div>
-        <div id="game-dock" class="game-dock"></div>
-      </section>
+        <input id="game-search" class="search-input" type="search" placeholder="Search games..." aria-label="Search games" />
+      </div>
 
-      <aside class="rail-panel" aria-label="Catálogo y bitácora">
-        <section id="catalog-panel" class="card-block">
-          <div class="card-head">
-            <h2>Catálogo</h2>
-            <span class="card-meta lounge-mono">VC</span>
-          </div>
-          <div class="catalog-tools" role="search" aria-label="Filtrar catálogo">
-            <input
-              id="catalog-search"
-              type="search"
-              class="catalog-search"
-              placeholder="Buscar juego..."
-              autocomplete="off"
-            />
-            <div class="catalog-filters" role="group" aria-label="Categorías">
-              <button type="button" class="filter-chip" data-filter="all">Todos</button>
-              <button type="button" class="filter-chip" data-filter="slots">Slots</button>
-              <button type="button" class="filter-chip" data-filter="tables">Mesas</button>
-              <button type="button" class="filter-chip" data-filter="demo">Demo</button>
-            </div>
-          </div>
-          <div id="game-catalog" class="catalog-list"></div>
-        </section>
+      <div class="section-head">
+        <h2>Featured & Lobby Games</h2>
+        <span id="game-count">8 games</span>
+      </div>
 
-        <section class="card-block">
-          <h2>Sala</h2>
-          <div id="chat-log" class="log-feed"></div>
-        </section>
+      <div class="grid" id="game-grid" aria-live="polite"></div>
+    </section>
 
-        <section class="card-block">
-          <h2>EventBus</h2>
-          <div id="bus-log" class="log-feed log-mono"></div>
-        </section>
-      </aside>
-    </main>
-  </div>
+    <footer class="footer">
+      <span>Baja Casino · Virtual Credits entertainment only</span>
+      <span>Play responsibly · 18+</span>
+    </footer>
+  </main>
 
-  <script type="module" src="/main.js"></script>
-  <script type="module" src="/core/suite-shell.js"></script>
+  <script type="module" src="/home-modern.js"></script>
 </body>
 </html>

@@ -6,11 +6,16 @@
   "mode": "demoOnly",
   "demoOnly": true,
   "entry": "./index.js",
-  "thumb": "/assets/lounge-kit/variants/slot_neon_royale.webp",
-  "theme": "neon",
-  "primaryAction": "spin",
+  "thumb": "/assets/thumbs/slots/slot_thumb_06.png",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
+  },
+  "ui": {
+    "title": "Neon Royale",
+    "category": "slots",
+    "tag": "High-Contrast",
+    "thumb": "/assets/thumbs/slots/slot_thumb_06.png",
+    "primaryAction": "spin"
   }
 }

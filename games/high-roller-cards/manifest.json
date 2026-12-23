@@ -6,11 +6,16 @@
   "mode": "demoOnly",
   "demoOnly": true,
   "entry": "./index.js",
-  "thumb": "/assets/lounge-kit/variants/slot_high_roller_cards.webp",
-  "theme": "classic",
-  "primaryAction": "spin",
+  "thumb": "/assets/thumbs/slots/slot_thumb_12.png",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
+  },
+  "ui": {
+    "title": "High Roller Cards",
+    "category": "tables",
+    "tag": "Table",
+    "thumb": "/assets/thumbs/slots/slot_thumb_12.png",
+    "primaryAction": "spin"
   }
 }
