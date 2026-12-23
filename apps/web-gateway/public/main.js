@@ -2,6 +2,9 @@ import { appendSafeMessage, appendSafeBusEntry } from './core/safeDom.js';
 import { installSpaceKeyGuard } from './core/keyboardGuard.js';
 import { WalletStore } from './core/WalletStore.js';
 import { EventBus } from './core/EventBus.js';
+import { createGameRegistry } from './core/GameRegistry.js';
+import { createGameHost } from './core/GameHost.js';
+import { GameTemplate } from './core/GameTemplate.js';
 
 // Shared EventBus singleton — observers react to balance changes, never re-sync
 window.eventBus = window.eventBus ?? new EventBus();
@@ -36,4 +39,48 @@ if (!window.__bajaWalletObserverInstalled) {
   });
 
   window.__bajaWalletObserverInstalled = true;
+}
+
+// Slice D: GameRegistry + GameHost wiring (keeps demoOnly games explicitly flagged)
+if (!window.__bajaGameHostInstalled) {
+  const registry = createGameRegistry();
+  registry.register({
+    id: 'sun-stone',
+    title: 'Tenochtitlan: Sun Stone',
+    mode: 'authoritative',
+    entry: './games/sun-stone.js',
+    minBet: 10,
+    maxBet: 500
+  });
+  registry.register({
+    id: 'poker',
+    title: 'Poker Lounge (Demo)',
+    mode: 'demoOnly',
+    entry: './games/poker.js'
+  });
+
+  const syncDemoBadge = (demoOnly) => {
+    const badge = document.querySelector('[data-demo-only-badge], #demo-only-banner');
+    if (!badge) return;
+    badge.hidden = !demoOnly;
+    badge.textContent = demoOnly ? 'DEMO ONLY — NON-AUTHORITATIVE' : '';
+  };
+
+  const gameHost = createGameHost({
+    registry,
+    eventBus,
+    rootEl: document.querySelector('#game-stage'),
+    loader: async (manifest) => {
+      const factory = window.__bajaGameFactories?.[manifest.id];
+      if (typeof factory === 'function') {
+        return await factory(manifest);
+      }
+      return new GameTemplate(manifest);
+    }
+  });
+
+  eventBus.on('game:mounted', ({ demoOnly }) => syncDemoBadge(Boolean(demoOnly)));
+  window.GameRegistry = registry;
+  window.GameHost = gameHost;
+  window.__bajaGameHostInstalled = true;
 }
