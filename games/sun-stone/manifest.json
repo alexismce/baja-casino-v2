@@ -20,14 +20,29 @@
   "entry": "./index.js",
   "assets": {
     "artwork": {
-      "backgrounds": [],
+      "backgrounds": [
+        "artwork/backgrounds/bg_sunstone.png"
+      ],
       "characters": [],
       "effects": [],
-      "symbols": []
+      "symbols": [
+        "artwork/symbols/sym_eagle.png",
+        "artwork/symbols/sym_feather.png",
+        "artwork/symbols/sym_jaguar.png",
+        "artwork/symbols/sym_sunstone.png"
+      ]
     },
     "audio": {
-      "music": [],
-      "sfx": []
+      "music": [
+        "audio/music/lounge_bgm.mp3"
+      ],
+      "sfx": [
+        "audio/sfx/jackpot_fanfare.wav",
+        "audio/sfx/reel_stop.wav",
+        "audio/sfx/spin_start.wav",
+        "audio/sfx/ui_click.wav",
+        "audio/sfx/win_chime.wav"
+      ]
     }
   }
 }
