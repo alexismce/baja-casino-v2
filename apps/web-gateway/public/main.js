@@ -72,13 +72,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       }
     });
 
-    eventBus.on('game:mounted', (payload = {}) => {
-      const isDemo = Boolean(payload.demoOnly ?? payload.manifest?.mode === 'demoOnly');
-      syncDemoBadge(isDemo, document);
-    });
-
-    eventBus.on('game:unmounted', () => syncDemoBadge(false, document));
-    eventBus.on('game:mount-failed', () => syncDemoBadge(false, document));
     const setActiveCatalogCard = (activeGameId = null) => {
       const container = document.querySelector('#game-catalog');
       if (!container?.querySelectorAll) return;
