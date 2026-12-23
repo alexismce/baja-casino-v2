@@ -1,0 +1,33 @@
+{
+  "id": "sun-stone",
+  "gameId": "sun-stone",
+  "name": "Tenochtitlan: Sun Stone",
+  "version": "2.0.0-draft",
+  "currency": "VC",
+  "mode": "gated",
+  "enabled": false,
+  "featureFlag": "ENABLE_SUN_STONE",
+  "demoOnly": true,
+  "authoritativeSettlement": false,
+  "primaryAction": "spin",
+  "bets": [
+    10,
+    25,
+    50,
+    100,
+    250
+  ],
+  "entry": "./index.js",
+  "assets": {
+    "artwork": {
+      "backgrounds": [],
+      "characters": [],
+      "effects": [],
+      "symbols": []
+    },
+    "audio": {
+      "music": [],
+      "sfx": []
+    }
+  }
+}
