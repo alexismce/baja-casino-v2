@@ -96,6 +96,75 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     window.GameRegistry = registry;
     window.GameHost = gameHost;
+    const doc = globalThis.document;
+    const walletBalanceEl = doc?.querySelector?.('#wallet-balance');
+    if (walletBalanceEl && !window.__bajaWalletDomBound) {
+      eventBus.on('wallet:sync', (payload = {}) => {
+        if (typeof payload.balance === 'number') {
+          walletBalanceEl.textContent = String(payload.balance);
+        } else if (typeof walletStore.balance === 'number') {
+          walletBalanceEl.textContent = String(walletStore.balance);
+        }
+      });
+      window.__bajaWalletDomBound = true;
+    }
+
+    const catalogEl = doc?.querySelector?.('#game-catalog');
+    const renderCatalogCards = (entries = []) => {
+      if (!catalogEl) return;
+      catalogEl.replaceChildren();
+      for (const entry of entries) {
+        const id = entry?.gameId ?? entry?.id;
+        if (!id) continue;
+        const isDemo = entry?.mode === 'demoOnly' || entry?.demoOnly === true;
+
+        const btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'catalog-item';
+        btn.dataset.gameId = id;
+
+        const title = doc.createElement('span');
+        title.className = 'catalog-title';
+        title.textContent = entry?.title ?? id;
+        btn.appendChild(title);
+
+        if (isDemo) {
+          const tag = doc.createElement('span');
+          tag.className = 'catalog-tag';
+          tag.textContent = 'DEMO';
+          btn.appendChild(tag);
+        }
+
+        btn.addEventListener('click', () => {
+          void gameHost.mount?.(id, { dockEl: doc.querySelector('#game-dock') });
+        });
+        catalogEl.appendChild(btn);
+      }
+    };
+
+    void (async () => {
+      try {
+        const res = await fetch('/api/wallet', { credentials: 'same-origin' });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data?.balance === 'number') {
+            walletStore.sync({ balance: data.balance });
+          }
+        }
+      } catch {
+        // Sin sesión o preview local
+      }
+
+      try {
+        const entries = await loadGameCatalog({
+          fetcher: (url) => fetch(url, { credentials: 'same-origin' })
+        });
+        renderCatalogCards(entries);
+      } catch {
+        // Fallback ya manejado arriba
+      }
+    })();
+
     window.__bajaGameHostInstalled = true;
   }
 }
