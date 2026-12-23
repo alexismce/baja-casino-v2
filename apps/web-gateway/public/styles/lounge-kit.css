@@ -1,0 +1,56 @@
+@font-face {
+  font-family: "Spectral";
+  src: url("/assets/lounge-kit/fonts/Spectral-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Spectral";
+  src: url("/assets/lounge-kit/fonts/Spectral-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SpaceMono";
+  src: url("/assets/lounge-kit/fonts/SpaceMono-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-display: "Spectral", Georgia, serif;
+  --font-mono: "SpaceMono", ui-monospace, monospace;
+  --lounge-bg-url: url("/assets/lounge-kit/backgrounds/bg_lounge.png");
+  --felt-bg-url: url("/assets/lounge-kit/backgrounds/bg_blackjack_felt.png");
+  --sunstone-bg-url: url("/assets/lounge-kit/backgrounds/bg_sunstone.png");
+}
+
+.lounge-shell {
+  font-family: var(--font-display);
+  background-image: linear-gradient(rgba(5, 11, 24, 0.55), rgba(5, 11, 24, 0.72)), var(--lounge-bg-url);
+  background-size: cover;
+  background-position: center;
+}
+
+.lounge-balance,
+.lounge-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-felt-stage {
+  background-image: var(--felt-bg-url);
+  background-size: cover;
+  background-position: center;
+}
+
+.sunstone-stage {
+  background-image: var(--sunstone-bg-url);
+  background-size: cover;
+  background-position: center;
+}
