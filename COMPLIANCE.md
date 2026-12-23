@@ -1,8 +1,8 @@
 # Baja Casino v2 — Compliance & Regulatory Report
 
-**Date**: December 22, 2026  
-**Project**: lucky-lounge-v2 (baja-casino-v2)  
-**Mode**: Virtual Credits Only (VC-only) — real-money rails disabled  
+**Date**: December 22, 2026
+**Project**: lucky-lounge-v2 (baja-casino-v2)
+**Mode**: Virtual Credits Only (VC-only) — real-money rails disabled
 **Live Gateway**: https://web-gateway-production-897b7734.up.railway.app
 
 ---
@@ -195,6 +195,6 @@ As of late November 2026, Mexico's federal government signaled plans to revisit 
 
 ---
 
-*Report generated: December 22, 2026*  
-*Mode: VC-only (real-money rails disabled and gated server-side)*  
+*Report generated: December 22, 2026*
+*Mode: VC-only (real-money rails disabled and gated server-side)*
 *See also: README.md, package.json, and test suite (121/121 passing)*

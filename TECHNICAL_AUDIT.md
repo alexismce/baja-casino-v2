@@ -1,9 +1,9 @@
 # Baja Casino v2 — Technical Audit Report
 
-**Date**: December 22, 2026  
-**Project**: lucky-lounge-v2 (baja-casino-v2)  
-**Repository**: alexismce/baja-casino-v2 (branch main, commit acc1b41)  
-**Live Gateway**: https://web-gateway-production-897b7734.up.railway.app  
+**Date**: December 22, 2026
+**Project**: lucky-lounge-v2 (baja-casino-v2)
+**Repository**: alexismce/baja-casino-v2 (branch main, commit acc1b41)
+**Live Gateway**: https://web-gateway-production-897b7734.up.railway.app
 **Mode**: Virtual Credits Only (VC-only)
 
 ---
@@ -227,7 +227,7 @@
 
 ---
 
-*Audit performed: December 22, 2026*  
-*Mode: Virtual Credits Only (VC-only — real-money rails disabled and gated server-side)*  
-*Tests: 121/121 passing*  
+*Audit performed: December 22, 2026*
+*Mode: Virtual Credits Only (VC-only — real-money rails disabled and gated server-side)*
+*Tests: 121/121 passing*
 *See also: README.md, COMPLIANCE.md, package.json*
