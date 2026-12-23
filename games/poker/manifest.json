@@ -10,11 +10,13 @@
     "themeClass": "stage--poker",
     "dockMode": "table_bet",
     "primaryAction": "deal",
-    "supportsMultiplayer": false
+    "supportsMultiplayer": false,
+    "thumb": "/assets/thumbs/slots/slot_thumb_08.png"
   },
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
   },
-  "mode": "demoOnly"
+  "mode": "demoOnly",
+  "thumb": "/assets/thumbs/slots/slot_thumb_08.png"
 }

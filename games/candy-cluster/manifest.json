@@ -9,7 +9,8 @@
     "themeClass": "stage--candy",
     "dockMode": "puzzle_bet",
     "primaryAction": "swap",
-    "supportsMultiplayer": false
+    "supportsMultiplayer": false,
+    "thumb": "/assets/thumbs/slots/slot_thumb_07.png"
   },
   "display": {
     "rows": 6,
@@ -23,5 +24,6 @@
   },
   "mode": "demoOnly",
   "demoOnly": true,
-  "demoNotice": "Local demo only. Cascades and shuffles do not award VC."
+  "demoNotice": "Local demo only. Cascades and shuffles do not award VC.",
+  "thumb": "/assets/thumbs/slots/slot_thumb_07.png"
 }
