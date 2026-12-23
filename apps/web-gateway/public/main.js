@@ -79,7 +79,36 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     eventBus.on('game:unmounted', () => syncDemoBadge(false, document));
     eventBus.on('game:mount-failed', () => syncDemoBadge(false, document));
-    eventBus.on('lobby:returned', () => syncDemoBadge(false, document));
+    const setActiveCatalogCard = (activeGameId = null) => {
+      const container = document.querySelector('#game-catalog');
+      if (!container?.querySelectorAll) return;
+      const cards = container.querySelectorAll('.catalog-item[data-game-id]');
+      for (const card of cards) {
+        const isSelected = Boolean(activeGameId) && card.dataset.gameId === activeGameId;
+        card.classList.toggle('is-active', isSelected);
+        card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      }
+    };
+
+    eventBus.on('game:mounted', (payload = {}) => {
+      const isDemo = Boolean(payload.demoOnly ?? payload.manifest?.mode === 'demoOnly');
+      syncDemoBadge(isDemo, document);
+      const mountedId = payload.gameId ?? payload.manifest?.gameId ?? payload.manifest?.id ?? null;
+      setActiveCatalogCard(mountedId);
+    });
+
+    eventBus.on('game:unmounted', () => {
+      syncDemoBadge(false, document);
+      setActiveCatalogCard(null);
+    });
+    eventBus.on('game:mount-failed', () => {
+      syncDemoBadge(false, document);
+      setActiveCatalogCard(null);
+    });
+    eventBus.on('lobby:returned', () => {
+      syncDemoBadge(false, document);
+      setActiveCatalogCard(null);
+    });
 
     void (async () => {
       try {
