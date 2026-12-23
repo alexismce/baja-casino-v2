@@ -1,13 +1,38 @@
-﻿node_modules/
-.env
-.env.*
-!.env.example
-logs/
-*.log
-coverage/
-dist/
-.DS_Store
+﻿# Dependencies
+node_modules/
 
-# Local editor config
-.vscode/
-setup-vscode.sh
+# Environment variables
+.env
+
+# Production builds
+/dist/
+/build/
+
+# Audit artifacts (local only)
+/apps/web-gateway/_audit/
+
+# Database artifacts
+/*.sql
+/migrations/
+
+# IDE files
+/.vscode/
+*.code-workspace
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env.local
+.env.development.local
+.env.test.local
+
+# Favicon (generated)
+favicon.ico
+
+# WebP conversions (asset optimization)
+public/assets/lounge-kit/**/*.webp
+
+# Operator patterns
+.DS_Store
