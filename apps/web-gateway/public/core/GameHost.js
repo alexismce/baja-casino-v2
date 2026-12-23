@@ -122,6 +122,11 @@ export function createGameHost({
         return stale();
       }
 
+      // Activate staged DOM only after the mount token is current.
+      if (typeof instance.activate === 'function') {
+        instance.activate();
+      }
+
       activeGameId = manifest.id;
       activeInstance = instance;
       activeManifest = manifest;
