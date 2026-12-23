@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "candy-cluster",
+      "manifest": "/games/candy-cluster/manifest.json"
+    },
+    {
+      "id": "poker",
+      "manifest": "/games/poker/manifest.json"
+    }
+  ]
+}

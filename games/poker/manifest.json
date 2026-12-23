@@ -15,5 +15,6 @@
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
-  }
+  },
+  "mode": "demoOnly"
 }

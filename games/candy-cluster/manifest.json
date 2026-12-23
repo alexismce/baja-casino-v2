@@ -18,6 +18,10 @@
   },
   "economy": {
     "currency": "VC",
-    "creditMode": "per_move_or_cascade"
-  }
+    "creditMode": "per_move_or_cascade",
+    "authoritativeSettlement": false
+  },
+  "mode": "demoOnly",
+  "demoOnly": true,
+  "demoNotice": "Local demo only. Cascades and shuffles do not award VC."
 }

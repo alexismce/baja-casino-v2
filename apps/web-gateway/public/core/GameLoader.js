@@ -1,0 +1,91 @@
+const ALLOWED_MODULE_PATHS = new Map([
+  ['sun-stone', '/games/sun-stone/index.js'],
+  ['candy-cluster', '/games/candy-cluster/index.js'],
+  ['poker', '/games/poker/index.js']
+]);
+
+function isValidGameInstance(instance) {
+  return Boolean(
+    instance &&
+    typeof instance.mount === 'function' &&
+    typeof instance.unmount === 'function'
+  );
+}
+
+export function createUnavailableCartridge(
+  manifest,
+  reason = 'Cartridge unavailable',
+  doc = globalThis.document
+) {
+  return {
+    manifest,
+    async mount(container) {
+      if (!container || !doc || typeof doc.createElement !== 'function') return;
+      if (typeof container.replaceChildren === 'function') {
+        container.replaceChildren();
+      } else {
+        container.textContent = '';
+      }
+      const box = doc.createElement('div');
+      box.className = 'll-unavailable-cartridge';
+      box.dataset.gameId = manifest?.id ?? 'unknown';
+
+      const title = doc.createElement('strong');
+      title.textContent = manifest?.title ?? 'Game Unavailable';
+
+      const msg = doc.createElement('p');
+      msg.textContent = reason;
+
+      if (typeof box.append === 'function') {
+        box.append(title, msg);
+      } else {
+        box.appendChild(title);
+        box.appendChild(msg);
+      }
+      container.appendChild(box);
+    },
+    async unmount() {}
+  };
+}
+
+export function createGameLoader({
+  importer = (url) => import(url),
+  factories = null,
+  allowlist = ALLOWED_MODULE_PATHS,
+  doc = globalThis.document
+} = {}) {
+  return async function loadGameCartridge(manifest) {
+    if (!manifest || typeof manifest.id !== 'string') {
+      throw new Error('Invalid manifest for loader');
+    }
+
+    const factory = factories?.[manifest.id];
+    if (typeof factory === 'function') {
+      const built = await factory(manifest);
+      if (!isValidGameInstance(built)) {
+        return createUnavailableCartridge(manifest, 'Incompatible cartridge factory', doc);
+      }
+      return built;
+    }
+
+    const entryUrl = allowlist.get(manifest.id);
+    if (!entryUrl || !entryUrl.startsWith('/games/')) {
+      return createUnavailableCartridge(manifest, 'Cartridge route not allowlisted', doc);
+    }
+
+    try {
+      const mod = await importer(entryUrl);
+      const CartridgeClass = mod?.default;
+      if (typeof CartridgeClass !== 'function') {
+        return createUnavailableCartridge(manifest, 'Missing default cartridge export', doc);
+      }
+      const instance = new CartridgeClass(manifest);
+      if (!isValidGameInstance(instance)) {
+        return createUnavailableCartridge(manifest, 'Cartridge missing mount/unmount', doc);
+      }
+      return instance;
+    } catch {
+      return createUnavailableCartridge(manifest, 'Unable to load cartridge module', doc);
+    }
+  };
+}
