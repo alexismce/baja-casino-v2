@@ -1,20 +1,31 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { spin, validateBet } from '../games/sun-stone/engine.js';
 
-function reject(code) {
+function reject(code, status = 422) {
   const e = new Error(code);
-  e.status = 422;
+  e.status = status;
   throw e;
 }
 
+function normalizeIdempotencyKey(key) {
+  if (typeof key !== 'string') return null;
+  const trimmed = key.trim();
+  if (!trimmed || trimmed.length > 128) return null;
+  return trimmed;
+}
+
 export async function executeAction(pool, request) {
-  const { userId, gameId, action, idempotencyKey, payload } = request;
+  const { userId, gameId, action, idempotencyKey: rawKey, payload } = request ?? {};
   if (gameId !== 'sun-stone' || action !== 'spin') reject('GAME_ACTION_DISABLED');
+  const idempotencyKey = normalizeIdempotencyKey(rawKey);
+  if (!idempotencyKey) reject('INVALID_IDEMPOTENCY_KEY');
   const bet = payload?.bet;
   if (!validateBet(bet)) reject('INVALID_BET');
+
   const requestHash = createHash('sha256')
     .update(JSON.stringify({ gameId, action, payload: { bet } }))
     .digest('hex');
+
   const db = await pool.connect();
   let inTx = false;
   try {
@@ -27,6 +38,7 @@ export async function executeAction(pool, request) {
     if (!wRes.rowCount) reject('WALLET_NOT_FOUND');
     const wallet = wRes.rows[0];
     if (wallet.status !== 'active') reject('ACCOUNT_UNAVAILABLE');
+
     const prev = await db.query(
       'SELECT request_hash, result FROM game_rounds WHERE user_id = $1 AND idempotency_key = $2',
       [userId, idempotencyKey]
@@ -37,12 +49,14 @@ export async function executeAction(pool, request) {
       inTx = false;
       return { ...prev.rows[0].result, replayed: true, currentBalance: Number(wallet.balance) };
     }
+
     const balanceBefore = Number(wallet.balance);
     if (balanceBefore < bet) reject('INSUFFICIENT_BALANCE');
     const gameResult = spin(bet);
     const deltaVC = gameResult.payout - bet;
     const balanceAfter = balanceBefore + deltaVC;
     if (!Number.isSafeInteger(balanceAfter) || balanceAfter < 0) reject('INVALID_RESULT_BALANCE');
+
     const roundId = randomUUID();
     const response = { roundId, gameId, bet, payout: gameResult.payout, deltaVC, newBalance: balanceAfter, state: gameResult };
     await db.query(
@@ -67,6 +81,22 @@ export async function executeAction(pool, request) {
   } catch (err) {
     if (inTx) {
       try { await db.query('ROLLBACK'); } catch {}
+    }
+    if (err?.code === '23505') {
+      const existing = await pool.query(
+        'SELECT request_hash, result FROM game_rounds WHERE user_id = $1 AND idempotency_key = $2',
+        [userId, idempotencyKey]
+      );
+      if (existing.rowCount) {
+        if (existing.rows[0].request_hash !== requestHash) reject('IDEMPOTENCY_CONFLICT');
+        const wCur = await pool.query('SELECT balance FROM wallets WHERE user_id = $1', [userId]);
+        const currentBalance = wCur.rowCount ? Number(wCur.rows[0].balance) : undefined;
+        return {
+          ...existing.rows[0].result,
+          replayed: true,
+          ...(currentBalance !== undefined ? { currentBalance } : {})
+        };
+      }
     }
     throw err;
   } finally {
