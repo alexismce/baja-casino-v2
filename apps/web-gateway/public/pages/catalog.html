@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/styles/home-modern.css" />
 </head>
 <body data-suite-route="catalog" data-mode="vc-only" data-page="catalog">
+  <div id="shared-topbar"></div>
   <div class="lounge-shell">
     <header class="lounge-topbar">
       <div class="brand-lockup">
@@ -83,5 +84,6 @@
       import('/core/suite-shell.js').then(m => m.initSuiteShell());
     }
   </script>
+  <script type="module">import { mountPageShell } from '/core/pageShell.js'; mountPageShell('catalog');</script>
 </body>
 </html>

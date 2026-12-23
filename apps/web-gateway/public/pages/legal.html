@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/styles/lounge-kit.css" />
 </head>
 <body data-suite-route="legal" data-mode="vc-only">
+  <div id="shared-topbar"></div>
   <div class="lounge-shell">
     <header class="lounge-topbar">
       <div class="brand-lockup">
@@ -100,5 +101,6 @@
       import('/core/suite-shell.js').then(m => m.initSuiteShell());
     }
   </script>
+  <script type="module">import { mountPageShell } from '/core/pageShell.js'; mountPageShell('legal');</script>
 </body>
 </html>
