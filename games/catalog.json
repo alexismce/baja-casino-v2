@@ -33,5 +33,6 @@
       "id": "high-roller-cards",
       "manifest": "/games/high-roller-cards/manifest.json"
     }
-  ]
+  ],
+  "version": 1
 }

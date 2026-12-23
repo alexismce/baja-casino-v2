@@ -1,0 +1,65 @@
+:root {
+  --bg-obsidian: #090b0f;
+  --surface-card: #141821;
+  --surface-elevated: #1b2130;
+  --gold: #e5b85c;
+  --gold-soft: rgba(229, 184, 92, 0.28);
+  --text-main: #f4f6fa;
+  --text-muted: #9aa5b8;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+}
+
+body {
+  background: var(--bg-obsidian);
+  color: var(--text-main);
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+#welcome-hero,
+.welcome-hero,
+[data-hero] {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--gold-soft);
+  background:
+    linear-gradient(90deg, rgba(9, 11, 15, 0.92) 0%, rgba(9, 11, 15, 0.65) 55%, rgba(9, 11, 15, 0.35) 100%),
+    url("/assets/lounge-kit/banners/banner_roulette_hero.webp") center / cover no-repeat;
+  padding: 28px 32px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.stage,
+.game-stage,
+[data-stage] {
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(28, 92, 62, 0.35), rgba(9, 13, 18, 0.96) 72%);
+  min-height: 360px;
+}
+
+.catalog-panel,
+aside,
+.sidebar {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+}
+
+.game-card,
+.slot-card,
+[data-game-id] {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.game-card:hover,
+.slot-card:hover,
+[data-game-id]:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+}
