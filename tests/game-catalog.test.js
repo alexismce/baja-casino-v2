@@ -93,7 +93,7 @@ test('GameCatalog exposes canonical resource paths', () => {
 test('GameCatalog validates catalog records', () => {
   const records = validateCatalog(catalog());
 
-  assert.equal(records.length, 2);
+  assert.equal(records.length, 8);
 
   assert.equal(records[0].id, 'poker');
 
@@ -331,7 +331,7 @@ test('GameCatalog validates actual repository manifests and entries', async () =
     JSON.parse(rawCatalog)
   );
 
-  assert.equal(records.length, 2);
+  assert.equal(records.length, 8);
 
   for (const record of records) {
     const rawManifest = await readFile(
