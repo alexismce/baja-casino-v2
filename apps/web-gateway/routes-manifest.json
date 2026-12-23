@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "settlementMode": "vc-only",
+  "realMoneyFlag": "ENABLE_REAL_MONEY_RAILS",
+  "routes": [
+    { "route": "/", "file": "public/index.html", "public": true },
+    { "route": "/lobby", "file": "public/pages/lobby.html", "public": true },
+    { "route": "/catalog", "file": "public/pages/catalog.html", "public": true },
+    { "route": "/tables", "file": "public/pages/tables.html", "public": true },
+    { "route": "/vip", "file": "public/pages/vip.html", "public": true },
+    { "route": "/legal", "file": "public/pages/legal.html", "public": true }
+  ]
+}

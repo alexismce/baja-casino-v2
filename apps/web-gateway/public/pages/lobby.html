@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lobby — Lucky Lounge</title>
+  <link rel="stylesheet" href="/styles/lounge.css" />
+  <link rel="stylesheet" href="/styles/lounge-kit.css" />
+</head>
+<body data-suite-route="lobby" data-mode="vc-only">
+  <div class="lounge-shell">
+    <header class="lounge-topbar">
+      <div class="brand-lockup">
+        <span class="brand-eyebrow">Baja Casino</span>
+        <h1 class="brand-title">Salón Privado</h1>
+      </div>
+      <nav class="lounge-nav" aria-label="Suite">
+        <a href="/">Inicio</a>
+        <a href="/pages/lobby.html">Lobby</a>
+        <a href="/pages/catalog.html">Catálogo</a>
+        <a href="/pages/tables.html">Mesas</a>
+        <a href="/pages/vip.html">VIP</a>
+        <a href="/pages/legal.html">18+ / VC</a>
+      </nav>
+      <div id="demo-only-banner" data-demo-only-badge class="demo-badge">VIRTUAL CREDITS ONLY (VC) · 18+</div>
+      <div class="wallet-plaque lounge-balance" aria-live="polite">
+        <span class="wallet-label">VC</span>
+        <strong id="wallet-balance" class="wallet-value">0</strong>
+      </div>
+    </header>
+    <main class="suite-main" data-route="lobby">
+      <section class="welcome-hero">
+        <span class="welcome-pill">Piso Principal · VC</span>
+        <h2 class="welcome-title">Salón Privado</h2>
+        <div id="suite-route-mount" class="suite-route-mount"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/core/suite-router.js"></script>
+</body>
+</html>
