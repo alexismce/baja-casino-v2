@@ -210,22 +210,26 @@ app.get(Array.from(SUITE_PAGES.keys()), (req, res, next) => {
   });
 });
 
-app.all(
-  [
-    "/api/cashier*",
-    "/api/deposits*",
-    "/api/withdrawals*",
-    "/cashier",
-    "/deposit",
-    "/withdraw",
-  ],
-  (_req, res) => {
-    return res.status(403).json({
-      error: "REAL_MONEY_RAILS_DISABLED",
-      settlementMode: "vc-only",
-    });
-  },
-);
+const BLOCKED_RAILS_PREFIXES = [
+  "/api/cashier",
+  "/api/deposits",
+  "/api/withdrawals",
+  "/cashier",
+  "/deposit",
+  "/withdraw",
+];
+
+app.use((req, res, next) => {
+  const isBlocked = BLOCKED_RAILS_PREFIXES.some(
+    (prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`),
+  );
+  if (!isBlocked) return next();
+
+  return res.status(403).json({
+    error: "REAL_MONEY_RAILS_DISABLED",
+    settlementMode: "vc-only",
+  });
+});
 
 app.use((req, res, next) => {
   if (res.headersSent) return next();
