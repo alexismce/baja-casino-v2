@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "neon-royale",
+  "title": "Neon Royale",
+  "category": "slots",
+  "mode": "vc",
+  "demoOnly": true,
+  "entry": "/games/neon-royale/cartridge.js",
+  "thumb": "/assets/lounge-kit/variants/slot_neon_royale.webp",
+  "theme": "neon",
+  "primaryAction": "spin"
+}

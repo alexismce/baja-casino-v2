@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "solar-temple",
+  "title": "Solar Temple",
+  "category": "slots",
+  "mode": "vc",
+  "demoOnly": true,
+  "entry": "/games/solar-temple/cartridge.js",
+  "thumb": "/assets/lounge-kit/variants/slot_solar_temple.webp",
+  "theme": "gold",
+  "primaryAction": "spin"
+}

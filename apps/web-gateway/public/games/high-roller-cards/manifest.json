@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "high-roller-cards",
+  "title": "High Roller Cards",
+  "category": "tables",
+  "mode": "vc",
+  "demoOnly": true,
+  "entry": "/games/high-roller-cards/cartridge.js",
+  "thumb": "/assets/lounge-kit/variants/slot_high_roller_cards.webp",
+  "theme": "classic",
+  "primaryAction": "spin"
+}

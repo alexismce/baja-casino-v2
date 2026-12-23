@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "asgard-thunder",
+  "title": "Asgard Thunder",
+  "category": "slots",
+  "mode": "vc",
+  "demoOnly": true,
+  "entry": "/games/asgard-thunder/cartridge.js",
+  "thumb": "/assets/lounge-kit/variants/slot_asgard_thunder.webp",
+  "theme": "mythic",
+  "primaryAction": "spin"
+}

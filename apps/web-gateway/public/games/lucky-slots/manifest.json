@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "lucky-slots",
+  "title": "Lucky Slots",
+  "category": "slots",
+  "mode": "vc",
+  "demoOnly": true,
+  "entry": "/games/lucky-slots/cartridge.js",
+  "thumb": "/assets/lounge-kit/variants/slot_lucky_slots.webp",
+  "theme": "classic",
+  "primaryAction": "spin"
+}

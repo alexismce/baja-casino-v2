@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "jungle-temple",
+  "title": "Jungle Temple",
+  "category": "slots",
+  "mode": "vc",
+  "demoOnly": true,
+  "entry": "/games/jungle-temple/cartridge.js",
+  "thumb": "/assets/lounge-kit/variants/slot_jungle_temple.webp",
+  "theme": "gold",
+  "primaryAction": "spin"
+}
