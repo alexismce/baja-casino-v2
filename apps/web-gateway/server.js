@@ -37,6 +37,14 @@ app.use((_req, res, next) => {
   next();
 });
 
+app.use((req, res, next) => {
+  const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
+  if (isHttps && !res.getHeader("Strict-Transport-Security")) {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  next();
+});
+
 app.get("/health", (_req, res) => {
   res.json({
     status: redis.isReady ? "ok" : "unavailable",
