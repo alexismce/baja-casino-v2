@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lucky Lounge — Baja Casino</title>
+  <link rel="stylesheet" href="/styles/lounge.css" />
+</head>
+<body>
+  <div class="lounge-shell">
+    <header class="lounge-topbar">
+      <div class="brand-lockup">
+        <span class="brand-eyebrow">Baja Casino</span>
+        <h1 class="brand-title">Lucky Lounge</h1>
+      </div>
+      <div id="demo-only-banner" data-demo-only-badge class="demo-badge" hidden></div>
+      <div class="wallet-plaque" aria-live="polite">
+        <span class="wallet-label">VC</span>
+        <strong id="wallet-balance" class="wallet-value">0</strong>
+      </div>
+    </header>
+
+    <main class="lounge-grid">
+      <section class="stage-panel" aria-label="Mesa de juego">
+        <div id="game-stage" class="game-stage">
+          <div class="stage-placeholder">
+            <h2>Selecciona un cartucho</h2>
+            <p>El catálogo se carga desde <code>/games/catalog.json</code> bajo <code>GameHost</code>.</p>
+          </div>
+        </div>
+        <div id="game-dock" class="game-dock"></div>
+      </section>
+
+      <aside class="rail-panel" aria-label="Catálogo y bitácora">
+        <section class="card-block">
+          <h2>Catálogo</h2>
+          <div id="game-catalog" class="catalog-list"></div>
+        </section>
+
+        <section class="card-block">
+          <h2>Sala</h2>
+          <div id="chat-log" class="log-feed"></div>
+        </section>
+
+        <section class="card-block">
+          <h2>EventBus</h2>
+          <div id="bus-log" class="log-feed log-mono"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
