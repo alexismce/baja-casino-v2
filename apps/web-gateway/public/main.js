@@ -101,9 +101,16 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       syncDemoBadge(false, document);
       setActiveCatalogCard(null);
     });
-    eventBus.on('game:mount-failed', () => {
+    const resetLoungeChrome = () => {
       syncDemoBadge(false, document);
       setActiveCatalogCard(null);
+    };
+
+    eventBus.on('game:mount-failed', () => {
+      resetLoungeChrome();
+    });
+    eventBus.on('game:error', () => {
+      resetLoungeChrome();
     });
     eventBus.on('lobby:returned', () => {
       syncDemoBadge(false, document);
