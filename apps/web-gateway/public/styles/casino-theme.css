@@ -1,0 +1,580 @@
+/* ==========================================================================
+   Baja Casino v2 — Unified Professional Casino Online Theme
+   Single source of colors, typography, and component styles.
+   All pages import this file first, then lounge-kit.css for fonts.
+   ========================================================================== */
+
+/* ---------- CSS Variables (Single Source of Truth) ---------- */
+:root {
+  /* Color palette — speakeasy/vault theme */
+  --casino-bg: #0d0f13;
+  --casino-bg-elev: #1a1c21;
+  --casino-felt: #1e3a25;
+  --casino-felt-deep: #0d1a14;
+  --casino-brass: #b8860b;
+  --casino-brass-bright: #cd950c;
+  --casino-brass-dim: rgba(184, 134, 11, 0.3);
+  --casino-brass-soft: rgba(184, 134, 11, 0.15);
+  --casino-ivory: #f5f1e6;
+  --casino-ivory-sub: #e8e4dc;
+  --casino-muted: #8b867e;
+  --casino-accent: #e86c6c;
+  --casino-accent-soft: rgba(232, 108, 108, 0.15);
+
+  /* Typography */
+  --font-display: "Spectral", Georgia, "Times New Roman", serif;
+  --font-mono: "SpaceMono", ui-monospace, "Courier New", monospace;
+  --font-body: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+
+  /* Radius and spacing */
+  --radius: 8px;
+  --radius-lg: 12px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+}
+
+/* ---------- Base Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--casino-bg);
+  color: var(--casino-ivory);
+  line-height: 1.5;
+}
+
+/* Disable selection on interactive elements */
+button,
+a,
+input,
+select {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Focus styles */
+:focus-visible {
+  outline: 2px solid var(--casino-brass-bright);
+  outline-offset: 2px;
+}
+
+/* Selection */
+::selection {
+  background: var(--casino-brass-bright);
+  color: var(--casino-bg);
+}
+
+/* ---------- Shell & Layout ---------- */
+.lounge-shell {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-md);
+  display: grid;
+  gap: var(--spacing-lg);
+}
+
+@media (max-width: 1024px) {
+  .lounge-shell {
+    padding: var(--spacing-md);
+  }
+}
+
+@media (max-width: 640px) {
+  .lounge-shell {
+    padding: var(--spacing-sm);
+  }
+}
+
+/* ---------- Topbar / Header (Unified) ---------- */
+.lounge-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: linear-gradient(180deg, rgba(10, 11, 14, 0.97), rgba(13, 13, 16, 0.95));
+  border: 1px solid var(--casino-brass-dim);
+  border-radius: var(--radius-lg);
+  min-height: 60px;
+  align-items: center;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.brand-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--casino-brass);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--casino-ivory);
+}
+
+.demo-badge {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--casino-brass);
+  border-radius: var(--radius);
+  background: var(--casino-brass-soft);
+  color: var(--casino-brass-bright);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.wallet-plaque {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius);
+  background: var(--casino-felt-deep);
+  border: 1px solid var(--casino-brass-dim);
+  font-size: 0.8125rem;
+}
+
+.wallet-label {
+  color: var(--casino-brass);
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.wallet-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+  color: var(--casino-ivory);
+}
+
+/* ---------- Main Content Sections ---------- */
+.stage-panel,
+.card-block {
+  background: rgba(11, 13, 15, 0.8);
+  border: 1px solid var(--casino-brass-dim);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+}
+
+.welcome-hero {
+  max-width: 720px;
+  margin: 0 auto var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background: rgba(15, 14, 16, 0.9);
+  border: 1px solid var(--casino-brass-dim);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px rgba(184, 134, 11, 0.1), 0 32px 64px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+.welcome-hero.is-compact {
+  padding: var(--spacing-sm);
+  margin: var(--spacing-sm) auto;
+}
+
+.welcome-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--casino-brass-bright);
+  text-transform: uppercase;
+  margin-bottom: var(--spacing-xs);
+}
+
+.welcome-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  line-height: 1.15;
+  color: var(--casino-ivory);
+  margin: 0 0 var(--spacing-sm);
+}
+
+.welcome-subtitle {
+  color: var(--casino-ivory-sub);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0 auto var(--spacing-sm);
+  max-width: 48ch;
+}
+
+/* ---------- Buttons (Unified) ---------- */
+.btn {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 150ms ease;
+  font-family: inherit;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--casino-brass-bright);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--casino-brass), var(--casino-brass-bright));
+  color: var(--casino-bg);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, var(--casino-brass-bright), var(--casino-brass));
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--casino-ivory);
+  border-color: var(--casino-brass-dim);
+}
+
+.btn-secondary:hover {
+  background: var(--casino-brass-soft);
+  border-color: var(--casino-brass);
+}
+
+.btn-danger {
+  background: rgba(232, 108, 108, 0.15);
+  color: var(--casino-accent);
+  border-color: var(--casino-accent);
+}
+
+.btn-danger:hover {
+  background: var(--casino-accent);
+  color: var(--casino-bg);
+}
+
+.btn-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ---------- Game Stage & Dock ---------- */
+.game-stage {
+  min-height: 460px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, var(--casino-felt) 0%, var(--casino-felt-deep) 100%);
+  border: 1px var(--casino-brass-dim);
+  border-radius: var(--radius);
+  padding: var(--spacing-lg);
+  position: relative;
+}
+
+.game-stage::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--casino-brass-dim);
+  z-index: -1;
+}
+
+.game-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius);
+  background: var(--casino-bg-elev);
+  border: 1px solid var(--casino-brass-dim);
+}
+
+.game-dock:empty {
+  display: none;
+}
+
+.stage-placeholder {
+  text-align: center;
+  color: var(--casino-muted);
+}
+
+.stage-placeholder h2 {
+  margin: 0 0 var(--spacing-xs);
+  color: var(--casino-ivory);
+}
+
+.stage-placeholder p {
+  color: var(--casino-muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- Rail Panel (Consistent) ---------- */
+.rail-panel {
+  display: grid;
+  gap: var(--spacing-lg);
+  align-content: start;
+}
+
+.card-block h2 {
+  margin: 0 0 var(--spacing-sm);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--casino-brass);
+}
+
+.card-block p {
+  color: var(--casino-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.card-block ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-block li {
+  padding: var(--spacing-xs) 0;
+  border-bottom: 1px solid var(--casino-brass-dim);
+  color: var(--casino-ivory);
+  font-size: 0.875rem;
+}
+
+.card-block li:last-child {
+  border-bottom: none;
+}
+
+.card-block a {
+  color: var(--casino-brass);
+  text-decoration: none;
+}
+
+.card-block a:focus-visible,
+.card-block a:hover {
+  color: var(--casino-brass-bright);
+}
+
+/* ---------- Catalog Specific (Unified) ---------- */
+.catalog-list {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.catalog-item {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius);
+  border: 1px solid var(--casino-brass-dim);
+  background: var(--casino-bg-elev);
+  color: var(--casino-ivory);
+  cursor: pointer;
+  transition: all 120ms ease;
+  font-family: inherit;
+}
+
+.catalog-item:hover,
+.catalog-item:focus-visible {
+  border-color: var(--casino-brass);
+  background: var(--casino-brass-soft);
+  outline: none;
+}
+
+.catalog-item[aria-pressed="true"],
+.catalog-item.is-active {
+  border-color: var(--casino-brass-bright);
+  background: linear-gradient(90deg, var(--casino-brass-soft), var(--casino-felt-deep));
+}
+
+.catalog-title {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60%;
+}
+
+.catalog-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: var(--spacing-xs) 6px;
+  border-radius: var(--radius-border);
+  border: 1px var(--casino-brass);
+  color: var(--casino-brass-bright);
+  background: var(--casino-brass-soft);
+  text-transform: uppercase;
+}
+
+/* Search field */
+.catalog-search {
+  width: 100%;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius);
+  border: 1px var(--casino-brass-dim);
+  background: rgba(10, 9, 7, 0.75);
+  color: var(--casino-ivory);
+  font-size: 0.875rem;
+  font-family: inherit;
+}
+
+.catalog-search:focus-visible {
+  outline: 2px solid var(--casino-brass-bright);
+  outline-offset: 1px;
+  background: rgba(10, 8, 6, 0.9);
+}
+
+/* Filter chips */
+.catalog-filters {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  margin-top: var(--spacing-sm);
+}
+
+.filter-chip {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 0.75rem;
+  border-radius: var(--radius);
+  border: 1px var(--casino-brass-dim);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--casino-ivory-sub);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 100ms ease;
+}
+
+.filter-chip:hover,
+.filter-chip:focus-visible {
+  background: var(--casino-brass-soft);
+  color: var(--casino-brass);
+  border-color: var(--casino-brass);
+}
+
+.filter-chip.is-active {
+  background: var(--casino-brass);
+  color: var(--casino-bg);
+  border-color: var(--casino-brass);
+}
+
+/* ---------- Featured Cards ---------- */
+.welcome-featured {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+  justify-items: center;
+}
+
+.welcome-card {
+  position: relative;
+  min-height: 120px;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius);
+  border: 1px var(--casino-brass-dim);
+  background: linear-gradient(180deg, rgba(14, 12, 11, 0.4), rgba(12, 11, 10, 0.85));
+  overflow: hidden;
+  transition: border-color 150ms ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.welcome-card:hover {
+  border-color: var(--casino-brass);
+}
+
+.welcome-card h3 {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  color: var(--casino-ivory);
+  font-family: var(--font-display);
+}
+
+.welcome-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--casino-brass-bright);
+  background: var(--casino-brass-soft);
+  padding: var(--spacing-xs) 6px;
+  border-radius: var(--radius);
+  text-transform: uppercase;
+}
+
+/* ---------- Log Feed ---------- */
+.log-feed {
+  max-height: 200px;
+  overflow: auto;
+  font-size: 11px;
+  color: var(--casino-muted);
+  display: grid;
+  gap: var(--spacing-xs);
+  font-family: var(--font-mono);
+}
+
+/* ---------- Footer ---------- */
+.lounge-footer {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-sm) 0;
+  border-top: 1px var(--casino-brass-dim);
+  color: var(--casino-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 960px) {
+  .lounge-shell {
+    background-attachment: fixed;
+  }
+}
+
+/* ==========================================================================
+   PRINT MEDIA
+   ========================================================================== */
+@media print {
+  .lounge-shell,
+  .btn,
+  .log-feed {
+    display: none !important;
+  }
+  body {
+    background: var(--casino-bg) !important;
+    color: var(--casino-ivory) !important;
+  }
+}
