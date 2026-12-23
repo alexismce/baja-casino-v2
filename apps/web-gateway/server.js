@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { createClient } from 'redis';
@@ -41,23 +41,91 @@ app.use(express.static('apps/web-gateway/public'));
 app.use('/games', express.static('games'));
 app.use('/game-sdk', express.static('packages/game-sdk'));
 
-async function authenticate(req, res, next) {
-  try {
-    const token = (req.headers.cookie || '')
-      .split(';')
-      .map((v) => v.trim())
-      .find((v) => v.startsWith('ll_session='))
-      ?.slice('ll_session='.length);
-    if (!token || !/^[a-f0-9]{64}$/i.test(token)) return res.status(401).json({ error: 'LOGIN_REQUIRED' });
-    const raw = await redis.get(`session:${token}`);
-    if (!raw) return res.status(401).json({ error: 'SESSION_EXPIRED' });
-    req.user = JSON.parse(raw);
-    next();
-  } catch {
-    res.status(503).json({ error: 'SESSION_UNAVAILABLE' });
+function normalizeSessionUser(rawSession) {
+  if (!rawSession || typeof rawSession !== 'object') {
+    return null;
   }
+
+  const id = typeof rawSession.id === 'string' && rawSession.id.trim()
+    ? rawSession.id.trim()
+    : (typeof rawSession.userId === 'string' && rawSession.userId.trim()
+      ? rawSession.userId.trim()
+      : null);
+
+  if (!id) {
+    return null;
+  }
+
+  const status = typeof rawSession.status === 'string' && rawSession.status.trim()
+    ? rawSession.status.trim()
+    : 'active';
+
+  return {
+    ...rawSession,
+    id,
+    userId: id,
+    status
+  };
 }
 
+async function authenticate(req, res, next) {
+  try {
+    const cookies = req.headers.cookie || '';
+    const sessionToken = cookies
+      .split(';')
+      .map(v => v.trim())
+      .find(v => v.startsWith('ll_session='))
+      ?.slice('ll_session='.length);
+
+    if (
+      !sessionToken ||
+      !/^[a-f0-9]{64}$/i.test(sessionToken)
+    ) {
+      return res.status(401).json({
+        error: 'LOGIN_REQUIRED'
+      });
+    }
+
+    const session = await redis.get(
+      `session:${sessionToken}`
+    );
+
+    if (!session) {
+      return res.status(401).json({
+        error: 'SESSION_EXPIRED'
+      });
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(session);
+    } catch {
+      return res.status(503).json({
+        error: 'SESSION_UNAVAILABLE'
+      });
+    }
+
+    const user = normalizeSessionUser(parsed);
+    if (!user) {
+      return res.status(401).json({
+        error: 'SESSION_EXPIRED'
+      });
+    }
+
+    if (user.status !== 'active') {
+      return res.status(403).json({
+        error: 'ACCOUNT_UNAVAILABLE'
+      });
+    }
+
+    req.user = user;
+    next();
+  } catch {
+    res.status(503).json({
+      error: 'SESSION_UNAVAILABLE'
+    });
+  }
+}
 const actionLimiter = createRateLimit(redis, { prefix: 'game-action', maximum: 30, seconds: 10 });
 
 app.get('/api/wallet', authenticate, async (req, res) => {
