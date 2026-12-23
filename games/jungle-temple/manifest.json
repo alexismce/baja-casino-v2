@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "jungle-temple",
+  "title": "Jungle Temple",
+  "category": "slots",
+  "mode": "demoOnly",
+  "demoOnly": true,
+  "entry": "./index.js",
+  "thumb": "/assets/lounge-kit/variants/slot_jungle_temple.webp",
+  "theme": "gold",
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
+}

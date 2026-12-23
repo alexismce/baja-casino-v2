@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "high-roller-cards",
+  "title": "High Roller Cards",
+  "category": "tables",
+  "mode": "demoOnly",
+  "demoOnly": true,
+  "entry": "./index.js",
+  "thumb": "/assets/lounge-kit/variants/slot_high_roller_cards.webp",
+  "theme": "classic",
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
+}

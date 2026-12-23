@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "asgard-thunder",
+  "title": "Asgard Thunder",
+  "category": "slots",
+  "mode": "demoOnly",
+  "demoOnly": true,
+  "entry": "./index.js",
+  "thumb": "/assets/lounge-kit/variants/slot_asgard_thunder.webp",
+  "theme": "mythic",
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
+}

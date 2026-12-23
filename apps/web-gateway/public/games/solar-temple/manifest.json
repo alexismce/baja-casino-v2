@@ -3,10 +3,14 @@
   "id": "solar-temple",
   "title": "Solar Temple",
   "category": "slots",
-  "mode": "vc",
+  "mode": "demoOnly",
   "demoOnly": true,
-  "entry": "/games/solar-temple/cartridge.js",
+  "entry": "./index.js",
   "thumb": "/assets/lounge-kit/variants/slot_solar_temple.webp",
   "theme": "gold",
-  "primaryAction": "spin"
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
 }

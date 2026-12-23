@@ -3,10 +3,14 @@
   "id": "asgard-thunder",
   "title": "Asgard Thunder",
   "category": "slots",
-  "mode": "vc",
+  "mode": "demoOnly",
   "demoOnly": true,
-  "entry": "/games/asgard-thunder/cartridge.js",
+  "entry": "./index.js",
   "thumb": "/assets/lounge-kit/variants/slot_asgard_thunder.webp",
   "theme": "mythic",
-  "primaryAction": "spin"
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
 }

@@ -3,10 +3,14 @@
   "id": "lucky-slots",
   "title": "Lucky Slots",
   "category": "slots",
-  "mode": "vc",
+  "mode": "demoOnly",
   "demoOnly": true,
-  "entry": "/games/lucky-slots/cartridge.js",
+  "entry": "./index.js",
   "thumb": "/assets/lounge-kit/variants/slot_lucky_slots.webp",
   "theme": "classic",
-  "primaryAction": "spin"
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
 }

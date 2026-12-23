@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "neon-royale",
+  "title": "Neon Royale",
+  "category": "slots",
+  "mode": "demoOnly",
+  "demoOnly": true,
+  "entry": "./index.js",
+  "thumb": "/assets/lounge-kit/variants/slot_neon_royale.webp",
+  "theme": "neon",
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
+}

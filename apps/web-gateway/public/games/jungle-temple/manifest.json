@@ -3,10 +3,14 @@
   "id": "jungle-temple",
   "title": "Jungle Temple",
   "category": "slots",
-  "mode": "vc",
+  "mode": "demoOnly",
   "demoOnly": true,
-  "entry": "/games/jungle-temple/cartridge.js",
+  "entry": "./index.js",
   "thumb": "/assets/lounge-kit/variants/slot_jungle_temple.webp",
   "theme": "gold",
-  "primaryAction": "spin"
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
 }

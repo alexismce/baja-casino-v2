@@ -3,10 +3,14 @@
   "id": "high-roller-cards",
   "title": "High Roller Cards",
   "category": "tables",
-  "mode": "vc",
+  "mode": "demoOnly",
   "demoOnly": true,
-  "entry": "/games/high-roller-cards/cartridge.js",
+  "entry": "./index.js",
   "thumb": "/assets/lounge-kit/variants/slot_high_roller_cards.webp",
   "theme": "classic",
-  "primaryAction": "spin"
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
 }

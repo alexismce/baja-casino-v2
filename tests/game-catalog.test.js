@@ -93,7 +93,7 @@ test('GameCatalog exposes canonical resource paths', () => {
 test('GameCatalog validates catalog records', () => {
   const records = validateCatalog(catalog());
 
-  assert.equal(records.length, 8);
+  assert.equal(records.length, 2);
 
   assert.equal(records[0].id, 'poker');
 

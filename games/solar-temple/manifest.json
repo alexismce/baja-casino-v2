@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "solar-temple",
+  "title": "Solar Temple",
+  "category": "slots",
+  "mode": "demoOnly",
+  "demoOnly": true,
+  "entry": "./index.js",
+  "thumb": "/assets/lounge-kit/variants/slot_solar_temple.webp",
+  "theme": "gold",
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false
+  }
+}
