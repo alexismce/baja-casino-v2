@@ -1,7 +1,7 @@
 {
   "id": "candy-cluster",
   "title": "Candy Cluster",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "category": "match3",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
@@ -10,6 +10,7 @@
     "dockMode": "puzzle_bet",
     "primaryAction": "swap",
     "supportsMultiplayer": false,
+    "tag": "Match-3",
     "thumb": "/assets/thumbs/slots/slot_thumb_07.png"
   },
   "display": {
@@ -20,10 +21,20 @@
   "economy": {
     "currency": "VC",
     "creditMode": "per_move_or_cascade",
-    "authoritativeSettlement": false
+    "defaultBet": 25,
+    "availableBets": [10, 25, 50, 100]
   },
   "mode": "demoOnly",
   "demoOnly": true,
-  "demoNotice": "Local demo only. Cascades and shuffles do not award VC.",
-  "thumb": "/assets/thumbs/slots/slot_thumb_07.png"
+  "authoritativeSettlement": false,
+  "demoNotice": "Virtual Credits demo — match 3+ candies to win.",
+  "symbols": [
+    { "id": "red", "name": "Red Candy", "type": "standard", "color": "#ff4d4d", "emoji": "🍬", "pays": [5, 15, 40] },
+    { "id": "blue", "name": "Blue Candy", "type": "standard", "color": "#4d94ff", "emoji": "🍭", "pays": [5, 15, 40] },
+    { "id": "green", "name": "Green Candy", "type": "standard", "color": "#4dff4d", "emoji": "🍫", "pays": [5, 15, 40] },
+    { "id": "yellow", "name": "Yellow Candy", "type": "standard", "color": "#ffe04d", "emoji": "🍡", "pays": [8, 25, 60] },
+    { "id": "purple", "name": "Purple Candy", "type": "premium", "color": "#b34dff", "emoji": "🍩", "pays": [10, 30, 80] },
+    { "id": "pink", "name": "Pink Candy", "type": "premium", "color": "#ff4da6", "emoji": "🍪", "pays": [10, 30, 80] },
+    { "id": "bomb", "name": "Candy Bomb", "type": "special", "color": "#ff6b6b", "emoji": "💣", "pays": [25, 75, 200] }
+  ]
 }

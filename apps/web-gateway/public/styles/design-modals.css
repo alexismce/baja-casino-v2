@@ -1,0 +1,284 @@
+/* ==========================================================================
+   Baja Casino v2 — Modals & Toasts
+   ========================================================================== */
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 9, 13, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal-overlay.open {
+  display: flex;
+  animation: fadeIn var(--transition-base) both;
+}
+
+.modal {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: scaleIn var(--transition-bounce) both;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-title {
+  font-size: 18px;
+  color: var(--color-text);
+}
+
+.modal-body {
+  padding: 20px 24px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-size: 13px;
+  pointer-events: auto;
+  animation: slideUp var(--transition-base) both;
+}
+
+.toast-success {
+  border-left: 4px solid var(--color-emerald);
+}
+
+.toast-error {
+  border-left: 4px solid var(--color-rose);
+}
+
+.toast-info {
+  border-left: 4px solid var(--color-gold);
+}
+
+/* Game Stage / Dock */
+.game-stage {
+  position: relative;
+  flex: 1;
+  min-height: 600px;
+  background: var(--color-bg-deep);
+}
+
+.game-stage-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(800px 400px at 50% 0%, rgba(229, 184, 92, 0.1), transparent),
+    radial-gradient(600px 300px at 100% 100%, rgba(47, 208, 138, 0.08), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.game-stage-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-dock {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--dock-height);
+  background: rgba(11, 14, 20, 0.85);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--color-border);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 24px;
+}
+
+.game-dock-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-dock-divider {
+  width: 1px;
+  background: var(--color-border);
+  height: 32px;
+  margin: 0 8px;
+}
+
+/* Bet Controls */
+.bet-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bet-chip {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.bet-chip:hover {
+  border-color: var(--color-gold);
+  background: var(--color-surface-hover);
+}
+
+.bet-chip.active {
+  background: var(--color-gold);
+  color: #0b0e14;
+  border-color: var(--color-gold);
+  box-shadow: var(--shadow-glow-gold);
+}
+
+.bet-chip.demo {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+/* Primary Action Button */
+.btn-game-action {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-gold-strong), #c8912e);
+  color: #0b0e14;
+  font-weight: 800;
+  font-size: 16px;
+  box-shadow: var(--shadow-glow-gold);
+  transition: all var(--transition-fast);
+  border: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.btn-game-action:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 0 40px rgba(229, 184, 92, 0.5);
+}
+
+.btn-game-action:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.btn-game-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .sidebar {
+    transform: translatex(-100%);
+  }
+
+  .sidebar.open {
+    transform: translatex(0);
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+
+  .app-sidebar-collapsed .main-content {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 10px 16px;
+  }
+
+  .topbar-nav {
+    display: none;
+  }
+
+  .game-dock {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .btn-game-action {
+    width: 48px;
+    height: 48px;
+    font-size: 14px;
+  }
+}
+
+/* Backward compatibility */
+.btn-primary {
+  color: #0b0e14;
+  background: linear-gradient(135deg, var(--color-gold-strong), #d29a34);
+}
+
+.btn-secondary {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--color-border);
+}
+
+.stat-card {
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+}

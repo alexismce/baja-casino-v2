@@ -1,0 +1,366 @@
+/* ==========================================================================
+   Tenochtitlan: Sun Stone — Slot Machine Theme
+   ========================================================================== */
+
+.stage--temple {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    800px 600px at 50% 0%,
+    rgba(229, 184, 92, 0.18),
+    transparent 50%
+  ),
+  radial-gradient(600px 400px at 0% 100%, rgba(47, 208, 138, 0.12), transparent),
+  var(--color-bg-deep);
+  color: var(--color-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+    sans-serif;
+  overflow: hidden;
+}
+
+.slot-machine {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px;
+}
+
+.reel-strip-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: var(--color-surface);
+  border: 3px solid var(--color-border-gold);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 0 40px rgba(229, 184, 92, 0.25),
+    inset 0 0 40px rgba(229, 184, 92, 0.1);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.reel-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 300%;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+}
+
+.reel-row {
+  display: flex;
+  width: 100%;
+  height: 33.33%;
+}
+
+.reel-cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.reel-cell:last-child {
+  border-right: none;
+}
+
+.symbol {
+  width: 70%;
+  height: 70%;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+  border: 2px solid transparent;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-md);
+}
+.symbol.wild {
+  animation: symbolGlow 2s ease-in-out infinite;
+}
+
+.symbol.premium {
+  box-shadow: 0 0 20px rgba(239, 108, 116, 0.4);
+}
+
+.symbol.win {
+  border-color: var(--color-emerald);
+  box-shadow: 0 0 30px var(--color-emerald-glow);
+  transform: scale(1.1);
+  z-index: 5;
+  animation: winPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes winPulse {
+  0%,
+  100% {
+    transform: scale(1.1);
+    box-shadow: 0 0 30px var(--color-emerald-glow);
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 45px var(--color-emerald-glow);
+  }
+}
+
+@keyframes symbolGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(242, 202, 116, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(242, 202, 116, 0.7);
+  }
+}
+
+.payline-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.payline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-gold), transparent, var(--color-gold));
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  z-index: 4;
+}
+
+.payline.active {
+  opacity: 1;
+  box-shadow: 0 0 20px var(--color-gold-glow);
+  animation: paylineGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes paylineGlow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.slot-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 8px;
+}
+
+.bet-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-gold-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.bet-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.bet-adjust {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-bet-adjust {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-gold);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-bet-adjust:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-gold);
+}
+
+.spin-button {
+  width: 100%;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-gold-strong), #c8912e);
+  color: #0b0e14;
+  border: none;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-glow-gold);
+  transition: all var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.spin-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px rgba(229, 184, 92, 0.5);
+}
+
+.spin-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.spin-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spin-button.spinning {
+  animation: spinBtnPulse 1s ease-in-out infinite;
+}
+
+@keyframes spinBtnPulse {
+  0%,
+  100% {
+    box-shadow: var(--shadow-glow-gold);
+  }
+  50% {
+    box-shadow: 0 0 50px rgba(229, 184, 92, 0.7);
+  }
+}
+
+.win-display {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--color-border-gold);
+  color: var(--color-gold-strong);
+  font-size: 16px;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.win-display.visible {
+  opacity: 1;
+}
+
+.win-display .win-icon {
+  font-size: 20px;
+  animation: bounce 1s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.slot-status {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--color-muted);
+  text-align: center;
+  min-height: 20px;
+}
+
+.slot-status.demo {
+  color: var(--color-gold-strong);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.demo-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  background: rgba(229, 184, 92, 0.15);
+  color: var(--color-gold-strong);
+  border: 1px solid var(--color-border-gold);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.reel-1 .reel-cell {
+  transition-delay: 0ms;
+}
+.reel-2 .reel-cell {
+  transition-delay: 60ms;
+}
+.reel-3 .reel-cell {
+  transition-delay: 120ms;
+}
+.reel-4 .reel-cell {
+  transition-delay: 180ms;
+}
+.reel-5 .reel-cell {
+  transition-delay: 240ms;
+}
+
+@media (max-width: 640px) {
+  .slot-machine {
+    padding: 12px;
+  }
+
+  .symbol {
+    font-size: 24px;
+  }
+
+  .spin-button {
+    height: 48px;
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,13 @@
+/* ==========================================================================
+   Baja Casino v2 — Modern CSS Bundle
+   Imports all design system modules
+   ========================================================================== */
+@import url('design-tokens.css');
+@import url('design-reset.css');
+@import url('design-utilities.css');
+@import url('design-animations.css');
+@import url('design-components.css');
+@import url('design-layout.css');
+@import url('design-game-card.css');
+@import url('design-social-drawer.css');
+@import url('design-modals.css');

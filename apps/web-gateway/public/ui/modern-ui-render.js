@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Baja Casino v2 — Modern UI Rendering
+   ========================================================================== */
+
+export class ModernUIRender {
+  renderGames() {
+    if (!this.el.gameGrid) return;
+
+    const filtered = this.games.filter((g) => {
+      const cat = String(g.category || 'slots').toLowerCase();
+      const matchesCat =
+        this.activeFilter === 'all' ||
+        (this.activeFilter === 'slots' && cat.includes('slot')) ||
+        (this.activeFilter === 'tables' && (cat.includes('table') || g.id === 'poker'));
+      const title = String(g.title || g.id).toLowerCase();
+      const matchesSearch = !this.searchTerm || title.includes(this.searchTerm) || g.id.toLowerCase().includes(this.searchTerm);
+      return matchesCat && matchesSearch;
+    });
+
+    if (this.el.gameCount) this.el.gameCount.textContent = `${filtered.length} games`;
+
+    this.el.gameGrid.replaceChildren();
+    for (const g of filtered) {
+      const card = this.buildGameCard(g);
+      this.el.gameGrid.append(card);
+    }
+  }
+
+  buildGameCard(game) {
+    const card = document.createElement('article');
+    card.className = 'game-card';
+    card.dataset.gameId = game.id;
+
+    const thumbUrl = game.thumb || game.ui?.thumb || '/assets/thumbs/slots/slot_thumb_07.png';
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'game-card-thumb';
+
+    const img = document.createElement('img');
+    img.src = thumbUrl;
+    img.alt = game.title || game.id;
+    img.loading = 'lazy';
+    thumbWrap.append(img);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'game-card-thumb-overlay';
+    const playBtn = document.createElement('button');
+    playBtn.className = 'btn btn-primary btn-sm';
+    playBtn.textContent = 'Play';
+    playBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.mountGame(game.id);
+    });
+    overlay.append(playBtn);
+    thumbWrap.append(overlay);
+
+    const badge = document.createElement('span');
+    badge.className = `badge ${game.demoOnly ? 'badge-demo' : 'badge-live'}`;
+    badge.textContent = game.demoOnly ? 'VC Demo' : 'Live';
+    thumbWrap.append(badge);
+
+    const body = document.createElement('div');
+    body.className = 'game-card-body';
+
+    const title = document.createElement('h3');
+    title.className = 'game-card-title';
+    title.textContent = game.title || game.id;
+
+    const meta = document.createElement('div');
+    meta.className = 'game-card-meta';
+    const catLabel = document.createElement('span');
+    catLabel.textContent = (g.category || 'slots').toUpperCase();
+    const tagLabel = document.createElement('span');
+    tagLabel.textContent = game.ui?.tag || 'Virtual Credits';
+    meta.append(catLabel, tagLabel);
+
+    body.append(title, meta);
+
+    card.append(thumbWrap, body);
+
+    card.addEventListener('click', () => this.mountGame(game.id));
+
+    return card;
+  }
+
+  updateWalletDisplay() {
+    const formatted = this.balance.toLocaleString('en-US');
+    if (this.el.vcBalance) this.el.vcBalance.textContent = formatted;
+    if (this.el.gameVcBalance) this.el.gameVcBalance.textContent = formatted;
+  }
+}

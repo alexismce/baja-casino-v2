@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Baja Casino v2 — Design Tokens
+   ========================================================================== */
+
+:root {
+  /* Colors — Dark Lounge */
+  --color-bg-deep: #07090d;
+  --color-bg: #0b0e14;
+  --color-surface: #131823;
+  --color-surface-hover: #1c2435;
+  --color-surface-elevated: #1e283a;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-gold: rgba(229, 184, 92, 0.35);
+  --color-border-emerald: rgba(47, 208, 138, 0.25);
+  --color-border-rose: rgba(239, 108, 116, 0.25);
+
+  /* Text */
+  --color-text: #f3f5f8;
+  --color-text-secondary: #c7ccd6;
+  --color-muted: #9aa4b6;
+  --color-inverse: #0b0e14;
+
+  /* Accents */
+  --color-gold: #e5b85c;
+  --color-gold-strong: #f2ca74;
+  --color-gold-glow: rgba(229, 184, 92, 0.45);
+  --color-emerald: #2fd08a;
+  --color-emerald-glow: rgba(47, 208, 138, 0.35);
+  --color-rose: #ef6c74;
+  --color-rose-glow: rgba(239, 108, 116, 0.35);
+  --color-amber: #f59e0b;
+  --color-sky: #38bdf8;
+  --color-violet: #a855f7;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow-gold: 0 0 24px rgba(229, 184, 92, 0.25);
+  --shadow-glow-emerald: 0 0 24px rgba(47, 208, 138, 0.25);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layout */
+  --sidebar-width: 280px;
+  --sidebar-width-collapsed: 72px;
+  --topbar-height: 64px;
+  --dock-height: 100px;
+  --max-width: 1400px;
+
+  /* Z-index */
+  --z-dock: 10;
+  --z-stage: 20;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
