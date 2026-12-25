@@ -1,0 +1,22 @@
+{
+  "build": {
+    "buildEnvironment": "V3",
+    "builder": "RAILPACK"
+  },
+  "deploy": {
+    "runtime": "V2",
+    "restartPolicyMaxRetries": 10,
+    "numReplicas": 1,
+    "restartPolicyType": "ON_FAILURE",
+    "ipv6EgressEnabled": false,
+    "startCommand": "npm run worker",
+    "multiRegionConfig": {
+      "us-west2": {
+        "numReplicas": 1
+      }
+    },
+    "useLegacyStacker": false,
+    "sleepApplication": false
+  },
+  "$schema": "https://railway.com/railway.schema.json"
+}
