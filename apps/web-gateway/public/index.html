@@ -5,47 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Baja Casino — Modern Lounge</title>
   <link rel="stylesheet" href="/styles/modern.css" />
-<link rel="stylesheet" href="/styles/home-modern.css" />
-<link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles/home-modern.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body>
   <div class="app-shell">
-  <header class="topbar">
-    <div class="topbar-brand">
-      <div class="topbar-brand-mark">BC</div>
-      <div>
-        <div class="font-bold text-lg tracking-tight">Baja Casino</div>
-        <div class="text-xs text-muted">Virtual Credits Lounge</div>
+    <header class="topbar">
+      <a href="/" class="topbar-brand">
+        <span class="topbar-brand-mark">BC</span>
+        <span>
+          <span class="brand-name">Baja Casino</span>
+          <span class="brand-sub">Virtual Credits Lounge</span>
+        </span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary">
+        <a href="/" class="topbar-nav-link active">Home</a>
+        <a href="/lobby" class="topbar-nav-link">Lobby</a>
+        <a href="/catalog" class="topbar-nav-link">Catalog</a>
+        <a href="/tables" class="topbar-nav-link">Tables</a>
+      </nav>
+      <div class="topbar-actions">
+        <div class="vc-display">
+          <span class="vc-dot" aria-hidden="true"></span>
+          <span id="vc-balance">0</span> VC
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="btn-social" aria-label="Open social panel">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="9" y1="9" x2="12" y2="9"></line><line x1="15" y1="15" x2="12" y2="18"></line></svg>
+        </button>
+        <a href="/lobby" class="btn btn-primary btn-sm" id="btn-enter-lobby">Enter Lobby</a>
       </div>
-    </div>
-    <nav class="topbar-nav">
-      <a href="/" class="topbar-nav-link active">Home</a>
-      <a href="/lobby" class="topbar-nav-link">Lobby</a>
-      <a href="/catalog" class="topbar-nav-link">Catalog</a>
-      <a href="/tables" class="topbar-nav-link">Tables</a>
-    </nav>
-    <div class="topbar-actions">
-      <div class="vc-display">
-        <span class="vc-dot" aria-hidden="true"></span>
-        <span id="vc-balance">0</span> VC
-      </div>
-      <button class="btn btn-icon btn-ghost" id="btn-social" aria-label="Open social panel">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="9" y1="9" x2="12" y2="9"></line><line x1="15" y1="15" x2="12" y2="18"></line></svg>
-      </button>
-      <button class="btn btn-primary btn-sm" id="btn-enter-lobby">Enter Lobby</button>
-    </div>
-  </header>
+    </header>
 
     <div class="app-main">
-      <aside class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-          <div class="sidebar-brand-mark">BC</div>
-          <div class="sidebar-brand-text">Baja Casino</div>
-        </div>
+      <aside class="sidebar" id="sidebar" aria-label="Sidebar">
         <nav class="sidebar-nav">
           <div class="sidebar-nav-group">
             <div class="sidebar-nav-group-label">Games</div>
-            <a href="/" class="sidebar-nav-item active">
+            <a href="/" class="sidebar-nav-item active" aria-current="page">
               <span class="sidebar-nav-item-icon">★</span>
               <span>Home</span>
             </a>
@@ -81,81 +77,80 @@
       </aside>
 
       <main class="main-content">
-    <section class="hero relative overflow-hidden rounded-xl border border-border p-0 min-h-[400px] flex flex-col lg:flex-row gap-8 p-8 lg:p-12 mb-8">
-          <div class="absolute inset-0 bg-[url('/assets/lounge-kit/bg_sunstone.png')] bg-cover bg-center opacity-20"></div>
-          <div class="relative z-10 flex flex-col lg:flex-row gap-8 p-8 lg:p-12">
-            <div class="flex-1">
-              <span class="badge badge-demo mb-4 inline-block animate-fade-in">NEW — V2 Redesign</span>
-              <h1 class="mb-4">Play clean, fast, modern casino classics.</h1>
-              <p class="text-muted mb-6 max-w-2xl">
+        <section class="home-hero">
+          <div class="home-hero-bg" aria-hidden="true"></div>
+          <div class="home-hero-inner">
+            <div class="home-hero-copy">
+              <span class="badge badge-demo home-hero-eyebrow animate-fade-in">NEW — V2 Redesign</span>
+              <h1>Play clean, fast, modern casino classics.</h1>
+              <p class="home-hero-subtitle">
                 A streamlined dark-lounge lobby built for instant game discovery, crisp visual hierarchy,
                 and Virtual Credits gameplay across desktop and mobile.
               </p>
-              <div class="flex flex-wrap gap-4">
+              <div class="home-hero-actions">
                 <a href="/lobby" class="btn btn-primary btn-lg">Enter Full Lobby</a>
-                <button class="btn btn-secondary btn-lg" onclick="window.BajaGameHost?.mount('sun-stone')">Try Sun Stone Demo</button>
+                <button type="button" class="btn btn-secondary btn-lg" id="btn-try-demo">Try Sun Stone Demo</button>
               </div>
             </div>
-            <div class="w-full lg:w-96 flex flex-col gap-4">
-              <div class="glass-panel rounded-lg p-6">
-                <div class="text-xs text-muted uppercase tracking-wider mb-2">Active Catalog</div>
-                <div class="text-3xl font-bold" id="stat-total">8</div>
-                <div class="text-xs text-emerald mt-1">Validated manifests ready</div>
+            <div class="home-hero-stats">
+              <div class="glass-panel home-stat-card">
+                <div class="home-stat-label">Active Catalog</div>
+                <div class="home-stat-value" id="stat-total">8</div>
+                <div class="home-stat-note home-stat-note-emerald">Validated manifests ready</div>
               </div>
-              <div class="glass-panel rounded-lg p-6">
-                <div class="text-xs text-muted uppercase tracking-wider mb-2">Economy Mode</div>
-                <div class="text-3xl font-bold text-gold">VC Only</div>
-                <div class="text-xs text-muted mt-1">Safe demo cartridges · No real-money settlement</div>
+              <div class="glass-panel home-stat-card">
+                <div class="home-stat-label">Economy Mode</div>
+                <div class="home-stat-value home-stat-value-gold">VC Only</div>
+                <div class="home-stat-note">Safe demo cartridges · No real-money settlement</div>
               </div>
             </div>
           </div>
         </section>
 
-    <section id="catalog" class="mb-8">
-          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <section id="catalog" class="home-catalog">
+          <div class="home-catalog-header">
             <div>
-              <h2 class="text-xl">Featured Games</h2>
-              <p class="text-xs text-muted mt-1" id="game-count">8 games</p>
+              <h2 class="home-catalog-title">Featured Games</h2>
+              <p class="home-catalog-count" id="game-count">8 games</p>
             </div>
-            <div class="flex gap-2" id="category-pills">
+            <div class="home-catalog-pills" id="category-pills" role="group" aria-label="Filter games by category">
               <button type="button" class="pill active" data-cat="all">All Games</button>
               <button type="button" class="pill" data-cat="slots">Slots</button>
               <button type="button" class="pill" data-cat="tables">Tables</button>
             </div>
-            <div class="relative w-64">
+            <div class="home-catalog-search">
               <input id="game-search" class="input" type="search" placeholder="Search games..." aria-label="Search games" />
             </div>
           </div>
           <div class="game-grid" id="game-grid"></div>
         </section>
-        <footer class="footer mt-12 pb-8 border-t border-border">
-          <div class="flex flex-wrap justify-between gap-4 text-xs text-muted">
-            <span>Baja Casino · Virtual Credits entertainment only</span>
-            <span>Play responsibly · 18+</span>
-            <span>VC Mode · No real-money rails</span>
-          </div>
+
+        <footer class="home-footer">
+          <span>Baja Casino · Virtual Credits entertainment only</span>
+          <span>Play responsibly · 18+</span>
+          <span>VC Mode · No real-money rails</span>
         </footer>
       </main>
     </div>
   </div>
 
-  <div id="game-stage-overlay" class="fixed inset-0 z-50 hidden flex-col bg-bg-deep/90 backdrop-blur-sm">
-    <div class="flex-1 flex flex-col h-full">
-      <div class="topbar px-6 py-4 border-b border-border">
-        <div class="flex items-center gap-4">
-          <button class="btn btn-ghost btn-sm" id="btn-back-to-lobby" aria-label="Return to lobby">
+  <div id="game-stage-overlay" class="game-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="current-game-title">
+    <div class="game-overlay-shell">
+      <div class="game-overlay-topbar">
+        <div class="game-overlay-left">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-back-to-lobby" aria-label="Return to lobby">
             ← Back to Lobby
           </button>
-          <div class="h-4 w-px bg-border mx-4 hidden md:block"></div>
-          <h3 id="current-game-title" class="font-semibold">Game</h3>
+          <div class="game-overlay-divider" aria-hidden="true"></div>
+          <h3 id="current-game-title" class="game-overlay-title">Game</h3>
         </div>
         <div class="vc-display" id="game-vc-display">
           <span class="vc-dot" aria-hidden="true"></span>
           <span id="game-vc-balance">0</span> VC
         </div>
       </div>
-      <div class="game-stage flex-1 relative" id="game-stage-container">
-        <div class="game-stage-overlay"></div>
+      <div class="game-stage" id="game-stage-container">
+        <div class="game-stage-overlay" aria-hidden="true"></div>
         <div class="game-stage-content" id="game-content"></div>
       </div>
       <div class="game-dock">
@@ -164,51 +159,52 @@
           <div class="bet-control" id="bet-control"></div>
         </div>
         <div class="game-dock-divider" aria-hidden="true"></div>
-        <button class="btn-game-action" id="btn-primary-action" aria-label="Primary Action">▶</button>
+        <button type="button" class="btn-game-action" id="btn-primary-action" aria-label="Primary Action">▶</button>
         <div class="game-dock-divider" aria-hidden="true"></div>
         <div class="game-dock-section">
-          <button class="btn btn-icon btn-ghost" id="btn-game-sound" aria-label="Toggle sound">
+          <button type="button" class="btn btn-icon btn-ghost" id="btn-game-sound" aria-label="Toggle sound" aria-pressed="false">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
           </button>
-          <button class="btn btn-icon btn-ghost" id="btn-game-help" aria-label="Help">
+          <button type="button" class="btn btn-icon btn-ghost" id="btn-game-help" aria-label="Help">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
           </button>
         </div>
       </div>
     </div>
-    <div class="social-drawer" id="social-drawer">
-      <div class="social-drawer-header">
-        <div class="flex items-center gap-4">
-          <div class="w-8 h-8 rounded-full bg-gold text-inverse font-bold text-xs flex items-center justify-center">S</div>
-          <div>
-            <div class="font-semibold">Social</div>
-            <div class="text-xs text-muted">Lounge</div>
-          </div>
-        </div>
-        <button class="btn btn-icon btn-ghost btn-sm" id="btn-close-social" aria-label="Close social panel">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-      <div class="social-drawer-tabs">
-        <button class="social-drawer-tab active" data-tab="players">Players</button>
-        <button class="social-drawer-tab" data-tab="chat">Chat</button>
-        <button class="social-drawer-tab" data-tab="dm">DM</button>
-      </div>
-      <div class="social-drawer-content active" id="tab-players">
-        <div class="text-xs text-muted mb-4">Players in Lounge</div>
-        <div class="player-list" id="player-list"></div>
-      </div>
-      <div class="social-drawer-content" id="tab-chat">
-        <div class="chat-messages" id="chat-messages"></div>
-        <div class="chat-input-area">
-          <input type="text" class="input" id="chat-input" placeholder="Type a message..." />
-          <button class="btn btn-primary btn-sm" id="btn-chat-send">Send</button>
+  </div>
+
+  <div class="social-drawer" id="social-drawer" aria-label="Social Lounge">
+    <div class="social-drawer-header">
+      <div class="social-drawer-brand">
+        <div class="social-brand-badge">S</div>
+        <div>
+          <div class="font-semibold">Social</div>
+          <div class="text-xs text-muted">Lounge</div>
         </div>
       </div>
-      <div class="social-drawer-content" id="tab-dm">
-        <div class="text-xs text-muted mb-4">Direct Messages</div>
-        <div class="text-muted text-sm text-center mt-8">DMs disabled during active rounds</div>
+      <button type="button" class="btn btn-icon btn-ghost btn-sm" id="btn-close-social" aria-label="Close social panel">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="social-drawer-tabs" role="tablist">
+      <button type="button" class="social-drawer-tab active" data-tab="players" role="tab">Players</button>
+      <button type="button" class="social-drawer-tab" data-tab="chat" role="tab">Chat</button>
+      <button type="button" class="social-drawer-tab" data-tab="dm" role="tab">DM</button>
+    </div>
+    <div class="social-drawer-content active" id="tab-players">
+      <div class="text-xs text-muted">Players in Lounge</div>
+      <div class="player-list" id="player-list"></div>
+    </div>
+    <div class="social-drawer-content" id="tab-chat">
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-area">
+        <input type="text" class="input chat-input" id="chat-input" placeholder="Type a message..." />
+        <button type="button" class="btn btn-primary btn-sm" id="btn-chat-send">Send</button>
       </div>
+    </div>
+    <div class="social-drawer-content" id="tab-dm">
+      <div class="text-xs text-muted">Direct Messages</div>
+      <div class="social-dm-note">DMs disabled during active rounds</div>
     </div>
   </div>
 

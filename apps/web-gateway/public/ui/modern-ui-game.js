@@ -2,6 +2,9 @@
    Baja Casino v2 — Modern UI Game Host
    ========================================================================== */
 
+import { createGameLoader } from '../core/GameLoader.js';
+import { createGameHost } from '../core/GameHost.js';
+
 export class ModernUIGame {
   setupGameHost() {
     const baseLoader = createGameLoader({
@@ -14,6 +17,7 @@ export class ModernUIGame {
       eventBus: this.eventBus,
       rootEl: this.el.gameContent,
       loader: async (manifest) => {
+        this.loadCartridgeStylesheet(manifest);
         this.updateDockForGame(manifest);
         const cartridge = await baseLoader(manifest);
         if (cartridge) return cartridge;
@@ -38,7 +42,7 @@ export class ModernUIGame {
 
     this.eventBus.on('game:unmounted', () => {
       this.currentGameId = null;
-      this.closeGameStage();
+      this.hideGameStage();
     });
 
     this.eventBus.on('game:error', () => {
@@ -56,6 +60,18 @@ export class ModernUIGame {
     });
   }
 
+  loadCartridgeStylesheet(manifest) {
+    if (!manifest?.id || manifest.stylesheet !== './theme.css') return;
+    const href = `/games/${encodeURIComponent(manifest.id)}/theme.css`;
+    const existing = document.querySelector(`link[data-cartridge-style="${manifest.id}"]`);
+    if (existing) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset.cartridgeStyle = manifest.id;
+    document.head.append(link);
+  }
+
   setupWalletSync() {
     this.eventBus.on('wallet:sync', (payload) => {
       if (typeof payload.balance === 'number') {
@@ -65,10 +81,29 @@ export class ModernUIGame {
     });
   }
 
+  async ensureGameRegistered(gameId) {
+    if (this.registry.has(gameId)) return true;
+    if (gameId !== 'sun-stone') return false;
+    try {
+      const res = await fetch('/games/sun-stone/manifest.json', { credentials: 'same-origin' });
+      if (!res.ok) return false;
+      const manifest = await res.json();
+      this.registry.register(manifest, { replace: true });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async mountGame(gameId) {
     try {
       this.closeSocial();
-      await this.gameHost.load(gameId, { dockEl: document.getElementById('bet-control') });
+      const available = await this.ensureGameRegistered(gameId);
+      if (!available) {
+        this.showToast(`Game unavailable: ${gameId}`, 'error');
+        return;
+      }
+      await this.gameHost.load(gameId);
     } catch (err) {
       console.error('Failed to mount game', err);
       this.showToast('Failed to load game', 'error');
@@ -79,21 +114,26 @@ export class ModernUIGame {
     if (this.el.gameStageOverlay) {
       this.el.gameStageOverlay.classList.remove('hidden');
     }
+    const manifest = payload?.gameId ? this.registry.get(payload.gameId) : null;
     if (this.el.currentGameTitle) {
-      this.el.currentGameTitle.textContent = payload?.gameId || 'Game';
+      this.el.currentGameTitle.textContent = manifest?.title || payload?.gameId || 'Game';
     }
     this.updateWalletDisplay();
     this.isGameStageOpen = true;
   }
 
-  closeGameStage() {
+  hideGameStage() {
     if (this.el.gameStageOverlay) {
       this.el.gameStageOverlay.classList.add('hidden');
     }
-    if (this.gameHost) {
-      this.gameHost.unmount();
-    }
     this.isGameStageOpen = false;
+  }
+
+  async closeGameStage() {
+    this.hideGameStage();
+    if (this.gameHost && this.currentGameId) {
+      await this.gameHost.unmount();
+    }
   }
 
   updateDockForGame(manifest) {
@@ -104,8 +144,9 @@ export class ModernUIGame {
 
     for (const bet of bets) {
       const chip = document.createElement('button');
+      chip.type = 'button';
       chip.className = `bet-chip ${manifest.demoOnly ? 'demo' : ''}`;
-      chip.textContent = bet;
+      chip.textContent = String(bet);
       chip.addEventListener('click', () => {
         for (const c of this.el.betControl.querySelectorAll('.bet-chip')) {
           c.classList.remove('active');

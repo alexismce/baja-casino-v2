@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Mesas — Lucky Lounge</title>
-      <link rel="stylesheet" href="/styles/modern.css" />
-      <link rel="stylesheet" href="/styles/home-modern.css" />
-      <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles/modern.css" />
+  <link rel="stylesheet" href="/styles/home-modern.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body data-suite-route="tables" data-mode="vc-only" data-page="tables">
   <div id="shared-topbar"></div>
@@ -40,7 +40,7 @@
             Clásicos de casino en modo virtual de créditos. Próximamente: Blackjack,
             Ruleta y Póker en mesas con límites variables.
           </p>
-          <div class="welcome-actions" style="justify-content: center; margin-top: 16px;">
+          <div class="welcome-actions">
             <a href="/lobby" class="btn btn-secondary">Regresar al Lobby</a>
           </div>
         </div>
@@ -62,7 +62,6 @@
           <p class="muted-note">
             Mantén el control: todas las sesiones son Virtual Credits Only (VC).
           </p>
-        </ul>
         </div>
 
         <div class="card-block">
@@ -71,20 +70,13 @@
             <li>Respetar los límites de apuesta VC</li>
             <li>Esperar tu turno antes de actuar</li>
             <li>Mantener la cordialidad con otros jugadores</li>
-            <li>No persseguir pérdidas — el VC no tiene valor real</li>
+            <li>No perseguir pérdidas — el VC no tiene valor real</li>
           </ol>
         </div>
       </section>
     </main>
   </div>
 
-  <script type="module">
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
-    } else {
-      import('/core/suite-shell.js').then(m => m.initSuiteShell());
-    }
-  </script>
-  <script type="module">import { mountPageShell } from '/core/pageShell.js'; mountPageShell('tables');</script>
+  <script type="module" src="/core/page-bootstrap.js"></script>
 </body>
 </html>

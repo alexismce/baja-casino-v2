@@ -491,6 +491,9 @@ export default class SunStoneSlot {
   }
 
   onEvent(name, payload = {}) {
+    if (name === 'game:action') {
+      return this.onAction(payload.action || 'spin', payload.payload || {});
+    }
     if (name === 'wallet:sync' && typeof payload.balance === 'number') {
       this.state.balance = payload.balance;
       this.updateDisplay();

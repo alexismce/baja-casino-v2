@@ -88,7 +88,7 @@ searchEl?.addEventListener('input', () => {
 
 (async () => {
   try {
-    const registry = await loadGameCatalog(fetch.bind(window));
+    const registry = await loadGameCatalog({ fetchFn: fetch.bind(window) });
     allGames = typeof registry.list === 'function' ? registry.list() : [];
   } catch {
     allGames = [];

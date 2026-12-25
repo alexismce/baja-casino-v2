@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VIP — Lucky Lounge</title>
-      <link rel="stylesheet" href="/styles/modern.css" />
-      <link rel="stylesheet" href="/styles/home-modern.css" />
-      <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles/modern.css" />
+  <link rel="stylesheet" href="/styles/home-modern.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body data-suite-route="vip" data-mode="vc-only" data-page="vip">
   <div id="shared-topbar"></div>
@@ -40,7 +40,7 @@
             Acceso exclusivo a juegos de alto límite, promociones personalizadas
             y servicio preferencial en modo Virtual Credits.
           </p>
-          <div class="welcome-actions" style="justify-content: center; margin-top: 16px;">
+          <div class="welcome-actions">
             <a href="/lobby" class="btn btn-secondary">Regresar al Lobby</a>
           </div>
         </div>
@@ -75,13 +75,6 @@
     </main>
   </div>
 
-  <script type="module">
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
-    } else {
-      import('/core/suite-shell.js').then(m => m.initSuiteShell());
-    }
-  </script>
-  <script type="module">import { mountPageShell } from '/core/pageShell.js'; mountPageShell('vip');</script>
+  <script type="module" src="/core/page-bootstrap.js"></script>
 </body>
 </html>

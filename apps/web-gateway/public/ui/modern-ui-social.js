@@ -76,7 +76,7 @@ export class ModernUISocial {
 
   sendChatMessage() {
     const text = this.el.chatInput?.value.trim();
-    if (!text) return;
+    if (!text || !this.el.chatMessages) return;
 
     const row = document.createElement('div');
     row.className = 'chat-message author';

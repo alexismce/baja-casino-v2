@@ -510,6 +510,10 @@ export default class CandyClusterGame {
     }
   }
 
+  async unmount() {
+    this.destroy();
+  }
+
   destroy() {
     this.destroyed = true;
     for (const id of this._timers) clearTimeout(id);

@@ -20,6 +20,14 @@ export class ModernUIRender {
     if (this.el.gameCount) this.el.gameCount.textContent = `${filtered.length} games`;
 
     this.el.gameGrid.replaceChildren();
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'home-empty';
+      empty.textContent = 'No games match the current filter.';
+      this.el.gameGrid.append(empty);
+      return;
+    }
+
     for (const g of filtered) {
       const card = this.buildGameCard(g);
       this.el.gameGrid.append(card);
@@ -45,6 +53,7 @@ export class ModernUIRender {
     const overlay = document.createElement('div');
     overlay.className = 'game-card-thumb-overlay';
     const playBtn = document.createElement('button');
+    playBtn.type = 'button';
     playBtn.className = 'btn btn-primary btn-sm';
     playBtn.textContent = 'Play';
     playBtn.addEventListener('click', (e) => {
@@ -69,7 +78,7 @@ export class ModernUIRender {
     const meta = document.createElement('div');
     meta.className = 'game-card-meta';
     const catLabel = document.createElement('span');
-    catLabel.textContent = (g.category || 'slots').toUpperCase();
+    catLabel.textContent = (game.category || game.ui?.category || 'slots').toUpperCase();
     const tagLabel = document.createElement('span');
     tagLabel.textContent = game.ui?.tag || 'Virtual Credits';
     meta.append(catLabel, tagLabel);
