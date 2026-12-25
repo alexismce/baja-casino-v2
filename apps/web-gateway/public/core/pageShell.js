@@ -1,10 +1,10 @@
 const NAV_ITEMS = [
   { href: "/", label: "Home", key: "home" },
-  { href: "/pages/lobby.html", label: "Lobby", key: "lobby" },
-  { href: "/pages/catalog.html", label: "Catalog", key: "catalog" },
-  { href: "/pages/tables.html", label: "Tables", key: "tables" },
-  { href: "/pages/vip.html", label: "VIP", key: "vip" },
-  { href: "/pages/legal.html", label: "Legal", key: "legal" }
+  { href: "/lobby", label: "Lobby", key: "lobby" },
+  { href: "/catalog", label: "Catalog", key: "catalog" },
+  { href: "/tables", label: "Tables", key: "tables" },
+  { href: "/vip", label: "VIP", key: "vip" },
+  { href: "/legal", label: "Legal", key: "legal" }
 ];
 
 export function mountPageShell(activeKey = "") {
