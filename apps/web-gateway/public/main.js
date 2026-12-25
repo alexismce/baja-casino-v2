@@ -112,10 +112,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     void (async () => {
       try {
-        const entries = await loadGameCatalog({
-          fetcher: (url) => fetch(url, { credentials: 'same-origin' })
+        const loadedRegistry = await loadGameCatalog({
+          fetchFn: (url, opts) => fetch(url, { ...opts, credentials: 'same-origin' })
         });
-        for (const entry of entries) {
+        for (const entry of loadedRegistry.list()) {
           registry.register(entry, { replace: true });
         }
       } catch {

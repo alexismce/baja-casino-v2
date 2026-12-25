@@ -2,12 +2,8 @@
    Baja Casino v2 — Modern UI Core
    ========================================================================== */
 
-import {
-  loadGameCatalog,
-} from '../core/GameCatalog.js';
+import { loadGameCatalog } from '../core/GameCatalog.js';
 import { createGameRegistry } from '../core/GameRegistry.js';
-import { createGameLoader } from '../core/GameLoader.js';
-import { createGameHost } from '../core/GameHost.js';
 import { WalletStore } from '../core/WalletStore.js';
 import { EventBus } from '../core/EventBus.js';
 
@@ -22,6 +18,7 @@ export class ModernUICore {
     this.balance = 0;
     this.isSocialOpen = false;
     this.isGameStageOpen = false;
+    this.isSoundMuted = false;
     this.games = [];
     this.activeFilter = 'all';
     this.searchTerm = '';
@@ -36,6 +33,11 @@ export class ModernUICore {
     this.setupGameHost();
     this.initSocialDrawer();
     this.renderGames();
+
+    const requestedGame = new URLSearchParams(window.location.search).get('game');
+    if (requestedGame) {
+      void this.mountGame(requestedGame);
+    }
   }
 
   bindElements() {
@@ -48,6 +50,9 @@ export class ModernUICore {
       vcBalance: document.getElementById('vc-balance'),
       btnSocial: document.getElementById('btn-social'),
       btnCloseSocial: document.getElementById('btn-close-social'),
+      btnTryDemo: document.getElementById('btn-try-demo'),
+      btnGameSound: document.getElementById('btn-game-sound'),
+      btnGameHelp: document.getElementById('btn-game-help'),
       socialDrawer: document.getElementById('social-drawer'),
       tabButtons: document.querySelectorAll('[data-tab]'),
       tabContents: document.querySelectorAll('.social-drawer-content'),
@@ -66,7 +71,7 @@ export class ModernUICore {
   }
 
   bindEvents() {
-    this.el.categoryPills.addEventListener('click', (ev) => {
+    this.el.categoryPills?.addEventListener('click', (ev) => {
       const btn = ev.target.closest('[data-cat]');
       if (!btn) return;
       this.activeFilter = btn.dataset.cat;
@@ -76,13 +81,24 @@ export class ModernUICore {
       this.renderGames();
     });
 
-    this.el.gameSearch.addEventListener('input', () => {
+    this.el.gameSearch?.addEventListener('input', () => {
       this.searchTerm = this.el.gameSearch.value.trim().toLowerCase();
       this.renderGames();
     });
 
-    this.el.btnSocial.addEventListener('click', () => this.toggleSocial());
-    this.el.btnCloseSocial.addEventListener('click', () => this.closeSocial());
+    this.el.btnSocial?.addEventListener('click', () => this.toggleSocial());
+    this.el.btnCloseSocial?.addEventListener('click', () => this.closeSocial());
+    this.el.btnTryDemo?.addEventListener('click', () => void this.mountGame('sun-stone'));
+
+    this.el.btnGameSound?.addEventListener('click', () => {
+      this.isSoundMuted = !this.isSoundMuted;
+      this.el.btnGameSound.setAttribute('aria-pressed', String(this.isSoundMuted));
+      this.showToast(this.isSoundMuted ? 'Sound muted' : 'Sound enabled', 'info');
+    });
+
+    this.el.btnGameHelp?.addEventListener('click', () => {
+      this.showToast('Virtual Credits demo mode — select a bet and press play.', 'info');
+    });
 
     for (const btn of this.el.tabButtons) {
       btn.addEventListener('click', () => {
@@ -96,18 +112,27 @@ export class ModernUICore {
       });
     }
 
-    this.el.btnChatSend.addEventListener('click', () => this.sendChatMessage());
-    this.el.chatInput.addEventListener('keypress', (e) => {
+    this.el.btnChatSend?.addEventListener('click', () => this.sendChatMessage());
+    this.el.chatInput?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') this.sendChatMessage();
     });
 
-    this.el.btnBackToLobby.addEventListener('click', () => this.closeGameStage());
+    this.el.btnBackToLobby?.addEventListener('click', () => void this.closeGameStage());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (this.isSocialOpen) {
+        this.closeSocial();
+      } else if (this.isGameStageOpen) {
+        void this.closeGameStage();
+      }
+    });
   }
 
   async loadCatalog() {
     try {
       const registry = await loadGameCatalog({
-        fetcher: (url) => fetch(url, { credentials: 'same-origin' }),
+        fetchFn: (url, opts) => fetch(url, { ...opts, credentials: 'same-origin' }),
       });
       const entries = registry.list();
       for (const entry of entries) {

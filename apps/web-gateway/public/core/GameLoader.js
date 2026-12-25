@@ -1,7 +1,13 @@
 const ALLOWED_MODULE_PATHS = new Map([
   ['sun-stone', '/games/sun-stone/index.js'],
   ['candy-cluster', '/games/candy-cluster/index.js'],
-  ['poker', '/games/poker/index.js']
+  ['poker', '/games/poker/index.js'],
+  ['lucky-slots', '/games/lucky-slots/index.js'],
+  ['jungle-temple', '/games/jungle-temple/index.js'],
+  ['solar-temple', '/games/solar-temple/index.js'],
+  ['asgard-thunder', '/games/asgard-thunder/index.js'],
+  ['neon-royale', '/games/neon-royale/index.js'],
+  ['high-roller-cards', '/games/high-roller-cards/index.js']
 ]);
 
 function isValidGameInstance(instance) {
@@ -76,10 +82,20 @@ export function createGameLoader({
     try {
       const mod = await importer(entryUrl);
       const CartridgeClass = mod?.default;
-      if (typeof CartridgeClass !== 'function') {
+      let instance = null;
+
+      if (typeof CartridgeClass === 'function') {
+        instance = new CartridgeClass(manifest);
+      } else if (typeof mod?.createCartridge === 'function') {
+        instance = mod.createCartridge({ manifest });
+      } else {
         return createUnavailableCartridge(manifest, 'Missing default cartridge export', doc);
       }
-      const instance = new CartridgeClass(manifest);
+
+      if (instance && typeof instance.unmount !== 'function' && typeof instance.destroy === 'function') {
+        instance.unmount = async () => instance.destroy();
+      }
+
       if (!isValidGameInstance(instance)) {
         return createUnavailableCartridge(manifest, 'Cartridge missing mount/unmount', doc);
       }

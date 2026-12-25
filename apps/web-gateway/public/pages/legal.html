@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Aviso VC — Lucky Lounge</title>
-      <link rel="stylesheet" href="/styles/modern.css" />
-      <link rel="stylesheet" href="/styles/home-modern.css" />
-      <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles/modern.css" />
+  <link rel="stylesheet" href="/styles/home-modern.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body data-suite-route="legal" data-mode="vc-only" data-page="legal">
   <div id="shared-topbar"></div>
@@ -39,9 +39,9 @@
           <p class="welcome-subtitle">
             Este sitio opera en modo Virtual Credits Only (VC). No se ofrecen
             apuestas con dinero real, premios en efectivo ni transacciones
- financieras de ningún tipo.
+            financieras de ningún tipo.
           </p>
-          <div class="welcome-actions" style="justify-content: center; margin-top: 16px;">
+          <div class="welcome-actions">
             <a href="/lobby" class="btn btn-secondary">Regresar al Lobby</a>
           </div>
         </div>
@@ -95,13 +95,6 @@
     </main>
   </div>
 
-  <script type="module">
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
-    } else {
-      import('/core/suite-shell.js').then(m => m.initSuiteShell());
-    }
-  </script>
-  <script type="module">import { mountPageShell } from '/core/pageShell.js'; mountPageShell('legal');</script>
+  <script type="module" src="/core/page-bootstrap.js"></script>
 </body>
 </html>

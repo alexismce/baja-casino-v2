@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Catálogo — Lucky Lounge</title>
-      <link rel="stylesheet" href="/styles/modern.css" />
-      <link rel="stylesheet" href="/styles/home-modern.css" />
-      <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles/modern.css" />
+  <link rel="stylesheet" href="/styles/home-modern.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body data-suite-route="catalog" data-mode="vc-only" data-page="catalog">
   <div id="shared-topbar"></div>
@@ -40,13 +40,13 @@
             Navega por el catálogo completo, filtra por categoría y selecciona un
             cartucho para jugar en modo virtual de créditos.
           </p>
-          <div class="welcome-actions" style="justify-content: center; margin-top: 16px;">
+          <div class="welcome-actions">
             <a href="/lobby" class="btn btn-secondary">Regresar al Lobby</a>
           </div>
         </div>
       </section>
 
-      <section class="rail-panel" id="game-catalog">
+      <section class="rail-panel" id="catalog-panel">
         <h2 class="card-block-heading">Catálogo <span class="lounge-mono">VC</span></h2>
 
         <div class="catalog-tools">
@@ -66,24 +66,14 @@
         </div>
 
         <div class="catalog-list" id="game-catalog">
-          <!-- Cards injected by suite-shell.js -->
-          <p class="log-feed" style="grid-auto-rows: min-content;">
-            <span class="muted-placeholder">
-              Selecciona un filtro arriba para ver los cartuchos disponibles.
-            </span>
-          </span>
+          <p class="log-feed">
+            <span class="muted-placeholder">Cargando cartuchos disponibles...</span>
+          </p>
         </div>
       </section>
     </main>
   </div>
 
-  <script type="module">
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
-    } else {
-      import('/core/suite-shell.js').then(m => m.initSuiteShell());
-    }
-  </script>
-  <script type="module">import { mountPageShell } from '/core/pageShell.js'; mountPageShell('catalog');</script>
+  <script type="module" src="/core/page-bootstrap.js"></script>
 </body>
 </html>

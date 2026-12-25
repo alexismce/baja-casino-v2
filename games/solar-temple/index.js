@@ -8,46 +8,56 @@ export function createCartridge(ctx = {}) {
     statusEl.textContent = "Solar Temple (VC Demo) — Reels: " + reels.join(" | ");
   }
 
+  function spin() {
+    const pool = ["7", "BAR", "BELL", "CHERRY", "GOLD", "CROWN"];
+    reels = [
+      pool[Math.floor(Math.random() * pool.length)],
+      pool[Math.floor(Math.random() * pool.length)],
+      pool[Math.floor(Math.random() * pool.length)]
+    ];
+    render();
+  }
+
   return {
     mount(container) {
       root = container;
       root.replaceChildren();
 
       const wrap = document.createElement("div");
-      wrap.style.cssText = "padding:20px;border-radius:14px;background:#141821;color:#f4f6fa;border:1px solid rgba(229,184,92,0.35);max-width:680px;margin:0 auto;";
+      wrap.className = "demo-cartridge-wrap";
 
-      const title = document.createElement("h2");
-      title.textContent = "Solar Temple";
-      title.style.margin = "0 0 8px 0";
+      const heading = document.createElement("h2");
+      heading.className = "demo-cartridge-title";
+      heading.textContent = "Solar Temple";
 
       const badge = document.createElement("div");
+      badge.className = "demo-cartridge-badge";
       badge.textContent = "VIRTUAL CREDITS ONLY · DEMO CARTRIDGE";
-      badge.style.cssText = "font-size:11px;color:#e5b85c;margin-bottom:14px;";
 
       statusEl = document.createElement("div");
-      statusEl.style.cssText = "padding:14px;border-radius:10px;background:#0b0e14;margin-bottom:14px;font-family:monospace;";
+      statusEl.className = "demo-cartridge-status";
 
       const btn = document.createElement("button");
       btn.type = "button";
+      btn.className = "demo-cartridge-btn";
       btn.textContent = "Spin Demo (Space)";
-      btn.style.cssText = "padding:10px 16px;border-radius:8px;border:0;background:#e5b85c;color:#111;font-weight:700;cursor:pointer;";
-      btn.addEventListener("click", () => this.onEvent({ type: "spin" }));
+      btn.addEventListener("click", spin);
 
-      wrap.append(title, badge, statusEl, btn);
+      wrap.append(heading, badge, statusEl, btn);
       root.append(wrap);
       render();
       ctx.gateway?.emit?.("game:mounted", { id: "solar-temple" });
     },
-    onEvent(ev = {}) {
-      if (ev.type === "spin" || ev.type === "primaryAction" || ev.key === " ") {
-        const pool = ["7", "BAR", "BELL", "CHERRY", "GOLD", "CROWN"];
-        reels = [
-          pool[Math.floor(Math.random() * pool.length)],
-          pool[Math.floor(Math.random() * pool.length)],
-          pool[Math.floor(Math.random() * pool.length)]
-        ];
-        render();
+    onAction() {
+      spin();
+    },
+    onEvent(name, ev = {}) {
+      if (name === "game:action" || name?.type === "spin" || name?.type === "primaryAction" || name?.key === " " || ev.type === "spin" || ev.type === "primaryAction" || ev.key === " ") {
+        spin();
       }
+    },
+    async unmount() {
+      this.destroy();
     },
     destroy() {
       if (root) root.replaceChildren();

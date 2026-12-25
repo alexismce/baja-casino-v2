@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Lobby — Lucky Lounge</title>
-      <link rel="stylesheet" href="/styles/modern.css" />
-      <link rel="stylesheet" href="/styles/home-modern.css" />
-      <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles/modern.css" />
+  <link rel="stylesheet" href="/styles/home-modern.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body data-suite-route="lobby" data-mode="vc-only" data-page="lobby">
   <div id="shared-topbar"></div>
@@ -33,7 +33,7 @@
 
     <main class="lounge-grid">
       <section class="stage-panel">
-        <div class="welcome-hero">
+        <div class="welcome-hero" id="welcome-hero">
           <span class="welcome-pill">Piso Principal · VC</span>
           <h2 class="welcome-title">Salón Privado</h2>
           <p class="welcome-subtitle">
@@ -66,10 +66,9 @@
         </div>
 
         <div class="catalog-list" id="game-catalog">
-          <!-- Cards injected by suite-shell.js or main.js -->
-          <p class="log-feed" style="grid-auto-rows: min-content;">
-            <span class="muted-placeholder">Selecciona un filtro arriba para ver juegos.</span>
-          </span>
+          <p class="log-feed">
+            <span class="muted-placeholder">Cargando juegos disponibles...</span>
+          </p>
         </div>
       </section>
 
@@ -88,13 +87,6 @@
     </main>
   </div>
 
-  <script type="module">
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => import('/core/suite-shell.js').then(m => m.initSuiteShell()));
-    } else {
-      import('/core/suite-shell.js').then(m => m.initSuiteShell());
-    }
-  </script>
-  <script type="module">import { mountPageShell } from '/core/pageShell.js'; mountPageShell('lobby');</script>
+  <script type="module" src="/core/page-bootstrap.js"></script>
 </body>
 </html>
