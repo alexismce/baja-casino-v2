@@ -236,3 +236,9 @@
     padding: 20px 16px 40px;
   }
 }
+/* Rutas secundarias sin sidebar: centrar contenido */
+body[data-page] .main-content {
+  margin-left: 0;
+  max-width: 1400px;
+  margin-inline: auto;
+}
