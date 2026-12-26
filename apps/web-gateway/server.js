@@ -52,7 +52,15 @@ app.get("/health", (_req, res) => {
   });
 });
 
-app.use(express.static("apps/web-gateway/public"));
+app.use(express.static("apps/web-gateway/public", {
+  setHeaders: (res, path, stat) => {
+    if (path.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'max-age=0, must-revalidate');
+    } else if (path.endsWith('.css') || path.endsWith('.js') || path.endsWith('.webp')) {
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate');
+    }
+  }
+}));
 app.use("/games", express.static("games"));
 app.use("/game-sdk", express.static("packages/game-sdk"));
 
@@ -250,10 +258,17 @@ app.use((req, res, next) => {
     req.path.startsWith("/styles/") ||
     req.path.startsWith("/core/")
   ) {
+    // Cache-Control: no-cache for API/asset routes
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     return res.status(404).json({
       error: "NOT_FOUND",
       settlementMode: "vc-only",
     });
+  }
+
+  // HTML routes: max-age=0, must-revalidate to always fresh
+  if (req.path === "/" || SUITE_PAGES.has(req.path)) {
+    res.setHeader("Cache-Control", "max-age=0, must-revalidate");
   }
 
   return res.status(404).sendFile(SUITE_INDEX_FILE, (err) => {
