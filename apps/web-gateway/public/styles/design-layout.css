@@ -236,6 +236,7 @@
     padding: 20px 16px 40px;
   }
 }
+
 /* Rutas secundarias sin sidebar: centrar contenido */
 body[data-page] .main-content {
   margin-left: 0;
@@ -258,4 +259,21 @@ body[data-page] .main-content {
 .wallet-plaque {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+/* Mejorar legibilidad del menú izquierdo (Home) */
+.sidebar-nav-group-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+
+.sidebar-nav-item {
+  font-size: 0.98rem;
+  font-weight: 500;
+  padding: 11px 14px;
+  gap: 12px;
+}
+
+.sidebar-nav-item-icon {
+  font-size: 1.05rem;
 }
