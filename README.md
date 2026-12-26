@@ -227,7 +227,3 @@ Strict VC-only isolation is required until formal licensing:
 Proprietary — internal social casino platform. No real-money gambling operations until formal licensing and regulatory approval are secured.
 
 ```
-
-Once you paste this into `README.md` in VS Code and save (`Ctrl+S`), you can commit and push it on a branch (`docs/sync-readme`) just like you did with `AGENTS.md`.
-
-```
