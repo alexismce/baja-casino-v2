@@ -75,7 +75,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const setActiveCatalogCard = (activeGameId = null) => {
       const container = document.querySelector('#game-catalog');
       if (!container?.querySelectorAll) return;
-      const cards = container.querySelectorAll('.catalog-item[data-game-id]');
+      const cards = container.querySelectorAll('.catalog-card[data-game-id], .catalog-item[data-game-id]');
       for (const card of cards) {
         const isSelected = Boolean(activeGameId) && card.dataset.gameId === activeGameId;
         card.classList.toggle('is-active', isSelected);
