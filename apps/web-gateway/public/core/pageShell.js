@@ -1,8 +1,7 @@
 const NAV_ITEMS = [
   { href: "/", label: "Home", key: "home" },
-  { href: "/lobby", label: "Lobby", key: "lobby" },
-  { href: "/catalog", label: "Catalog", key: "catalog" },
-  { href: "/tables", label: "Tables", key: "tables" },
+  { href: "/lobby", label: "Slot Games", key: "lobby" },
+  { href: "/tables", label: "Board Tables", key: "tables" },
   { href: "/vip", label: "VIP", key: "vip" },
   { href: "/legal", label: "Legal", key: "legal" }
 ];
