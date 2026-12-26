@@ -259,3 +259,37 @@ body[data-page] .main-content {
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+/* Mejorar legibilidad del menú izquierdo (Home) */
+.sidebar-nav-group-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+
+.sidebar-nav-item {
+  font-size: 0.98rem;
+  font-weight: 500;
+  padding: 11px 14px;
+  gap: 12px;
+}
+
+.sidebar-nav-item-icon {
+  font-size: 1.05rem;
+}
+
+/* Mejorar legibilidad del menú izquierdo (Home) */
+.sidebar-nav-group-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+
+.sidebar-nav-item {
+  font-size: 0.98rem;
+  font-weight: 500;
+  padding: 11px 14px;
+  gap: 12px;
+}
+
+.sidebar-nav-item-icon {
+  font-size: 1.05rem;
+}
