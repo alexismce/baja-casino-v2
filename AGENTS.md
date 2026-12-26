@@ -10,7 +10,7 @@
   - `worker` — background jobs
   - `Postgres` — primary ledger & game state database
   - `Redis` — lounge/social state & rate limiting
-- **Baseline:** Deployments across `worker`, `game-engine`, and `web-gateway` are green at commit `16fb309` (reverted `4467905`).
+- **Baseline:** Deployments across `worker`, `game-engine`, and `web-gateway` are green at commit `2af3ae5` (reverted `4467905`).
 - **Git Branches:** `main`, `sino-V2.0`, `fix/antigravity-frontend`.
 
 ## 2. Branching & Deployment Safety
@@ -40,6 +40,7 @@ Always match these exact column names and types—do **NOT** use legacy aliases 
 - `public.engine_nonces`
   - `nonce` (`uuid`, PK)
   - `created_at` (`timestamptz`, NOT NULL, default `now()`, indexed)
+  - `expires_at` (`timestamptz`, NOT NULL, default `now() + interval '5 minutes'`, indexed)
 - `public.wallet_transactions`
   - `id` (`uuid`, PK)
   - `user_id` (`uuid`, FK -> `users.id`)
@@ -52,7 +53,7 @@ Always match these exact column names and types—do **NOT** use legacy aliases 
 
 ## 4. Active / Recent Files & Redis Guards
 
-- `001_phase1_ledger_nonces_hardening.sql` — migration script in progress; replace any `balance_vc` references with `balance` before applying.
+- `003_phase1_ledger_nonces_hardening.sql` — applied on Railway Postgres (UUID v4 check + `engine_nonces.expires_at` TTL index).
 - `apps/web-gateway/lib/socialRedis.js` — implements `saveLoungeMessage` (input sanitization, length/rate limits, history trimming). Do not bypass or remove these guards.
 - **No accidental drift:** Frontend-only PRs must never modify PostgreSQL schemas, `socialRedis.js`, or ledger/nonce logic.
 
