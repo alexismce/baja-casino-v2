@@ -242,3 +242,20 @@ body[data-page] .main-content {
   max-width: 1400px;
   margin-inline: auto;
 }
+
+/* Evitar recorte de .wallet-plaque en el borde derecho del topbar */
+.topbar,
+#shared-topbar {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding-inline: 24px;
+  overflow: visible;
+}
+
+.topbar-actions,
+.topbar-right,
+.wallet-plaque {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
