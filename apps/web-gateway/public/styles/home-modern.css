@@ -807,3 +807,23 @@ body[data-page] .btn-primary {
     margin: 20px auto 48px;
   }
 }
+
+/* Evitar recorte lateral de VC Mode / .wallet-plaque en rutas secundarias */
+.topbar,
+#shared-topbar {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding-inline: 24px;
+  overflow-x: clip;
+}
+
+.topbar-right,
+.topbar-actions,
+.vc-pill,
+.wallet-plaque,
+.vc-display {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-width: fit-content;
+}
