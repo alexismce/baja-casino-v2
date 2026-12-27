@@ -22,7 +22,7 @@ function buildGameCard(game, onSelect) {
   card.className = 'catalog-card';
   card.dataset.gameId = game.id || '';
 
-  const thumbUrl = game.thumb || game.ui?.thumb || '/assets/thumbs/slots/slot_thumb_07.png';
+  const thumbUrl = game.thumb || game.ui?.thumb || '/assets/thumbs/slots/slot_thumb_07.webp';
   const thumbWrap = document.createElement('div');
   thumbWrap.className = 'catalog-card-thumb';
 
@@ -139,3 +139,4 @@ export async function initSuiteShell() {
   searchInput?.addEventListener('input', render);
   render();
 }
+

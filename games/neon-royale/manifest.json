@@ -6,7 +6,7 @@
   "mode": "demoOnly",
   "demoOnly": true,
   "entry": "./index.js",
-  "thumb": "/assets/thumbs/slots/slot_thumb_06.png",
+  "thumb": "/assets/thumbs/slots/slot_thumb_06.webp",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
@@ -15,7 +15,7 @@
     "title": "Neon Royale",
     "category": "slots",
     "tag": "High-Contrast",
-    "thumb": "/assets/thumbs/slots/slot_thumb_06.png",
+    "thumb": "/assets/thumbs/slots/slot_thumb_06.webp",
     "primaryAction": "spin"
   }
 }

@@ -11,7 +11,7 @@
     "primaryAction": "swap",
     "supportsMultiplayer": false,
     "tag": "Match-3",
-    "thumb": "/assets/thumbs/slots/slot_thumb_07.png"
+    "thumb": "/assets/thumbs/slots/slot_thumb_07.webp"
   },
   "display": {
     "rows": 6,
@@ -120,3 +120,4 @@
     }
   ]
 }
+
