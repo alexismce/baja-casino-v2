@@ -1,6 +1,3 @@
-Here is the cleaned-up, properly formatted `README.md` synced to your **126/126** test baseline, live `AGENTS.md` schema (`wallets.balance` as `BIGINT`), Railway services, and recent `main` / `feat/ledger-hardening` commits:
-
-````markdown
 # Baja Casino v2 (`lucky-lounge-v2`)
 
 ## Project Overview
@@ -53,7 +50,7 @@ baja-casino-v2/
 ├── .github/agents/               # Copilot / agent definitions (my-agent.agent.md)
 ├── AGENTS.md                     # Repo guardrails, live DB schema, CSP & test rules
 ├── apps/web-gateway/             # Express gateway (public)
-│   └── lib/socialRedis.js        # Lounge message sanitization, length/rate limits (feat/ledger-hardening)
+│   └── lib/socialRedis.js        # Lounge message sanitization, length/rate limits
 ├── services/game-engine/         # Private engine (internal API)
 ├── services/worker/              # Background worker (audit/nonce)
 ├── packages/game-sdk/            # SDK for frontend integration
@@ -105,7 +102,7 @@ baja-casino-v2/
 
 ## Live Database Schema Summary (PostgreSQL)
 
-All monetary/credit columns use **`BIGINT`**—never floats or legacy `balance_vc` aliases. See [`AGENTS.md`](https://www.google.com/search?q=./AGENTS.md) for the full column-by-column schema.
+All monetary/credit columns use **`BIGINT`**—never floats or legacy `balance_vc` aliases. See [`AGENTS.md`](./AGENTS.md) for the full column-by-column schema.
 
 - `public.wallets` — `user_id` (uuid PK), `balance` (bigint NOT NULL default 0), `updated_at`
 - `public.game_rounds` — `round_id`, `user_id`, `game_id`, `action`, `idempotency_key`, `request_hash`, `bet` (bigint), `payout` (bigint), `result` (jsonb), `created_at`
@@ -166,7 +163,7 @@ Strict VC-only isolation is required until formal licensing:
 
 - Clean Express routes (`/lobby`, `/catalog`, `/tables`, `/vip`, `/legal`) and `favicon` support merged on `main` (`b98a0d1`, `74a2524`).
 - `AGENTS.md` (73 lines) and `.github/agents/my-agent.agent.md` merged on `main` (`91204a6`).
-- `apps/web-gateway/lib/socialRedis.js` and `database/migrations/001_phase1_ledger_nonces_hardening.sql` (fixed `balance_vc` → `balance`) pushed on `feat/ledger-hardening` (`e2ba832`).
+- `apps/web-gateway/lib/socialRedis.js` and `database/migrations/001_phase1_ledger_nonces_hardening.sql` (using `balance`) merged to `main` (`83a71b0`) and applied/verified in Railway Postgres.
 
 ### Immediate / Short-term
 
@@ -213,9 +210,9 @@ Strict VC-only isolation is required until formal licensing:
 
 | Issue                      | Priority | Recommendation                                               |
 | -------------------------- | -------- | ------------------------------------------------------------ |
-| Nonce replay prevention    | High     | Add unique constraint + shorter TTL on `engine_nonces` table |
+| Nonce replay prevention    | Resolved | Enforced via `uq_engine_nonces_nonce`, `expires_at`, and `idx_engine_nonces_expires_at` |
 | Error message disclosure   | High     | Generic errors in production; detailed only in dev           |
-| Idempotency key format     | Medium   | Validate UUID v4 format                                      |
+| Idempotency key format     | Resolved | Enforced via `game_rounds_idempotency_key_uuid_v4_chk` and `uq_game_rounds_idempotency_key` |
 | Audit event retention      | Medium   | Add TTL/archival policy                                      |
 | Proxy-aware IP handling    | Medium   | Validate `X-Forwarded-For` through trusted proxy             |
 | HSTS header                | Low      | Add `Strict-Transport-Security`                              |
