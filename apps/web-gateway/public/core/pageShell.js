@@ -57,3 +57,14 @@ export function mountPageShell(activeKey = "") {
   header.append(brand, nav, right);
   host.replaceChildren(header);
 }
+export function renderSiteFooter(target = document.body) {
+  if (!target) return null;
+  const existing = target.querySelector("footer.site-footer");
+  if (existing) return existing;
+
+  const footer = document.createElement("footer");
+  footer.className = "site-footer";
+  footer.textContent = "© 2026 Alexis Felix — Baja Casino (VC Mode)";
+  target.append(footer);
+  return footer;
+}

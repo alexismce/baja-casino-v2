@@ -277,3 +277,48 @@ body[data-page] .main-content {
 .sidebar-nav-item-icon {
   font-size: 1.05rem;
 }
+
+.promo-rail {
+  display: none;
+}
+
+@media (min-width: 1536px) {
+  .lounge-shell {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 220px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .promo-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 88px;
+  }
+
+  .promo-rail__card {
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0d1016;
+  }
+
+  .promo-rail__meta {
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+  }
+}
+
+.site-footer {
+  margin-top: 40px;
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}

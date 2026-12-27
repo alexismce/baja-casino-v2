@@ -6,7 +6,7 @@
   "mode": "demoOnly",
   "demoOnly": true,
   "entry": "./index.js",
-  "thumb": "/assets/thumbs/slots/slot_thumb_14.png",
+  "thumb": "/assets/thumbs/slots/slot_thumb_14.webp",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
@@ -15,7 +15,7 @@
     "title": "Lucky Slots",
     "category": "slots",
     "tag": "Classic",
-    "thumb": "/assets/thumbs/slots/slot_thumb_14.png",
+    "thumb": "/assets/thumbs/slots/slot_thumb_14.webp",
     "primaryAction": "spin"
   }
 }
