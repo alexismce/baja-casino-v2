@@ -3,7 +3,8 @@ const NAV_ITEMS = [
   { href: "/lobby", label: "Slot Games", key: "lobby" },
   { href: "/tables", label: "Board Tables", key: "tables" },
   { href: "/vip", label: "VIP", key: "vip" },
-  { href: "/legal", label: "Legal", key: "legal" }
+  { href: "/legal", label: "Legal", key: "legal" },
+  { href: "/profile", label: "Profile", key: "profile" }
 ];
 
 export function mountPageShell(activeKey = "") {
