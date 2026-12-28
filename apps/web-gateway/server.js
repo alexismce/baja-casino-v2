@@ -1,3 +1,4 @@
+import pg from "pg";
 import { createProfileAuthRouter } from "./routes/profile-auth.js";
 import express from "express";
 import path from "node:path";
@@ -271,11 +272,15 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
   }
 });
 
+const pgPool = process.env.DATABASE_URL
+  ? new pg.Pool({ connectionString: process.env.DATABASE_URL })
+  : null;
 app.use(
   "/api",
   createProfileAuthRouter({
     redis,
     authenticate,
+    pgPool,
   }),
 );
 const SUITE_PAGES = new Map([
