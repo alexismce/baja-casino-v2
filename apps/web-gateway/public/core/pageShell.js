@@ -1,7 +1,7 @@
 const NAV_ITEMS = [
   { href: "/", label: "★ Home", key: "home" },
-  { href: "/lobby", label: "◆ Slot Games", key: "lobby" },
-  { href: "/tables", label: "♠ Board Tables", key: "tables" },
+  { href: "/lobby?filter=slots", label: "◆ Slot Games", key: "lobby" },
+  { href: "/lobby?filter=tables", label: "♠ Board Tables", key: "tables" },
   { href: "/vip", label: "VIP", key: "vip" },
   { href: "/legal", label: "Legal", key: "legal" }
 ];
@@ -37,9 +37,16 @@ export function mountPageShell(activeKey = "") {
   nav.className = "nav-links";
   nav.setAttribute("aria-label", "Primary");
 
+    const urlFilter = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
+  const effectiveActive =
+    window.location.pathname === "/lobby" && (urlFilter === "tables" || urlFilter === "mesas")
+      ? "tables"
+      : window.location.pathname === "/lobby"
+        ? "lobby"
+        : activeKey;
   for (const item of NAV_ITEMS) {
     const a = document.createElement("a");
-    a.className = item.key === activeKey ? "nav-link active" : "nav-link";
+    a.className = item.key === effectiveActive ? "nav-link active" : "nav-link";
     a.href = item.href;
     a.textContent = item.label;
     nav.append(a);

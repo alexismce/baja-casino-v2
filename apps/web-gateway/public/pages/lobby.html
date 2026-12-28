@@ -68,5 +68,20 @@
   </div>
 
   <script type="module" src="/core/page-bootstrap.js"></script>
+  <script id="bc-auto-filter">
+    (function () {
+      const f = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
+      if (!f) return;
+      const targetText = f === "slots" ? "slots" : (f === "tables" || f === "mesas") ? "mesas" : f === "demo" ? "demo" : "";
+      if (!targetText) return;
+      const tryClick = (tries = 0) => {
+        const btns = Array.from(document.querySelectorAll("button, [role='tab']"));
+        const match = btns.find((b) => b.textContent.trim().toLowerCase() === targetText);
+        if (match) { match.click(); return; }
+        if (tries < 30) setTimeout(() => tryClick(tries + 1), 100);
+      };
+      tryClick();
+    })();
+  </script>
 </body>
 </html>
