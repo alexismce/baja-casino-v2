@@ -221,5 +221,63 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
     res.json({ ok: true });
   });
 
+  // POST /api/profile
+  router.post("/profile", authenticate, async (req, res) => {
+    try {
+      const u = req.user || {};
+      const userId = u.id || u.userId;
+      if (!userId) {
+        return res.status(401).json({ ok: false, error: "LOGIN_REQUIRED" });
+      }
+
+      const displayName = String(req.body?.display_name ?? req.body?.displayName ?? u.displayName ?? u.username ?? "Player").trim().slice(0, 32);
+      const bio = String(req.body?.bio ?? "").trim().slice(0, 240);
+      const rawAvatar = String(req.body?.avatar_url ?? req.body?.avatarUrl ?? u.avatarUrl ?? "/assets/images_webp/lounge_hero_artwork_1796376654223.webp").trim();
+      const avatarUrl = rawAvatar.startsWith("/") ? rawAvatar : "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
+
+      if (pgPool) {
+        await pgPool.query(
+          `UPDATE user_profiles
+           SET display_name = $1,
+               bio = $2,
+               avatar_url = $3,
+               updated_at = NOW()
+           WHERE user_id = $4`,
+          [displayName, bio, avatarUrl, userId],
+        );
+      }
+
+      const updatedUser = {
+        userId,
+        id: userId,
+        username: u.username || userId,
+        displayName,
+        bio,
+        avatarUrl,
+        vipTier: u.vipTier || "bronze",
+        status: u.status || "active",
+      };
+
+      // Refresh Redis session so the new display name / avatar show up immediately
+      const cookieHeader = req.headers.cookie || "";
+      const token = cookieHeader
+        .split(";")
+        .map((v) => v.trim())
+        .find((v) => v.startsWith("ll_session="))
+        ?.slice("ll_session=".length);
+
+      if (token && /^[a-f0-9]{64}$/i.test(token)) {
+        await redis.set(`session:${token}`, JSON.stringify(updatedUser), {
+          EX: SESSION_TTL_SECONDS,
+        });
+      }
+
+      return res.json({ ok: true, user: updatedUser });
+    } catch (err) {
+      console.error("profile update error:", err);
+      return res.status(500).json({ ok: false, error: "PROFILE_UPDATE_FAILED" });
+    }
+  });
+
   return router;
 }

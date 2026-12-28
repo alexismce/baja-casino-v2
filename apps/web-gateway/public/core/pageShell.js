@@ -1,10 +1,9 @@
 const NAV_ITEMS = [
-  { href: "/", label: "Home", key: "home" },
-  { href: "/lobby", label: "Slot Games", key: "lobby" },
-  { href: "/tables", label: "Board Tables", key: "tables" },
+  { href: "/", label: "★ Home", key: "home" },
+  { href: "/lobby", label: "◆ Slot Games", key: "lobby" },
+  { href: "/tables", label: "♠ Board Tables", key: "tables" },
   { href: "/vip", label: "VIP", key: "vip" },
-  { href: "/legal", label: "Legal", key: "legal" },
-  { href: "/profile", label: "Profile", key: "profile" }
+  { href: "/legal", label: "Legal", key: "legal" }
 ];
 
 export function mountPageShell(activeKey = "") {
@@ -46,6 +45,10 @@ export function mountPageShell(activeKey = "") {
 
   const right = document.createElement("div");
   right.className = "topbar-right";
+  right.style.display = "flex";
+  right.style.alignItems = "center";
+  right.style.gap = "10px";
+
   const pill = document.createElement("span");
   pill.className = "vc-pill";
   const dot = document.createElement("span");
@@ -55,9 +58,98 @@ export function mountPageShell(activeKey = "") {
   pill.append(dot, txt);
   right.append(pill);
 
+  const authSlot = document.createElement("div");
+  authSlot.className = "topbar-auth-slot";
+  authSlot.style.display = "flex";
+  authSlot.style.alignItems = "center";
+  authSlot.style.gap = "8px";
+  right.append(authSlot);
+
   header.append(brand, nav, right);
   host.replaceChildren(header);
+
+  hydrateTopbarAuth(authSlot);
 }
+
+function renderLoggedOut(container) {
+  const signIn = document.createElement("a");
+  signIn.href = "/profile";
+  signIn.className = "btn btn-secondary btn-sm";
+  signIn.textContent = "Sign In";
+
+  const join = document.createElement("a");
+  join.href = "/profile";
+  join.className = "btn btn-primary btn-sm";
+  join.textContent = "Join";
+
+  container.replaceChildren(signIn, join);
+}
+
+function renderLoggedIn(container, user, balanceVC) {
+  const avatar = document.createElement("img");
+  avatar.src = user.avatarUrl || "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
+  avatar.alt = user.displayName || user.username || "Player";
+  avatar.style.width = "28px";
+  avatar.style.height = "28px";
+  avatar.style.borderRadius = "50%";
+  avatar.style.objectFit = "cover";
+  avatar.style.border = "1px solid var(--color-border-gold, #f5c451)";
+
+  const vcBadge = document.createElement("span");
+  vcBadge.className = "vc-pill";
+  vcBadge.style.fontVariantNumeric = "tabular-nums";
+  vcBadge.textContent = `${Number(balanceVC ?? 0).toLocaleString()} VC`;
+
+  const profileLink = document.createElement("a");
+  profileLink.href = "/profile";
+  profileLink.className = "btn btn-secondary btn-sm";
+  profileLink.textContent = "Profile";
+
+  const signOutBtn = document.createElement("button");
+  signOutBtn.type = "button";
+  signOutBtn.className = "btn btn-secondary btn-sm";
+  signOutBtn.textContent = "Sign Out";
+  signOutBtn.addEventListener("click", async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+    } finally {
+      window.location.href = "/";
+    }
+  });
+
+  container.replaceChildren(avatar, vcBadge, profileLink, signOutBtn);
+}
+
+async function hydrateTopbarAuth(container) {
+  try {
+    const meRes = await fetch("/api/auth/me", { credentials: "same-origin" });
+    if (!meRes.ok) {
+      renderLoggedOut(container);
+      return;
+    }
+    const meData = await meRes.json();
+    if (!meData?.ok || !meData.user) {
+      renderLoggedOut(container);
+      return;
+    }
+
+    let balanceVC = 0;
+    try {
+      const walletRes = await fetch("/api/wallet", { credentials: "same-origin" });
+      if (walletRes.ok) {
+        const wallet = await walletRes.json();
+        balanceVC = wallet.balanceVC ?? wallet.balance ?? 0;
+      }
+    } catch {
+      balanceVC = 0;
+    }
+
+    renderLoggedIn(container, meData.user, balanceVC);
+  } catch {
+    renderLoggedOut(container);
+  }
+}
+
 export function renderSiteFooter(target = document.body) {
   if (!target) return null;
   const existing = target.querySelector("footer.site-footer");
