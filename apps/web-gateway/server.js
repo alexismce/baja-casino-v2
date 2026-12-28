@@ -1,3 +1,4 @@
+import { createProfileAuthRouter } from "./routes/profile-auth.js";
 import express from "express";
 import path from "node:path";
 import { createServer } from "node:http";
@@ -270,7 +271,15 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
   }
 });
 
+app.use(
+  "/api",
+  createProfileAuthRouter({
+    redis,
+    authenticate: requireSession,
+  }),
+);
 const SUITE_PAGES = new Map([
+  ["/profile", "profile.html"],
   ["/lobby", "lobby.html"],
   ["/catalog", "catalog.html"],
   ["/tables", "tables.html"],

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Player Profile — Lucky Lounge</title>
+  <link rel="stylesheet" href="/styles/home-modern.css" />
+</head>
+<body data-suite-route="profile" data-mode="vc-only" data-page="profile">
+  <div id="shared-topbar"></div>
+  <main class="lounge-shell">
+    <div class="welcome-hero">
+      <h1>Player Profile</h1>
+      <p>Your virtual credits (VC), VIP tier, avatar, and game stats.</p>
+    </div>
+
+    <section class="profile-grid" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));padding:24px;">
+      <article style="background:rgba(15,23,42,.85);border-radius:12px;padding:20px;">
+        <img id="profile-avatar" src="/assets/images_webp/lounge_hero_artwork_1796376654223.webp" alt="Player Avatar" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #f5c451;" />
+        <h2 id="profile-name" style="margin:12px 0 4px;">Guest Player</h2>
+        <p id="profile-tier" style="color:#94a3b8;margin:0 0 16px;">VIP Tier: Bronze</p>
+        <button id="logout-btn" class="btn btn-secondary" type="button">Log Out</button>
+      </article>
+
+      <article style="background:rgba(15,23,42,.85);border-radius:12px;padding:20px;">
+        <h3>Current Credits</h3>
+        <p id="profile-vc" style="font-size:28px;font-weight:700;color:#f5c451;">— VC</p>
+        <p style="color:#94a3b8;font-size:14px;">Virtual credits only · 18+</p>
+      </article>
+
+      <article style="background:rgba(15,23,42,.85);border-radius:12px;padding:20px;">
+        <h3>Casino Stats</h3>
+        <ul style="list-style:none;padding:0;margin:0;line-height:1.9;">
+          <li>Total Rounds: <strong id="stat-rounds">0</strong></li>
+          <li>Biggest Win: <strong id="stat-biggest">0 VC</strong></li>
+          <li>Favorite Game: <strong id="stat-fav">Sun Stone</strong></li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <script type="module">
+    async function loadProfile() {
+      try {
+        const [meRes, walletRes] = await Promise.all([
+          fetch("/api/auth/me", { credentials: "same-origin" }),
+          fetch("/api/wallet", { credentials: "same-origin" }),
+        ]);
+
+        if (meRes.ok) {
+          const { user } = await meRes.json();
+          document.getElementById("profile-name").textContent = user.displayName;
+          document.getElementById("profile-tier").textContent = `VIP Tier: ${user.vipTier}`;
+          document.getElementById("profile-avatar").src = user.avatarUrl;
+        } else {
+          document.getElementById("profile-name").textContent = "Not logged in";
+          document.getElementById("logout-btn").style.display = "none";
+        }
+
+        if (walletRes.ok) {
+          const wallet = await walletRes.json();
+          const balance = wallet.balanceVC ?? wallet.balance ?? 0;
+          document.getElementById("profile-vc").textContent = `${Number(balance).toLocaleString()} VC`;
+        }
+      } catch (err) {
+        console.error("Failed to load profile:", err);
+      }
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      window.location.href = "/";
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
