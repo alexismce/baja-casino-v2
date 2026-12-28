@@ -1,4 +1,4 @@
-﻿export class EventBus {
+export class EventBus {
   #subs = new Map();
   on(event, fn) {
     if (!this.#subs.has(event)) this.#subs.set(event, new Set());

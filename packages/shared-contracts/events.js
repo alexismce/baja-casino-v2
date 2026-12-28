@@ -1,4 +1,4 @@
-﻿export const EVENTS = Object.freeze({
+export const EVENTS = Object.freeze({
   ROOM_JOIN: 'room:join',
   ROOM_LEAVE: 'room:leave',
   ROOM_SNAPSHOT: 'room:snapshot',

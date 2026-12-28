@@ -1,4 +1,4 @@
-﻿export class CasinoGateway {
+export class CasinoGateway {
   constructor({ wallet, bus, audio, session }) {
     this.wallet = wallet; this.bus = bus; this.audio = audio; this.session = session;
   }
