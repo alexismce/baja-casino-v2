@@ -322,3 +322,24 @@ body[data-page] .main-content {
   color: rgba(255, 255, 255, 0.55);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+/* Fix: sub-pages without a left sidebar must not get trapped in the 220px grid track */
+body[data-suite-route]:not([data-suite-route="home"]) .lounge-shell {
+  display: block;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+body[data-suite-route]:not([data-suite-route="home"]) .lounge-grid {
+  display: block;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-suite-route]:not([data-suite-route="home"]) .stage-panel,
+body[data-suite-route]:not([data-suite-route="home"]) .catalog-panel {
+  width: 100%;
+  max-width: 100%;
+}
