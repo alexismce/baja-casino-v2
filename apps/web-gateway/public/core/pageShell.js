@@ -394,7 +394,7 @@ function mountDesktopPromoRail(activeKey = "") {
     ? "Test your hand in Baja Hold'em demo mode using Virtual Credits (VC)."
     : "Spin Tenochtitlan: Sun Stone in VC Mode with instant demo rounds.";
   const a1 = document.createElement("a");
-  a1.href = activeKey === "tables" ? "/tables" : "/lobby";
+  a1.href = activeKey === "tables" ? "/lobby?filter=tables" : "/lobby?filter=slots";
   a1.className = "btn btn-primary btn-sm";
   a1.textContent = activeKey === "tables" ? "Open Tables" : "Play Slot Games";
   card1.append(h1, p1, a1);
