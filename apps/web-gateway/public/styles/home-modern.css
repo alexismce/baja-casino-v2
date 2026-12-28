@@ -892,3 +892,64 @@ body[data-suite-route="vip"] .welcome-hero {
   background-size: cover;
   background-position: center;
 }
+
+
+/* === Desktop-Only Promo Rail & Mobile Device Filter === */
+.desktop-promo-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: fixed;
+  top: 84px;
+  right: 18px;
+  width: 240px;
+  z-index: 20;
+}
+
+.promo-rail-card {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--color-border-gold, #f5c451);
+  border-radius: 12px;
+  padding: 14px;
+  color: #f8fafc;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.promo-rail-card h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-border-gold, #f5c451);
+}
+
+.promo-rail-card p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+/* Give main sub-page content breathing room on wide desktops */
+@media (min-width: 1320px) {
+  body[data-page] .lounge-shell {
+    padding-right: 276px;
+  }
+}
+
+/* Hide side promo rail completely on tablets, handsets, and mobile viewports */
+@media (max-width: 1319px) {
+  .desktop-promo-rail {
+    display: none !important;
+  }
+}
+
+/* Mobile-dedicated modal & auth layout rules */
+@media (max-width: 640px) {
+  #bc-auth-modal > div {
+    max-width: 100% !important;
+    border-radius: 16px 16px 0 0 !important;
+    align-self: flex-end;
+    padding: 20px 16px 24px !important;
+  }
+}

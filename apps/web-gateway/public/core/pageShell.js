@@ -73,6 +73,7 @@ export function mountPageShell(activeKey = "") {
   host.replaceChildren(header);
 
   hydrateTopbarAuth(authSlot);
+  mountDesktopPromoRail(activeKey);
 }
 
 function renderLoggedOut(container) {
@@ -365,4 +366,43 @@ export function renderSiteFooter(target = document.body) {
   footer.textContent = "© 2026 Alexis Felix — Baja Casino (VC Mode)";
   target.append(footer);
   return footer;
+}
+
+function mountDesktopPromoRail(activeKey = "") {
+  if (window.matchMedia && !window.matchMedia("(min-width: 1320px)").matches) return;
+  if (document.getElementById("desktop-promo-rail")) return;
+
+  const rail = document.createElement("aside");
+  rail.id = "desktop-promo-rail";
+  rail.className = "desktop-promo-rail";
+  rail.setAttribute("aria-label", "Lounge Highlights");
+
+  const card1 = document.createElement("div");
+  card1.className = "promo-rail-card";
+  const h1 = document.createElement("h4");
+  h1.textContent = "Featured Spotlight";
+  const p1 = document.createElement("p");
+  p1.textContent = activeKey === "tables"
+    ? "Test your hand in Baja Hold'em demo mode using Virtual Credits (VC)."
+    : "Spin Tenochtitlan: Sun Stone in VC Mode with instant demo rounds.";
+  const a1 = document.createElement("a");
+  a1.href = activeKey === "tables" ? "/tables" : "/lobby";
+  a1.className = "btn btn-primary btn-sm";
+  a1.textContent = activeKey === "tables" ? "Open Tables" : "Play Slot Games";
+  card1.append(h1, p1, a1);
+
+  const card2 = document.createElement("div");
+  card2.className = "promo-rail-card";
+  const h2 = document.createElement("h4");
+  h2.textContent = "VIP & VC Notice";
+  const p2 = document.createElement("p");
+  p2.textContent = "Track your tier, customize your avatar, and manage profile details anytime. Virtual Credits only · 18+.";
+  const a2 = document.createElement("a");
+  a2.href = "/vip";
+  a2.className = "btn btn-secondary btn-sm";
+  a2.textContent = "View VIP Perks";
+  card2.append(h2, p2, a2);
+
+  rail.append(card1, card2);
+  document.body.append(rail);
 }
