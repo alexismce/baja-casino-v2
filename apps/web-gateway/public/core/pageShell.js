@@ -6,6 +6,8 @@ const NAV_ITEMS = [
   { href: "/legal", label: "Legal", key: "legal" }
 ];
 
+let activeAuthContainer = null;
+
 export function mountPageShell(activeKey = "") {
   const host = document.getElementById("shared-topbar");
   if (!host) return;
@@ -65,6 +67,8 @@ export function mountPageShell(activeKey = "") {
   authSlot.style.gap = "8px";
   right.append(authSlot);
 
+  activeAuthContainer = authSlot;
+
   header.append(brand, nav, right);
   host.replaceChildren(header);
 
@@ -72,15 +76,17 @@ export function mountPageShell(activeKey = "") {
 }
 
 function renderLoggedOut(container) {
-  const signIn = document.createElement("a");
-  signIn.href = "/profile";
+  const signIn = document.createElement("button");
+  signIn.type = "button";
   signIn.className = "btn btn-secondary btn-sm";
   signIn.textContent = "Sign In";
+  signIn.addEventListener("click", () => openAuthModal("login"));
 
-  const join = document.createElement("a");
-  join.href = "/profile";
+  const join = document.createElement("button");
+  join.type = "button";
   join.className = "btn btn-primary btn-sm";
   join.textContent = "Join";
+  join.addEventListener("click", () => openAuthModal("register"));
 
   container.replaceChildren(signIn, join);
 }
@@ -113,7 +119,7 @@ function renderLoggedIn(container, user, balanceVC) {
     try {
       await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
     } finally {
-      window.location.href = "/";
+      window.location.reload();
     }
   });
 
@@ -148,6 +154,205 @@ async function hydrateTopbarAuth(container) {
   } catch {
     renderLoggedOut(container);
   }
+}
+
+export function openAuthModal(initialMode = "login") {
+  const existing = document.getElementById("bc-auth-modal");
+  if (existing) existing.remove();
+
+  let mode = initialMode === "register" ? "register" : "login";
+
+  const overlay = document.createElement("div");
+  overlay.id = "bc-auth-modal";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Account Authentication");
+  Object.assign(overlay.style, {
+    position: "fixed",
+    inset: "0",
+    background: "rgba(2, 6, 23, 0.78)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: "9999",
+    padding: "16px"
+  });
+
+  const card = document.createElement("div");
+  Object.assign(card.style, {
+    width: "100%",
+    maxWidth: "400px",
+    background: "#0f172a",
+    border: "1px solid var(--color-border-gold, #f5c451)",
+    borderRadius: "14px",
+    padding: "24px",
+    boxShadow: "0 20px 50px rgba(0, 0, 0, 0.6)",
+    color: "#f8fafc",
+    position: "relative"
+  });
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Close");
+  closeBtn.textContent = "×";
+  Object.assign(closeBtn.style, {
+    position: "absolute",
+    top: "12px",
+    right: "14px",
+    background: "transparent",
+    border: "none",
+    color: "#94a3b8",
+    fontSize: "24px",
+    lineHeight: "1",
+    cursor: "pointer"
+  });
+
+  const title = document.createElement("h2");
+  title.style.margin = "0 0 12px";
+  title.style.fontSize = "20px";
+
+  const tabs = document.createElement("div");
+  tabs.style.display = "flex";
+  tabs.style.gap = "8px";
+  tabs.style.marginBottom = "16px";
+
+  const tabLogin = document.createElement("button");
+  tabLogin.type = "button";
+  tabLogin.textContent = "Sign In";
+
+  const tabRegister = document.createElement("button");
+  tabRegister.type = "button";
+  tabRegister.textContent = "Create Account";
+  tabs.append(tabLogin, tabRegister);
+
+  const form = document.createElement("form");
+  form.style.display = "flex";
+  form.style.flexDirection = "column";
+  form.style.gap = "12px";
+
+  function makeField(labelText, type, placeholder, autocomplete, minLength, maxLength) {
+    const wrap = document.createElement("label");
+    wrap.style.display = "flex";
+    wrap.style.flexDirection = "column";
+    wrap.style.gap = "4px";
+    wrap.style.fontSize = "14px";
+
+    const span = document.createElement("span");
+    span.textContent = labelText;
+
+    const input = document.createElement("input");
+    input.type = type;
+    input.placeholder = placeholder;
+    input.autocomplete = autocomplete;
+    if (minLength) input.minLength = minLength;
+    if (maxLength) input.maxLength = maxLength;
+    Object.assign(input.style, {
+      padding: "10px 12px",
+      borderRadius: "8px",
+      border: "1px solid #334155",
+      background: "#1e293b",
+      color: "#f8fafc",
+      fontSize: "14px"
+    });
+
+    wrap.append(span, input);
+    return { wrap, input };
+  }
+
+  const userField = makeField("Username", "text", "e.g. solo_baja", "username", 3, 24);
+  userField.input.required = true;
+
+  const displayField = makeField("Display Name", "text", "e.g. Solo", "nickname", 0, 32);
+
+  const passField = makeField("Password", "password", "At least 8 characters", "current-password", 8, 128);
+  passField.input.required = true;
+
+  const errorEl = document.createElement("p");
+  Object.assign(errorEl.style, {
+    color: "#f87171",
+    fontSize: "13px",
+    minHeight: "18px",
+    margin: "0"
+  });
+
+  const submitBtn = document.createElement("button");
+  submitBtn.type = "submit";
+  submitBtn.className = "btn btn-primary";
+
+  form.append(userField.wrap, displayField.wrap, passField.wrap, errorEl, submitBtn);
+  card.append(closeBtn, title, tabs, form);
+  overlay.append(card);
+  document.body.append(overlay);
+
+  function closeModal() {
+    document.removeEventListener("keydown", onKeyDown);
+    overlay.remove();
+  }
+
+  function onKeyDown(e) {
+    if (e.key === "Escape") closeModal();
+  }
+
+  function syncMode(nextMode) {
+    mode = nextMode;
+    const isReg = mode === "register";
+    title.textContent = isReg ? "Join Baja Casino" : "Sign In to Baja Casino";
+    displayField.wrap.style.display = isReg ? "flex" : "none";
+    passField.input.autocomplete = isReg ? "new-password" : "current-password";
+    submitBtn.textContent = isReg ? "Create Account" : "Sign In";
+    tabLogin.className = isReg ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm";
+    tabRegister.className = isReg ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+    errorEl.textContent = "";
+  }
+
+  syncMode(mode);
+  userField.input.focus();
+
+  closeBtn.addEventListener("click", closeModal);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeModal();
+  });
+  document.addEventListener("keydown", onKeyDown);
+  tabLogin.addEventListener("click", () => syncMode("login"));
+  tabRegister.addEventListener("click", () => syncMode("register"));
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorEl.textContent = "";
+    submitBtn.disabled = true;
+
+    const username = userField.input.value.trim();
+    const password = passField.input.value;
+    const displayName = displayField.input.value.trim();
+    const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const body = mode === "register" ? { username, password, displayName } : { username, password };
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        errorEl.textContent = data.message || data.error || "Authentication failed.";
+        return;
+      }
+
+      closeModal();
+      if (activeAuthContainer) {
+        await hydrateTopbarAuth(activeAuthContainer);
+      }
+      if (window.location.pathname === "/profile") {
+        window.location.reload();
+      }
+    } catch {
+      errorEl.textContent = "Network error. Please try again.";
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
 }
 
 export function renderSiteFooter(target = document.body) {
