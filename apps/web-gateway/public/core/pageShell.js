@@ -81,6 +81,7 @@ export function mountPageShell(activeKey = "") {
 
   hydrateTopbarAuth(authSlot);
   mountDesktopPromoRail(activeKey);
+  interceptFilterNav();
 }
 
 function renderLoggedOut(container) {
@@ -412,4 +413,52 @@ function mountDesktopPromoRail(activeKey = "") {
 
   rail.append(card1, card2);
   document.body.append(rail);
+}
+
+function applyFilterInPlace(target) {
+  const normalized = (target === "mesas" || target === "tables") ? "tables" : target;
+  // Works on /lobby (.filter-chip[data-filter="..."]) AND on / (button text match)
+  const chip = document.querySelector(`.filter-chip[data-filter="${normalized}"]`);
+  if (chip) {
+    chip.click();
+    return true;
+  }
+  const labelMatch = normalized === "tables" ? "board tables" : normalized === "slots" ? "slots" : "all games";
+  const btn = Array.from(document.querySelectorAll("button")).find(
+    (b) => b.textContent.trim().toLowerCase() === labelMatch
+  );
+  if (btn) {
+    btn.click();
+    return true;
+  }
+  return false;
+}
+
+function interceptFilterNav() {
+  if (window.__bcFilterInterceptInstalled) return;
+  window.__bcFilterInterceptInstalled = true;
+
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a[href]");
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    if (!href.includes("/lobby?filter=") && href !== "/tables") return;
+
+    const target = href === "/tables"
+      ? "tables"
+      : (new URL(link.href, window.location.origin).searchParams.get("filter") || "").toLowerCase();
+
+    if (!target) return;
+
+    const onFilterablePage = window.location.pathname === "/" || window.location.pathname === "/lobby";
+    if (onFilterablePage && applyFilterInPlace(target)) {
+      e.preventDefault();
+      const nextUrl = `${window.location.pathname}?filter=${target}`;
+      window.history.replaceState(null, "", nextUrl);
+      document.querySelectorAll(".nav-link").forEach((el) => {
+        const key = el.textContent.includes("Board Tables") ? "tables" : el.textContent.includes("Slot Games") ? "lobby" : "";
+        if (key) el.classList.toggle("active", key === (target === "tables" ? "tables" : "lobby"));
+      });
+    }
+  });
 }

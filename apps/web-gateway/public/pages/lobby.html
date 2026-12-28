@@ -72,15 +72,16 @@
     (function () {
       const f = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
       if (!f) return;
-      const targetText = f === "slots" ? "slots" : (f === "tables" || f === "mesas") ? "mesas" : f === "demo" ? "demo" : "";
-      if (!targetText) return;
-      const tryClick = (tries = 0) => {
-        const btns = Array.from(document.querySelectorAll("button, [role='tab']"));
-        const match = btns.find((b) => b.textContent.trim().toLowerCase() === targetText);
-        if (match) { match.click(); return; }
-        if (tries < 30) setTimeout(() => tryClick(tries + 1), 100);
+      const target = (f === "mesas" || f === "tables") ? "tables" : (f === "slots" || f === "demo") ? f : "all";
+      const run = () => {
+        const btn = document.querySelector(`.filter-chip[data-filter="${target}"]`);
+        if (btn) btn.click();
       };
-      tryClick();
+      if (document.readyState === "complete") {
+        setTimeout(run, 150);
+      } else {
+        window.addEventListener("load", () => setTimeout(run, 150));
+      }
     })();
   </script>
 </body>
