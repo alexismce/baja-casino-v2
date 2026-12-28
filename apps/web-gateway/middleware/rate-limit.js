@@ -1,4 +1,4 @@
-﻿export function createRateLimit(redis, { prefix, maximum, seconds }) {
+export function createRateLimit(redis, { prefix, maximum, seconds }) {
   return async function rateLimit(req, res, next) {
     const key = `${prefix}:${req.user?.id || req.ip}`;
     try {
