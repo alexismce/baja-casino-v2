@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -10,30 +10,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
-      <a href="/" class="topbar-brand">
-        <span class="topbar-brand-mark">BC</span>
-        <span>
-          <span class="brand-name">Baja Casino</span>
-          <span class="brand-sub">Virtual Credits Lounge</span>
-        </span>
-      </a>
-      <nav class="topbar-nav" aria-label="Primary">
-        <a href="/" class="topbar-nav-link active">Home</a>
-        <a href="/lobby" class="topbar-nav-link">Slot Games</a>
-        <a href="/tables" class="topbar-nav-link">Board Tables</a>
-      </nav>
-      <div class="topbar-actions">
-        <div class="vc-display">
-          <span class="vc-dot" aria-hidden="true"></span>
-          <span id="vc-balance">0</span> VC
-        </div>
-        <button type="button" class="btn btn-icon btn-ghost" id="btn-social" aria-label="Open social panel">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="9" y1="9" x2="12" y2="9"></line><line x1="15" y1="15" x2="12" y2="18"></line></svg>
-        </button>
-        <a href="/lobby" class="btn btn-primary btn-sm" id="btn-enter-lobby">Enter Lobby</a>
-      </div>
-    </header>
+    <div id="shared-topbar"></div>
 
     <div class="app-main">
       <aside class="sidebar" id="sidebar" aria-label="Sidebar">
@@ -204,5 +181,9 @@
   </div>
 
   <script type="module" src="/ui/modern-ui.js"></script>
+  <script type="module">
+    import { mountPageShell } from "/core/pageShell.js";
+    mountPageShell("home");
+  </script>
 </body>
 </html>
