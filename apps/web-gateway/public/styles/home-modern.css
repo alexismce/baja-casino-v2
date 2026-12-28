@@ -845,3 +845,24 @@ body[data-page] .btn-primary {
   white-space: nowrap;
   min-width: fit-content;
 }
+
+/* Force sub-pages (/lobby, /catalog, /tables, /vip, /legal) to full width */
+body[data-suite-route]:not([data-suite-route="home"]) .lounge-shell {
+  display: block !important;
+  width: 100% !important;
+  max-width: 1280px !important;
+  margin: 0 auto !important;
+  padding: 24px 20px 48px !important;
+}
+
+body[data-suite-route]:not([data-suite-route="home"]) .lounge-grid {
+  display: block !important;
+  width: 100% !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+body[data-suite-route]:not([data-suite-route="home"]) .stage-panel,
+body[data-suite-route]:not([data-suite-route="home"]) .catalog-panel {
+  width: 100% !important;
+  max-width: 100% !important;
+}
