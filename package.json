@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node apps/web-gateway/server.js",
-    "gateway": "node apps/web-gateway/server.js",
-    "engine": "node services/game-engine/server.js",
-    "worker": "node services/worker/worker.js",
+    "start": "node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import @opentelemetry/auto-instrumentations-node/register apps/web-gateway/server.js",
+    "gateway": "node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import @opentelemetry/auto-instrumentations-node/register apps/web-gateway/server.js",
+    "engine": "node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import @opentelemetry/auto-instrumentations-node/register services/game-engine/server.js",
+    "worker": "node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import @opentelemetry/auto-instrumentations-node/register services/worker/worker.js",
     "test": "node --test"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.85.0",
     "express": "^5.1.0",
     "pg": "^8.13.0",
     "redis": "^4.7.0",
