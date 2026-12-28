@@ -6,7 +6,7 @@
   "mode": "demoOnly",
   "demoOnly": true,
   "entry": "./index.js",
-  "thumb": "/assets/thumbs/slots/slot_thumb_08.webp",
+  "thumb": "/assets/images_webp/slot_cabinet_aztec_1796834631869.webp",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
@@ -15,7 +15,7 @@
     "title": "Solar Temple",
     "category": "slots",
     "tag": "Featured",
-    "thumb": "/assets/thumbs/slots/slot_thumb_08.webp",
+    "thumb": "/assets/images_webp/slot_cabinet_aztec_1796834631869.webp",
     "primaryAction": "spin"
   }
 }

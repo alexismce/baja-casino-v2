@@ -11,12 +11,12 @@
     "dockMode": "table_bet",
     "primaryAction": "deal",
     "supportsMultiplayer": false,
-    "thumb": "/assets/thumbs/slots/slot_thumb_08.webp"
+    "thumb": "/assets/images_webp/art_poker_hand_1796376654691.webp"
   },
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
   },
   "mode": "demoOnly",
-  "thumb": "/assets/thumbs/slots/slot_thumb_08.webp"
+  "thumb": "/assets/images_webp/art_poker_hand_1796376654691.webp"
 }
