@@ -275,7 +275,7 @@ app.use(
   "/api",
   createProfileAuthRouter({
     redis,
-    authenticate: requireSession,
+    authenticate,
   }),
 );
 const SUITE_PAGES = new Map([
