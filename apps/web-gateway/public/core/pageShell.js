@@ -81,6 +81,7 @@ export function mountPageShell(activeKey = "") {
 
   hydrateTopbarAuth(authSlot);
   mountDesktopPromoRail(activeKey);
+  applyUrlFilter();
   interceptFilterNav();
 }
 
@@ -461,4 +462,23 @@ function interceptFilterNav() {
       });
     }
   });
+}
+export function applyUrlFilter() {
+  const f = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
+  if (!f) return;
+  const target = (f === "mesas" || f === "tables") ? "tables" : (f === "slots" || f === "demo") ? f : "all";
+  let attempts = 0;
+  const trySelect = () => {
+    const chip = document.querySelector(`.filter-chip[data-filter="${target}"]`);
+    if (chip) {
+      if (!chip.classList.contains("is-active")) chip.click();
+      return;
+    }
+    if (attempts++ < 40) setTimeout(trySelect, 100);
+  };
+  if (document.readyState === "complete") {
+    setTimeout(trySelect, 150);
+  } else {
+    window.addEventListener("load", () => setTimeout(trySelect, 150), { once: true });
+  }
 }

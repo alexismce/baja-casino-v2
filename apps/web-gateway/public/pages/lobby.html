@@ -68,21 +68,5 @@
   </div>
 
   <script type="module" src="/core/page-bootstrap.js"></script>
-  <script id="bc-auto-filter">
-    (function () {
-      const f = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
-      if (!f) return;
-      const target = (f === "mesas" || f === "tables") ? "tables" : (f === "slots" || f === "demo") ? f : "all";
-      const run = () => {
-        const btn = document.querySelector(`.filter-chip[data-filter="${target}"]`);
-        if (btn) btn.click();
-      };
-      if (document.readyState === "complete") {
-        setTimeout(run, 150);
-      } else {
-        window.addEventListener("load", () => setTimeout(run, 150));
-      }
-    })();
-  </script>
 </body>
 </html>
