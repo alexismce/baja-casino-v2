@@ -3,76 +3,149 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Player Profile — Lucky Lounge</title>
+  <title>Profile — Baja Casino</title>
+  <link rel="stylesheet" href="/styles/modern.css" />
   <link rel="stylesheet" href="/styles/home-modern.css" />
 </head>
 <body data-suite-route="profile" data-mode="vc-only" data-page="profile">
   <div id="shared-topbar"></div>
   <main class="lounge-shell">
-    <div class="welcome-hero">
-      <h1>Player Profile</h1>
-      <p>Your virtual credits (VC), VIP tier, avatar, and game stats.</p>
-    </div>
+    <section class="welcome-card">
+      <h1 class="welcome-title">Player Profile</h1>
+      <p class="welcome-subtitle">Your virtual credits (VC), VIP tier, avatar, and game stats.</p>
+    </section>
 
-    <section class="profile-grid" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));padding:24px;">
-      <article style="background:rgba(15,23,42,.85);border-radius:12px;padding:20px;">
-        <img id="profile-avatar" src="/assets/images_webp/lounge_hero_artwork_1796376654223.webp" alt="Player Avatar" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #f5c451;" />
-        <h2 id="profile-name" style="margin:12px 0 4px;">Guest Player</h2>
-        <p id="profile-tier" style="color:#94a3b8;margin:0 0 16px;">VIP Tier: Bronze</p>
-        <button id="logout-btn" class="btn btn-secondary" type="button">Log Out</button>
-      </article>
+    <!-- Logged-out: Sign In / Create Account -->
+    <section id="auth-card" class="card-block" style="max-width:440px;margin:1.5rem auto;">
+      <div style="display:flex;gap:.5rem;margin-bottom:1rem;">
+        <button type="button" id="tab-login" class="btn btn-primary btn-sm">Sign In</button>
+        <button type="button" id="tab-register" class="btn btn-secondary btn-sm">Create Account</button>
+      </div>
 
-      <article style="background:rgba(15,23,42,.85);border-radius:12px;padding:20px;">
-        <h3>Current Credits</h3>
-        <p id="profile-vc" style="font-size:28px;font-weight:700;color:#f5c451;">— VC</p>
-        <p style="color:#94a3b8;font-size:14px;">Virtual credits only · 18+</p>
-      </article>
+      <form id="auth-form" style="display:flex;flex-direction:column;gap:.75rem;">
+        <label style="display:flex;flex-direction:column;gap:.25rem;">
+          <span>Username</span>
+          <input id="auth-username" type="text" required minlength="3" maxlength="24" autocomplete="username" placeholder="e.g. solo_baja" />
+        </label>
 
-      <article style="background:rgba(15,23,42,.85);border-radius:12px;padding:20px;">
-        <h3>Casino Stats</h3>
-        <ul style="list-style:none;padding:0;margin:0;line-height:1.9;">
-          <li>Total Rounds: <strong id="stat-rounds">0</strong></li>
-          <li>Biggest Win: <strong id="stat-biggest">0 VC</strong></li>
-          <li>Favorite Game: <strong id="stat-fav">Sun Stone</strong></li>
-        </ul>
-      </article>
+        <label id="display-name-wrap" style="display:none;flex-direction:column;gap:.25rem;">
+          <span>Display Name</span>
+          <input id="auth-display-name" type="text" maxlength="32" autocomplete="nickname" placeholder="e.g. Solo" />
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:.25rem;">
+          <span>Password</span>
+          <input id="auth-password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters" />
+        </label>
+
+        <p id="auth-error" style="color:#f87171;font-size:14px;min-height:1.25rem;margin:0;"></p>
+        <button type="submit" id="auth-submit" class="btn btn-primary">Sign In</button>
+      </form>
+    </section>
+
+    <!-- Logged-in: Player Overview -->
+    <section id="profile-card" class="card-block" style="display:none;max-width:540px;margin:1.5rem auto;">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+        <img id="profile-avatar" src="/assets/images_webp/lounge_hero_artwork_1796376654223.webp" alt="Avatar" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--color-border-gold);" />
+        <div>
+          <h2 id="profile-name" style="margin:0;">Player</h2>
+          <p id="profile-meta" style="margin:.25rem 0 0;color:#94a3b8;font-size:14px;">@username · BRONZE VIP</p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+        <p style="color:#94a3b8;font-size:14px;margin:0;">Virtual credits only · 18+</p>
+        <button type="button" id="btn-logout" class="btn btn-secondary btn-sm">Sign Out</button>
+      </div>
     </section>
   </main>
 
   <script type="module">
-    async function loadProfile() {
-      try {
-        const [meRes, walletRes] = await Promise.all([
-          fetch("/api/auth/me", { credentials: "same-origin" }),
-          fetch("/api/wallet", { credentials: "same-origin" }),
-        ]);
+    import { mountPageShell, renderSiteFooter } from "/core/pageShell.js";
+    mountPageShell("profile");
+    renderSiteFooter();
 
-        if (meRes.ok) {
-          const { user } = await meRes.json();
-          document.getElementById("profile-name").textContent = user.displayName;
-          document.getElementById("profile-tier").textContent = `VIP Tier: ${user.vipTier}`;
-          document.getElementById("profile-avatar").src = user.avatarUrl;
-        } else {
-          document.getElementById("profile-name").textContent = "Not logged in";
-          document.getElementById("logout-btn").style.display = "none";
-        }
+    let mode = "login";
+    const authCard = document.getElementById("auth-card");
+    const profileCard = document.getElementById("profile-card");
+    const form = document.getElementById("auth-form");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const displayNameWrap = document.getElementById("display-name-wrap");
+    const submitBtn = document.getElementById("auth-submit");
+    const errorEl = document.getElementById("auth-error");
 
-        if (walletRes.ok) {
-          const wallet = await walletRes.json();
-          const balance = wallet.balanceVC ?? wallet.balance ?? 0;
-          document.getElementById("profile-vc").textContent = `${Number(balance).toLocaleString()} VC`;
-        }
-      } catch (err) {
-        console.error("Failed to load profile:", err);
-      }
+    function setMode(next) {
+      mode = next;
+      errorEl.textContent = "";
+      const isReg = mode === "register";
+      displayNameWrap.style.display = isReg ? "flex" : "none";
+      submitBtn.textContent = isReg ? "Create Account" : "Sign In";
+      tabLogin.className = isReg ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm";
+      tabRegister.className = isReg ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
     }
 
-    document.getElementById("logout-btn").addEventListener("click", async () => {
-      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-      window.location.href = "/";
+    function showProfile(user) {
+      authCard.style.display = "none";
+      profileCard.style.display = "block";
+      document.getElementById("profile-name").textContent = user.displayName || user.username;
+      document.getElementById("profile-meta").textContent = `@${user.username} · ${(user.vipTier || "bronze").toUpperCase()} VIP`;
+      if (user.avatarUrl) document.getElementById("profile-avatar").src = user.avatarUrl;
+    }
+
+    function showAuth() {
+      profileCard.style.display = "none";
+      authCard.style.display = "block";
+    }
+
+    tabLogin.addEventListener("click", () => setMode("login"));
+    tabRegister.addEventListener("click", () => setMode("register"));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorEl.textContent = "";
+      const username = document.getElementById("auth-username").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const displayName = document.getElementById("auth-display-name").value.trim();
+      const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+      const body = mode === "register" ? { username, password, displayName } : { username, password };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          errorEl.textContent = data.message || data.error || "Authentication failed.";
+          return;
+        }
+        showProfile(data.user);
+      } catch {
+        errorEl.textContent = "Network error. Please try again.";
+      }
     });
 
-    loadProfile();
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      showAuth();
+    });
+
+    // Check existing session on load
+    try {
+      const res = await fetch("/api/auth/me", { credentials: "same-origin" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && data.user) showProfile(data.user);
+        else showAuth();
+      } else {
+        showAuth();
+      }
+    } catch {
+      showAuth();
+    }
   </script>
 </body>
 </html>
