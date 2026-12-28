@@ -3,6 +3,7 @@ import path from "node:path";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { createClient } from "redis";
+import { saveLoungeMessage } from "./lib/socialRedis.js";
 import { callEngine } from "./engine-client.js";
 import { createRateLimit } from "./middleware/rate-limit.js";
 
@@ -25,6 +26,7 @@ new Server(httpServer, {
 });
 
 app.disable("x-powered-by");
+app.enable("trust proxy");
 app.use(express.json({ limit: "16kb" }));
 app.use((_req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -274,6 +276,13 @@ app.use((req, res, next) => {
   return res.status(404).sendFile(SUITE_INDEX_FILE, (err) => {
     if (err) next(err);
   });
+});
+
+app.use((err, _req, res, _next) => {
+  console.error("Unhandled error:", err);
+  const status = err.status || 500;
+  const message = process.env.NODE_ENV === "production" ? "INTERNAL_SERVER_ERROR" : err.message;
+  res.status(status).json({ error: message });
 });
 
 httpServer.listen(Number(process.env.PORT || 3000), "::", () => {
