@@ -12,12 +12,15 @@
     "minBet": 10,
     "maxBet": 500
   },
+  "thumb": "/assets/images_webp/emerald_vip_table_1796670831843.webp",
   "ui": {
     "category": "tables",
+    "primaryAction": "deal",
     "tag": "Table Game",
     "description": "Single-deck virtual-credit demo blackjack table.",
     "icon": "21",
-    "accentColor": "#10b981"
+    "accentColor": "#10b981",
+    "thumb": "/assets/images_webp/emerald_vip_table_1796670831843.webp"
   },
   "mode": "demoOnly"
 }

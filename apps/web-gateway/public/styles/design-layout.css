@@ -16,16 +16,16 @@
 
 /* TopBar */
 .topbar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 24px;
-  height: var(--topbar-height);
-  background: rgba(7, 9, 13, 0.8);
+  padding: 10px 24px;
+  min-height: var(--topbar-height);
+  height: auto;
+  background: rgba(7, 9, 13, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--color-border);
@@ -238,15 +238,26 @@
 }
 
 /* Rutas secundarias sin sidebar: centrar contenido */
-body[data-page] .main-content {
+body[data-page]:not([data-page="home"]) .main-content {
   margin-left: 0;
   max-width: 1400px;
   margin-inline: auto;
 }
 
-/* Evitar recorte de .wallet-plaque en el borde derecho del topbar */
-.topbar,
+/* Mantener el header compartido pegado al top al hacer scroll */
 #shared-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding-inline: 0;
+  overflow: visible;
+}
+
+/* Evitar recorte de .wallet-plaque en el borde derecho del topbar */
+.topbar {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;

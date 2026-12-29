@@ -74,6 +74,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 12px;
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -82,9 +83,10 @@
 
 .player-info {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 2px;
   flex: 1;
+  min-width: 0;
 }
 
 .player-avatar {
@@ -182,7 +184,7 @@
 }
 
 .chat-message.author .chat-message-content {
-  background: var(--color-gold-glow);
+  background: var(--color-gold);
   color: #0b0e14;
   border-color: var(--color-gold);
 }

@@ -473,12 +473,20 @@ export default class CandyClusterGame {
       this.lastReward = 0;
       this.state.lastWin = 0;
       this.state.grid = this._createGrid();
-    this._syncFlatGrid();
       this._syncFlatGrid();
       this.gateway?.playSfx?.('click');
       this.render?.();
       this._setStatus?.('Grid shuffled — no VC awarded');
+    } else if (act === 'swap' || act === 'primaryAction') {
+      await this.shuffleBoard();
     }
+  }
+
+  onEvent(name, payload = {}) {
+    if (name === 'game:action') {
+      return this.onAction(payload?.action || 'shuffle', payload?.payload || {});
+    }
+    return undefined;
   }
 
   async shuffleBoard() {

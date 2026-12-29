@@ -67,6 +67,24 @@ export function mountPageShell(activeKey = "") {
   pill.append(dot, txt);
   right.append(pill);
 
+  if (document.getElementById("social-drawer")) {
+    const loungeBtn = document.createElement("button");
+    loungeBtn.type = "button";
+    loungeBtn.id = "btn-social";
+    loungeBtn.className = "btn btn-secondary btn-sm";
+    loungeBtn.textContent = "Lounge";
+    loungeBtn.dataset.bound = "pageShell";
+    loungeBtn.setAttribute("aria-label", "Toggle Social Lounge");
+    loungeBtn.addEventListener("click", () => {
+      if (typeof window.modernUI?.toggleSocial === "function") {
+        window.modernUI.toggleSocial();
+      } else {
+        document.getElementById("social-drawer")?.classList.toggle("open");
+      }
+    });
+    right.append(loungeBtn);
+  }
+
   const authSlot = document.createElement("div");
   authSlot.className = "topbar-auth-slot";
   authSlot.style.display = "flex";
@@ -392,6 +410,7 @@ export function renderSiteFooter(target = document.body) {
 }
 
 function mountDesktopPromoRail(activeKey = "") {
+  if (activeKey === "home") return;
   if (window.matchMedia && !window.matchMedia("(min-width: 1320px)").matches) return;
   if (document.getElementById("desktop-promo-rail")) return;
 

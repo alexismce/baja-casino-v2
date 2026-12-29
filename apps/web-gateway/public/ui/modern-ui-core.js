@@ -15,7 +15,7 @@ export class ModernUICore {
     this.loader = null;
     this.gameHost = null;
     this.currentGameId = null;
-    this.balance = 0;
+    this.balance = 1000;
     this.isSocialOpen = false;
     this.isGameStageOpen = false;
     this.isSoundMuted = false;
@@ -86,7 +86,9 @@ export class ModernUICore {
       this.renderGames();
     });
 
-    this.el.btnSocial?.addEventListener('click', () => this.toggleSocial());
+    if (this.el.btnSocial && this.el.btnSocial.dataset.bound !== 'pageShell') {
+      this.el.btnSocial.addEventListener('click', () => this.toggleSocial());
+    }
     this.el.btnCloseSocial?.addEventListener('click', () => this.closeSocial());
     this.el.btnTryDemo?.addEventListener('click', () => void this.mountGame('sun-stone'));
 
@@ -143,14 +145,17 @@ export class ModernUICore {
     } catch (err) {
       console.warn('Catalog load failed, using fallback', err);
       this.games = [
+        { id: 'sun-stone', title: 'Tenochtitlan: Sun Stone', category: 'slots', demoOnly: true },
         { id: 'candy-cluster', title: 'Candy Cluster', category: 'match3', demoOnly: true },
-        { id: 'poker', title: "Baja Hold'em (Demo)", category: 'table', demoOnly: true },
+        { id: 'poker', title: "Baja Hold'em (Local Demo)", category: 'table', demoOnly: true },
         { id: 'lucky-slots', title: 'Lucky Slots', category: 'slots', demoOnly: true },
         { id: 'jungle-temple', title: 'Jungle Temple', category: 'slots', demoOnly: true },
         { id: 'solar-temple', title: 'Solar Temple', category: 'slots', demoOnly: true },
         { id: 'asgard-thunder', title: 'Asgard Thunder', category: 'slots', demoOnly: true },
         { id: 'neon-royale', title: 'Neon Royale', category: 'slots', demoOnly: true },
         { id: 'high-roller-cards', title: 'High Roller Cards', category: 'tables', demoOnly: true },
+        { id: 'vault-777', title: 'Lounge Vault 777', category: 'slots', demoOnly: true },
+        { id: 'blackjack-classic', title: 'Blackjack Classic', category: 'tables', demoOnly: true },
       ];
       this.updateStats();
     }

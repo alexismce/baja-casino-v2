@@ -113,7 +113,10 @@ export function createGameLoader({
           },
           onEvent(name, payload) {
             if (name === 'game:action' && typeof handle?.onAction === 'function') {
-              return handle.onAction(payload?.action || manifest.ui?.primaryAction || 'primary', payload);
+              return handle.onAction(
+                payload?.action || manifest.ui?.primaryAction || manifest.primaryAction || 'primary',
+                payload
+              );
             }
             if (typeof handle?.onEvent === 'function') {
               return handle.onEvent(name, payload);

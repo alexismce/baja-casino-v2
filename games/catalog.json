@@ -2,6 +2,10 @@
   "schemaVersion": 1,
   "games": [
     {
+      "id": "sun-stone",
+      "manifest": "/games/sun-stone/manifest.json"
+    },
+    {
       "id": "candy-cluster",
       "manifest": "/games/candy-cluster/manifest.json"
     },

@@ -215,7 +215,17 @@ app.use(
   }),
 );
 
-app.use("/games", express.static("games", { dotfiles: "ignore" }));
+app.use(
+  "/games",
+  express.static("games", {
+    dotfiles: "ignore",
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith(".json") || filePath.endsWith(".js") || filePath.endsWith(".css")) {
+        res.setHeader("Cache-Control", "max-age=0, must-revalidate");
+      }
+    },
+  }),
+);
 app.use("/game-sdk", express.static("packages/game-sdk", { dotfiles: "ignore" }));
 
 function normalizeSessionUser(rawSession) {
@@ -528,6 +538,14 @@ app.get(Array.from(SUITE_PAGES.keys()), (req, res, next) => {
   });
 });
 
+app.get("/play/:gameId", (req, res) => {
+  const gameId = String(req.params.gameId || "").trim();
+  if (!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(gameId)) {
+    return res.status(404).json({ error: "GAME_NOT_FOUND", settlementMode: "vc-only" });
+  }
+  return res.redirect(302, `/lobby?game=${encodeURIComponent(gameId)}`);
+});
+
 const BLOCKED_RAILS_PREFIXES = [
   "/api/cashier",
   "/api/deposits",
@@ -557,7 +575,8 @@ app.use((req, res, next) => {
     req.path.startsWith("/game-sdk/") ||
     req.path.startsWith("/assets/") ||
     req.path.startsWith("/styles/") ||
-    req.path.startsWith("/core/")
+    req.path.startsWith("/core/") ||
+    req.path.startsWith("/ui/")
   ) {
     res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     return res.status(404).json({

@@ -53,7 +53,7 @@ function buildGameCard(game, onSelect) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'btn btn-secondary catalog-card-action';
-  btn.textContent = game.id === 'sun-stone' && game.demoOnly ? 'Vista / Gated' : 'Jugar';
+  btn.textContent = gated ? 'Play Demo' : 'Play';
   btn.addEventListener('click', () => onSelect(game));
 
   body.append(title, meta, btn);

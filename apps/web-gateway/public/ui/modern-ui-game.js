@@ -103,7 +103,15 @@ export class ModernUIGame {
         this.showToast(`Game unavailable: ${gameId}`, 'error');
         return;
       }
-      await this.gameHost.load(gameId, { balance: this.balance || 1000 });
+      const gateway = {
+        emitUI: (eventName, payload) => {
+          this.eventBus.emit(eventName, payload);
+        },
+        emit: (eventName, payload) => {
+          this.eventBus.emit(eventName, payload);
+        },
+      };
+      await this.gameHost.load(gameId, { balance: this.balance || 1000, gateway });
     } catch (err) {
       console.error('Failed to mount game', err);
       this.showToast('Failed to load game', 'error');
@@ -162,11 +170,12 @@ export class ModernUIGame {
     }
 
     if (this.el.btnPrimaryAction) {
-      this.el.btnPrimaryAction.textContent = manifest.ui?.primaryAction?.toUpperCase() || 'PLAY';
+      const primaryAction = manifest.ui?.primaryAction || manifest.primaryAction || 'play';
+      this.el.btnPrimaryAction.textContent = primaryAction.toUpperCase();
       this.el.btnPrimaryAction.onclick = () => {
         if (!this.selectedBet) this.selectedBet = bets[0];
         this.gameHost.dispatchEvent('game:action', {
-          action: manifest.ui?.primaryAction || 'spin',
+          action: primaryAction,
           payload: { bet: this.selectedBet },
           source: 'click',
         });

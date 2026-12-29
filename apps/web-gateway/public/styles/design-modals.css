@@ -250,16 +250,20 @@
 }
 
 .bet-chip {
-  width: 36px;
+  min-width: 44px;
+  width: auto;
   height: 36px;
+  padding: 0 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: 13px;
   font-weight: 600;
-  display: grid;
-  place-items: center;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: all var(--transition-fast);
 }
@@ -283,19 +287,25 @@
 
 /* Primary Action Button */
 .btn-game-action {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
+  min-width: 96px;
+  width: auto;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(135deg, var(--color-gold-strong), #c8912e);
   color: #0b0e14;
   font-weight: 800;
-  font-size: 16px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
   box-shadow: var(--shadow-glow-gold);
   transition: all var(--transition-fast);
   border: none;
   cursor: pointer;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-game-action:hover:not(:disabled) {
@@ -340,15 +350,33 @@
     display: none;
   }
 
+  .game-stage {
+    padding: 16px 12px 140px;
+  }
+
   .game-dock {
-    padding: 0 12px;
-    gap: 10px;
+    height: auto;
+    min-height: 76px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px 10px;
+  }
+
+  .game-dock-divider {
+    display: none;
+  }
+
+  .bet-control {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
   }
 
   .btn-game-action {
-    width: 48px;
-    height: 48px;
-    font-size: 14px;
+    min-width: 88px;
+    height: 44px;
+    padding: 0 20px;
+    font-size: 12px;
   }
 }
 

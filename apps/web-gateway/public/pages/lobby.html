@@ -55,18 +55,57 @@
       <section class="card-block" id="tables-section">
         <h2>Board Tables <span class="lounge-mono">VC</span></h2>
         <p>
-          Las mesas de cartas y ruleta estarán disponibles próximamente. El
-          catálogo actual incluye tragamonedas y juegos de estilo casino.
+          Explore our virtual-credit table demos directly from the lobby with no real-money settlement.
         </p>
         <ul>
-          <li>Blackjack VC — próximamente</li>
-          <li>Ruleta VC — próximamente</li>
-          <li>Póker VC — modo demo</li>
+          <li>Blackjack Classic — Demo active</li>
+          <li>Baja Hold'em — Local demo table active</li>
+          <li>High Roller Cards — Demo active</li>
         </ul>
       </section>
     </main>
   </div>
 
+  <div id="game-stage-overlay" class="game-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="current-game-title">
+    <div class="game-overlay-shell">
+      <div class="game-overlay-topbar">
+        <div class="game-overlay-left">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-back-to-lobby" aria-label="Return to lobby">
+            ← Back to Lobby
+          </button>
+          <div class="game-overlay-divider" aria-hidden="true"></div>
+          <h3 id="current-game-title" class="game-overlay-title">Game</h3>
+        </div>
+        <div class="vc-display" id="game-vc-display">
+          <span class="vc-dot" aria-hidden="true"></span>
+          <span id="game-vc-balance">1,000</span> VC
+        </div>
+      </div>
+      <div class="game-stage" id="game-stage-container">
+        <div class="game-stage-overlay" aria-hidden="true"></div>
+        <div class="game-stage-content" id="game-content"></div>
+      </div>
+      <div class="game-dock">
+        <div class="game-dock-section">
+          <span class="text-xs text-muted">Bet</span>
+          <div class="bet-control" id="bet-control"></div>
+        </div>
+        <div class="game-dock-divider" aria-hidden="true"></div>
+        <button type="button" class="btn-game-action" id="btn-primary-action" aria-label="Primary Action">PLAY</button>
+        <div class="game-dock-divider" aria-hidden="true"></div>
+        <div class="game-dock-section">
+          <button type="button" class="btn btn-icon btn-ghost" id="btn-game-sound" aria-label="Toggle sound" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          </button>
+          <button type="button" class="btn btn-icon btn-ghost" id="btn-game-help" aria-label="Help">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/ui/modern-ui.js"></script>
   <script type="module" src="/core/page-bootstrap.js"></script>
 </body>
 </html>
