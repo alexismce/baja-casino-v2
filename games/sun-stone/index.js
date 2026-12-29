@@ -470,6 +470,11 @@ export default class SunStoneSlot {
         deltaVC: this.state.lastWin - this.state.bet,
         roundId: Date.now()
       });
+      this.gateway.emitUI('vip:round', {
+        gameId: 'sun-stone',
+        bet: this.state.bet,
+        payout: this.state.lastWin,
+      });
     }
   }
 
@@ -500,6 +505,10 @@ export default class SunStoneSlot {
   onAction(action, payload = {}) {
     if (this.destroyed) return { ok: false, code: 'DESTROYED' };
     if (action === 'spin' || action === 'primaryAction') {
+      const nextBet = payload?.payload?.bet ?? payload?.bet;
+      if (Number.isInteger(nextBet) && nextBet > 0) {
+        this.state.bet = nextBet;
+      }
       this.spin();
       return { ok: true };
     }

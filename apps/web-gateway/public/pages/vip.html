@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VIP — Baja Casino</title>
+  <title>VIP Club — Baja Casino</title>
   <link rel="stylesheet" href="/styles/modern.css" />
   <link rel="stylesheet" href="/styles/home-modern.css" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -11,50 +11,94 @@
 <body class="auth-pending" data-suite-route="vip" data-mode="vc-only" data-page="vip">
   <div id="shared-topbar"></div>
   <div class="lounge-shell">
-    <main class="lounge-grid">
-      <section class="stage-panel">
+    <main class="lounge-grid vip-dashboard">
+      <section class="stage-panel vip-hero-panel">
         <div class="welcome-hero">
-          <span class="welcome-pill">Virtual Membership</span>
-          <h2 class="welcome-title">VIP Club</h2>
-          <p class="welcome-subtitle">
-            Exclusive access to higher-limit demo tables, tailored promotions,
-            and priority perks in Virtual Credits mode.
+          <span class="welcome-pill">VIP Progression · VC Cashback</span>
+          <h2 class="welcome-title" id="vip-current-tier">Bronze VIP</h2>
+          <p class="welcome-subtitle" id="vip-next-hint">
+            Earn XP on every game round to unlock higher Virtual Credit cashback rates, tier bonuses, and exclusive lounge badges.
           </p>
+          <div class="vip-progress-shell">
+            <div class="vip-progress-meta">
+              <span class="vip-tier-pill" id="vip-tier-pill">2% Cashback</span>
+              <strong id="vip-xp-summary">0 / 250 XP</strong>
+            </div>
+            <div class="vip-progress-track" role="progressbar" aria-label="VIP tier progress">
+              <div class="vip-progress-fill" id="vip-progress-fill"></div>
+            </div>
+          </div>
           <div class="welcome-actions">
-            <a href="/lobby" class="btn btn-secondary">Back to Slot Games</a>
+            <a href="/lobby" class="btn btn-primary">Play Games to Earn XP</a>
+            <a href="/profile" class="btn btn-secondary">View Profile</a>
           </div>
         </div>
       </section>
 
-      <section class="rail-panel">
-        <div class="card-block">
-          <h2>VIP Lounge <span class="lounge-mono">VC</span></h2>
-          <ul>
-            <li>Higher virtual-credit bet limits</li>
-            <li>Personalized account overview</li>
-            <li>Exclusive virtual bonuses and promotions</li>
-            <li>Priority support (demo mode)</li>
-            <li>Invitations to virtual lounge events</li>
-          </ul>
+      <section class="vip-kpi-row" aria-label="VIP Stats">
+        <div class="vip-kpi-card">
+          <span class="vip-kpi-label">Cashback Rate</span>
+          <strong class="vip-kpi-value is-gold" id="vip-cashback-rate">2%</strong>
+        </div>
+        <div class="vip-kpi-card">
+          <span class="vip-kpi-label">Total Wagered</span>
+          <strong class="vip-kpi-value" id="vip-total-wagered">0 VC</strong>
+        </div>
+        <div class="vip-kpi-card">
+          <span class="vip-kpi-label">Rounds Played</span>
+          <strong class="vip-kpi-value" id="vip-total-rounds">0</strong>
+        </div>
+        <div class="vip-kpi-card">
+          <span class="vip-kpi-label">Badges Unlocked</span>
+          <strong class="vip-kpi-value is-emerald" id="vip-badges-count">0 / 8</strong>
+        </div>
+      </section>
+
+      <section class="rail-panel vip-rewards-panel">
+        <div class="vip-cashback-grid">
+          <div class="card-block vip-vault-card">
+            <h2>Cashback &amp; Bonus Vault <span class="lounge-mono">VC</span></h2>
+            <p class="muted-note">
+              Net losses automatically earn cashback based on your active VIP tier, plus instant bonus VC every time you level up.
+            </p>
+            <div class="vip-pending-amount" id="vip-pending-total">0 VC</div>
+            <div class="vip-pending-breakdown" id="vip-pending-breakdown">
+              Cashback: 0 VC · Tier Bonus: 0 VC
+            </div>
+            <div class="vip-vault-actions">
+              <button type="button" class="btn btn-primary" id="vip-claim-btn" disabled>No Rewards Pending</button>
+              <span class="vip-claimed-note" id="vip-claimed-total">Lifetime claimed: 0 VC</span>
+            </div>
+          </div>
+
+          <div class="card-block vip-history-card">
+            <h2>Recent Rewards</h2>
+            <div class="vip-history-list" id="vip-reward-history">
+              <p class="muted-note">Loading reward history…</p>
+            </div>
+          </div>
         </div>
 
         <div class="card-block">
-          <h2>VIP Tiers <span class="lounge-mono">VC</span></h2>
-          <p>
-            Progress is tracked through accumulated Virtual Credits and active
-            play sessions.
+          <h2>VIP Tier Track <span class="lounge-mono">5 Tiers</span></h2>
+          <p class="muted-note">
+            Every 10 VC wagered earns 1 XP, plus bonus XP on wins and big hits (3× bet or higher).
           </p>
-          <ul class="vip-levels">
-            <li class="level-bronze">Bronze — Core lounge access</li>
-            <li class="level-silver">Silver — Enhanced perks</li>
-            <li class="level-gold">Gold — Full VIP experience</li>
-            <li class="level-platinum">Platinum — Elite tier</li>
-          </ul>
+          <div class="vip-tiers-track" id="vip-tiers-track"></div>
+        </div>
+
+        <div class="card-block">
+          <h2>Unlockable Badges <span class="lounge-mono">Achievements</span></h2>
+          <p class="muted-note">
+            Collect rare lounge badges as you spin, explore games, hit streaks, and claim cashback rewards.
+          </p>
+          <div class="vip-badges-grid" id="vip-badges-grid"></div>
         </div>
       </section>
     </main>
   </div>
 
   <script type="module" src="/core/page-bootstrap.js"></script>
+  <script type="module" src="/core/vip-page.js"></script>
 </body>
 </html>

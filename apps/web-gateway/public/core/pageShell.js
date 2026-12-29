@@ -182,8 +182,16 @@ function renderLoggedIn(container, user, balanceVC) {
 
   const vcBadge = document.createElement("span");
   vcBadge.className = "vc-pill";
+  vcBadge.dataset.role = "topbar-vc-balance";
   vcBadge.style.fontVariantNumeric = "tabular-nums";
   vcBadge.textContent = `${Number(balanceVC ?? 0).toLocaleString()} VC`;
+
+  window.addEventListener("bc:wallet-refresh", (event) => {
+    const next = event?.detail?.balance;
+    if (typeof next === "number" && Number.isFinite(next)) {
+      vcBadge.textContent = `${Math.floor(next).toLocaleString()} VC`;
+    }
+  });
 
   const profileLink = document.createElement("a");
   profileLink.href = "/profile";

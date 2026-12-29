@@ -449,6 +449,13 @@ export default class CandyClusterGame {
     this.state.lastWin = totalWin;
     this.state.score += totalWin;
     this._showWin(totalWin);
+    if (totalWin > 0) {
+      this.gateway?.emitUI?.('vip:round', {
+        gameId: 'candy-cluster',
+        bet: this.state.bet || 25,
+        payout: totalWin,
+      });
+    }
   }
 
   async onAction(act) {

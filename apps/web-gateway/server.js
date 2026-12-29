@@ -1,6 +1,7 @@
 import pg from "pg";
 import { randomUUID, createHash } from "node:crypto";
 import { createProfileAuthRouter } from "./routes/profile-auth.js";
+import { createVipRouter } from "./routes/vip.js";
 import express from "express";
 import path from "node:path";
 import fs from "node:fs";
@@ -395,6 +396,12 @@ const profileLimiter = createRateLimit(redis, {
   seconds: 60,
 });
 
+const vipLimiter = createRateLimit(redis, {
+  prefix: "vip-action",
+  maximum: 40,
+  seconds: 10,
+});
+
 const hasExternalEngine = Boolean(
   process.env.ENGINE_URL && process.env.INTERNAL_ENGINE_SECRET,
 );
@@ -505,6 +512,25 @@ if (pgPool) {
     console.error("Gateway Postgres pool error:", err.code || err.message);
   });
 }
+function creditDevWallet(userId, amountVC) {
+  const safeAmount = Math.max(0, Math.floor(Number(amountVC) || 0));
+  const next = getDevBalance(userId) + safeAmount;
+  devWallets.set(userId, next);
+  return next;
+}
+
+app.use(
+  "/api",
+  createVipRouter({
+    redis,
+    authenticate,
+    checkOrigin: isAllowedRequestOrigin,
+    vipLimiter,
+    creditDevWallet: hasExternalEngine ? null : creditDevWallet,
+    getDevBalance: hasExternalEngine ? null : getDevBalance,
+  }),
+);
+
 app.use(
   "/api",
   createProfileAuthRouter({

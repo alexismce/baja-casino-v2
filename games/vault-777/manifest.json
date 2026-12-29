@@ -3,21 +3,25 @@
   "id": "vault-777",
   "title": "Lounge Vault 777",
   "entry": "./index.js",
+  "stylesheet": "./theme.css",
   "category": "slots",
+  "enabled": true,
   "demoOnly": true,
   "primaryAction": "spin",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false,
+    "defaultBet": 10,
     "minBet": 10,
-    "maxBet": 500
+    "maxBet": 500,
+    "availableBets": [10, 25, 50, 100, 250, 500]
   },
   "thumb": "/assets/images_webp/slot_machine_cyber_1796377270648.webp",
   "ui": {
     "category": "slots",
     "primaryAction": "spin",
     "tag": "Classic 3-Reel",
-    "description": "Retro neon 3-reel classic slot with virtual-credit demo spins.",
+    "description": "Animated 3-reel neon cyber-vault slot with wild substitution, paytable, and auto-spin.",
     "icon": "777",
     "accentColor": "#f59e0b",
     "thumb": "/assets/images_webp/slot_machine_cyber_1796377270648.webp"

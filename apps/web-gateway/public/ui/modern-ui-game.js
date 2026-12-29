@@ -67,6 +67,37 @@ export class ModernUIGame {
         this.updateWalletDisplay();
       }
     });
+
+    this.eventBus.on('vip:round', async (payload) => {
+      if (!window.__bcAuthenticatedUser || !payload?.gameId) return;
+      try {
+        const res = await fetch('/api/vip/record', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            gameId: payload.gameId,
+            bet: Math.max(1, Math.floor(Number(payload.bet) || 10)),
+            payout: Math.max(0, Math.floor(Number(payload.payout) || 0)),
+          }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.tierUp) {
+          this.showToast(
+            `VIP Tier Up: ${data.tierUp.name}! (${Math.round(data.tierUp.cashbackRate * 100)}% cashback · +${data.tierUp.tierBonusVC.toLocaleString()} VC bonus)`,
+            'success'
+          );
+        }
+        if (Array.isArray(data?.newlyUnlockedBadges)) {
+          for (const badge of data.newlyUnlockedBadges) {
+            this.showToast(`Badge Unlocked: ${badge.icon} ${badge.name}`, 'success');
+          }
+        }
+      } catch {
+        // Non-fatal: VIP sync failures should never interrupt gameplay
+      }
+    });
   }
 
   async mountGame(gameId) {
