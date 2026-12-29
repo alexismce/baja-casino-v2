@@ -22,7 +22,7 @@ function buildGameCard(game, onSelect) {
   card.className = 'catalog-card';
   card.dataset.gameId = game.id || '';
 
-  const thumbUrl = game.thumb || game.ui?.thumb || '/assets/thumbs/slots/slot_thumb_07.webp';
+  const thumbUrl = game.thumb || game.ui?.thumb || '/assets/images_webp/lounge_hero_artwork_1796376654223.webp';
   const thumbWrap = document.createElement('div');
   thumbWrap.className = 'catalog-card-thumb';
 
@@ -42,7 +42,7 @@ function buildGameCard(game, onSelect) {
   body.className = 'catalog-card-body';
 
   const title = document.createElement('h3');
-  title.textContent = game.title || game.ui?.title || game.id || 'Cartucho';
+  title.textContent = game.title || game.ui?.title || game.id || 'Game';
 
   const meta = document.createElement('span');
   meta.className = 'catalog-meta';
@@ -126,8 +126,8 @@ export async function initSuiteShell() {
       const empty = document.createElement('p');
       empty.className = 'catalog-empty';
       empty.textContent = games.length === 0
-        ? 'No se pudo cargar el catálogo de cartuchos.'
-        : 'Sin cartuchos para ese filtro.';
+        ? 'Unable to load game catalog.'
+        : 'No games match this filter.';
       listEl.appendChild(empty);
       return;
     }

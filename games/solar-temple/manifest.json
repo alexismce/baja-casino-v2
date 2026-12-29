@@ -5,6 +5,7 @@
   "category": "slots",
   "mode": "demoOnly",
   "demoOnly": true,
+  "enabled": false,
   "entry": "./index.js",
   "thumb": "/assets/images_webp/slot_cabinet_aztec_1796834631869.webp",
   "economy": {

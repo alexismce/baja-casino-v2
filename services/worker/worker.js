@@ -13,13 +13,35 @@ const pool = new Pool({
   ...(ssl ? { ssl } : {})
 });
 
+pool.on('error', (err) => {
+  console.error('Worker Postgres pool error:', err.code || err.message);
+});
+
 let stopping = false;
+let shuttingDown = false;
+let activeTick = null;
+let wakeSleep = null;
+
+async function shutdown(sig) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  stopping = true;
+  console.log(`Worker received ${sig}, shutting down gracefully...`);
+  const forceExit = setTimeout(() => process.exit(1), 8000);
+  forceExit.unref?.();
+  if (wakeSleep) wakeSleep();
+  try {
+    if (activeTick) await activeTick.catch(() => {});
+    await pool.end().catch(() => {});
+  } finally {
+    clearTimeout(forceExit);
+    process.exit(0);
+  }
+}
 
 for (const sig of ['SIGTERM', 'SIGINT']) {
-  process.on(sig, async () => {
-    stopping = true;
-    await pool.end().catch(() => {});
-    process.exit(0);
+  process.on(sig, () => {
+    void shutdown(sig);
   });
 }
 
@@ -52,9 +74,23 @@ async function tick() {
 console.log('Lucky Lounge Worker started');
 while (!stopping) {
   try {
-    await tick();
+    activeTick = tick();
+    await activeTick;
   } catch (err) {
     console.error('Worker unavailable', err.message);
+  } finally {
+    activeTick = null;
   }
-  await new Promise((r) => setTimeout(r, 5000));
+  if (stopping) break;
+  await new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      wakeSleep = null;
+      resolve();
+    }, 5000);
+    wakeSleep = () => {
+      clearTimeout(timer);
+      wakeSleep = null;
+      resolve();
+    };
+  });
 }

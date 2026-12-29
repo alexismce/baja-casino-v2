@@ -6,6 +6,9 @@ const NAV_ITEMS = [
   { href: "/legal", label: "Legal", key: "legal" }
 ];
 
+const PROMO_DISMISSED_KEY = "bc_promo_dismissed";
+const PROMO_HIDDEN_CARDS_KEY = "bc_promo_hidden_cards";
+
 let activeAuthContainer = null;
 
 export function mountPageShell(activeKey = "") {
@@ -83,6 +86,35 @@ export function mountPageShell(activeKey = "") {
       }
     });
     right.append(loungeBtn);
+  }
+
+  if (activeKey && activeKey !== "home") {
+    const noticesBtn = document.createElement("button");
+    noticesBtn.type = "button";
+    noticesBtn.id = "btn-toggle-notices";
+    noticesBtn.className = "btn btn-secondary btn-sm btn-notices-toggle";
+    noticesBtn.textContent = "Notices";
+    noticesBtn.setAttribute("aria-label", "Toggle notifications panel");
+    noticesBtn.addEventListener("click", () => {
+      const dismissed = document.body.classList.contains("promo-rail-dismissed");
+      if (dismissed) {
+        try {
+          localStorage.removeItem(PROMO_DISMISSED_KEY);
+          localStorage.removeItem(PROMO_HIDDEN_CARDS_KEY);
+        } catch {}
+        document.body.classList.remove("promo-rail-dismissed");
+        const existingRail = document.getElementById("desktop-promo-rail");
+        if (existingRail) existingRail.remove();
+        mountDesktopPromoRail(activeKey, { force: true });
+      } else {
+        try {
+          localStorage.setItem(PROMO_DISMISSED_KEY, "1");
+        } catch {}
+        document.body.classList.add("promo-rail-dismissed");
+      }
+      noticesBtn.setAttribute("aria-pressed", String(!document.body.classList.contains("promo-rail-dismissed")));
+    });
+    right.append(noticesBtn);
   }
 
   const authSlot = document.createElement("div");
@@ -409,43 +441,131 @@ export function renderSiteFooter(target = document.body) {
   return footer;
 }
 
-function mountDesktopPromoRail(activeKey = "") {
+function readHiddenPromoCards() {
+  try {
+    const raw = localStorage.getItem(PROMO_HIDDEN_CARDS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveHiddenPromoCards(hiddenSet) {
+  try {
+    localStorage.setItem(PROMO_HIDDEN_CARDS_KEY, JSON.stringify([...hiddenSet]));
+  } catch {}
+}
+
+function setPromoRailDismissed(dismissed) {
+  document.body.classList.toggle("promo-rail-dismissed", dismissed);
+  const toggleBtn = document.getElementById("btn-toggle-notices");
+  if (toggleBtn) {
+    toggleBtn.setAttribute("aria-pressed", String(!dismissed));
+  }
+  try {
+    if (dismissed) {
+      localStorage.setItem(PROMO_DISMISSED_KEY, "1");
+    } else {
+      localStorage.removeItem(PROMO_DISMISSED_KEY);
+    }
+  } catch {}
+}
+
+function mountDesktopPromoRail(activeKey = "", { force = false } = {}) {
   if (activeKey === "home") return;
   if (window.matchMedia && !window.matchMedia("(min-width: 1320px)").matches) return;
   if (document.getElementById("desktop-promo-rail")) return;
 
+  let persistedDismissed = false;
+  try {
+    persistedDismissed = localStorage.getItem(PROMO_DISMISSED_KEY) === "1";
+  } catch {}
+
+  const hiddenCards = force ? new Set() : readHiddenPromoCards();
+  const notices = [
+    {
+      id: "spotlight",
+      title: "Featured Spotlight",
+      body: activeKey === "tables"
+        ? "Play Blackjack Classic in VC Mode with instant demo hands."
+        : "Spin Tenochtitlan: Sun Stone in VC Mode with instant demo rounds.",
+      href: activeKey === "tables" ? "/lobby?filter=tables" : "/lobby?filter=slots",
+      cta: activeKey === "tables" ? "Open Tables" : "Play Slot Games",
+      primary: true
+    },
+    {
+      id: "vip-notice",
+      title: "VIP & VC Notice",
+      body: "Track your tier, customize your avatar, and manage profile details anytime. Virtual Credits only · 18+.",
+      href: "/vip",
+      cta: "View VIP Perks",
+      primary: false
+    }
+  ].filter((n) => !hiddenCards.has(n.id));
+
+  if (!force && (persistedDismissed || notices.length === 0)) {
+    setPromoRailDismissed(true);
+    return;
+  }
+
+  setPromoRailDismissed(false);
+
   const rail = document.createElement("aside");
   rail.id = "desktop-promo-rail";
   rail.className = "desktop-promo-rail";
-  rail.setAttribute("aria-label", "Lounge Highlights");
+  rail.setAttribute("aria-label", "Lounge Notifications");
 
-  const card1 = document.createElement("div");
-  card1.className = "promo-rail-card";
-  const h1 = document.createElement("h4");
-  h1.textContent = "Featured Spotlight";
-  const p1 = document.createElement("p");
-  p1.textContent = activeKey === "tables"
-    ? "Test your hand in Baja Hold'em demo mode using Virtual Credits (VC)."
-    : "Spin Tenochtitlan: Sun Stone in VC Mode with instant demo rounds.";
-  const a1 = document.createElement("a");
-  a1.href = activeKey === "tables" ? "/lobby?filter=tables" : "/lobby?filter=slots";
-  a1.className = "btn btn-primary btn-sm";
-  a1.textContent = activeKey === "tables" ? "Open Tables" : "Play Slot Games";
-  card1.append(h1, p1, a1);
+  const header = document.createElement("div");
+  header.className = "promo-rail-header";
+  const headerTitle = document.createElement("span");
+  headerTitle.className = "promo-rail-header-title";
+  headerTitle.textContent = "Notifications";
+  const dismissAllBtn = document.createElement("button");
+  dismissAllBtn.type = "button";
+  dismissAllBtn.className = "promo-rail-dismiss-all";
+  dismissAllBtn.setAttribute("aria-label", "Dismiss all notifications");
+  dismissAllBtn.textContent = "Dismiss all";
+  dismissAllBtn.addEventListener("click", () => {
+    setPromoRailDismissed(true);
+  });
+  header.append(headerTitle, dismissAllBtn);
+  rail.append(header);
 
-  const card2 = document.createElement("div");
-  card2.className = "promo-rail-card";
-  const h2 = document.createElement("h4");
-  h2.textContent = "VIP & VC Notice";
-  const p2 = document.createElement("p");
-  p2.textContent = "Track your tier, customize your avatar, and manage profile details anytime. Virtual Credits only · 18+.";
-  const a2 = document.createElement("a");
-  a2.href = "/vip";
-  a2.className = "btn btn-secondary btn-sm";
-  a2.textContent = "View VIP Perks";
-  card2.append(h2, p2, a2);
+  for (const notice of notices) {
+    const card = document.createElement("div");
+    card.className = "promo-rail-card";
+    card.dataset.noticeId = notice.id;
 
-  rail.append(card1, card2);
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "promo-rail-card-close";
+    closeBtn.setAttribute("aria-label", `Dismiss ${notice.title}`);
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", () => {
+      hiddenCards.add(notice.id);
+      saveHiddenPromoCards(hiddenCards);
+      card.remove();
+      if (!rail.querySelector(".promo-rail-card")) {
+        setPromoRailDismissed(true);
+      }
+    });
+
+    const heading = document.createElement("h4");
+    heading.textContent = notice.title;
+
+    const body = document.createElement("p");
+    body.textContent = notice.body;
+
+    const link = document.createElement("a");
+    link.href = notice.href;
+    link.className = notice.primary ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+    link.textContent = notice.cta;
+
+    card.append(closeBtn, heading, body, link);
+    rail.append(card);
+  }
+
   document.body.append(rail);
 }
 
@@ -484,7 +604,8 @@ function interceptFilterNav() {
 
     if (!target) return;
 
-    const onFilterablePage = window.location.pathname === "/lobby";
+    const onFilterablePage =
+      window.location.pathname === "/lobby" || window.location.pathname === "/catalog";
     if (onFilterablePage && applyFilterInPlace(target)) {
       e.preventDefault();
       const nextUrl = `${window.location.pathname}?filter=${target}`;

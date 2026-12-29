@@ -5,6 +5,7 @@
   "category": "table",
   "entry": "./index.js",
   "demoOnly": true,
+  "enabled": false,
   "demoNotice": "Local simulation only — server-authoritative deck, turns, and showdown pending.",
   "ui": {
     "themeClass": "stage--poker",

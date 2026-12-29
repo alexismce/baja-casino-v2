@@ -112,28 +112,42 @@ export function createProfileAuthRouter({
       const avatarUrl = DEFAULT_AVATAR_URL;
 
       if (pgPool) {
-        const exists = await pgPool.query(
-          "SELECT 1 FROM user_auth WHERE LOWER(username) = $1 LIMIT 1",
-          [username],
-        );
-        if (exists.rowCount > 0) {
-          return res.status(409).json({ ok: false, error: "USERNAME_TAKEN" });
-        }
+        const client = await pgPool.connect();
+        try {
+          await client.query("BEGIN");
+          const exists = await client.query(
+            "SELECT 1 FROM user_auth WHERE LOWER(username) = $1 LIMIT 1",
+            [username],
+          );
+          if (exists.rowCount > 0) {
+            await client.query("ROLLBACK");
+            return res.status(409).json({ ok: false, error: "USERNAME_TAKEN" });
+          }
 
-        await pgPool.query(
-          "INSERT INTO user_auth (user_id, username, password_hash) VALUES ($1, $2, $3)",
-          [userId, username, passwordHash],
-        );
-        await pgPool.query(
-          `INSERT INTO user_profiles (user_id, username, display_name, avatar_url)
-           VALUES ($1, $2, $3, $4)
-           ON CONFLICT (user_id) DO NOTHING`,
-          [userId, username, displayName, avatarUrl],
-        );
-        await pgPool.query(
-          "INSERT INTO user_stats (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING",
-          [userId],
-        );
+          await client.query(
+            "INSERT INTO user_auth (user_id, username, password_hash) VALUES ($1, $2, $3)",
+            [userId, username, passwordHash],
+          );
+          await client.query(
+            `INSERT INTO user_profiles (user_id, username, display_name, avatar_url)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (user_id) DO NOTHING`,
+            [userId, username, displayName, avatarUrl],
+          );
+          await client.query(
+            "INSERT INTO user_stats (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING",
+            [userId],
+          );
+          await client.query("COMMIT");
+        } catch (txErr) {
+          await client.query("ROLLBACK").catch(() => {});
+          if (txErr?.code === "23505") {
+            return res.status(409).json({ ok: false, error: "USERNAME_TAKEN" });
+          }
+          throw txErr;
+        } finally {
+          client.release();
+        }
       } else {
         if (devUsers.has(username)) {
           return res.status(409).json({ ok: false, error: "USERNAME_TAKEN" });
@@ -186,6 +200,7 @@ export function createProfileAuthRouter({
         const result = await pgPool.query(
           `SELECT a.user_id, a.username, a.password_hash,
                   COALESCE(p.display_name, a.username) AS display_name,
+                  COALESCE(p.bio, '') AS bio,
                   COALESCE(p.avatar_url, $2) AS avatar_url,
                   COALESCE(p.vip_tier, 'bronze') AS vip_tier
            FROM user_auth a
@@ -203,6 +218,7 @@ export function createProfileAuthRouter({
           username: row.username,
           passwordHash: row.password_hash,
           displayName: row.display_name,
+          bio: row.bio || "",
           avatarUrl: sanitizeAvatarUrl(row.avatar_url),
           vipTier: row.vip_tier,
           status: "active",
@@ -221,6 +237,7 @@ export function createProfileAuthRouter({
         id: record.userId,
         username: record.username,
         displayName: record.displayName,
+        bio: record.bio || "",
         avatarUrl: sanitizeAvatarUrl(record.avatarUrl),
         vipTier: record.vipTier,
         status: record.status || "active",

@@ -6,6 +6,9 @@ import { executeAction } from './wallet/transaction.js';
 const { Pool } = pg;
 const app = express();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+pool.on('error', (err) => {
+  console.error('Game Engine Postgres pool error:', err.code || err.message);
+});
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 app.disable('x-powered-by');
@@ -64,6 +67,28 @@ app.post('/internal/wallet', async (req, res) => {
   }
 });
 
-app.listen(Number(process.env.PORT || 4000), '::', () => {
+const server = app.listen(Number(process.env.PORT || 4000), '::', () => {
   console.log('Private Game Engine ready');
 });
+
+let shuttingDown = false;
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`Game Engine received ${signal}, shutting down gracefully...`);
+  const forceExit = setTimeout(() => process.exit(1), 8000);
+  forceExit.unref?.();
+  try {
+    await new Promise((resolve) => server.close(() => resolve()));
+    await pool.end().catch(() => {});
+  } finally {
+    clearTimeout(forceExit);
+    process.exit(0);
+  }
+}
+
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    void shutdown(sig);
+  });
+}

@@ -183,7 +183,6 @@ export default class CandyClusterGame {
     this.mountEl = targetEl;
     this.state.grid = this._createGrid();
     this._syncFlatGrid();
-      this._syncFlatGrid();
 
     const root = document.createElement("div");
     root.className = "candy-game";

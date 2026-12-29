@@ -5,6 +5,7 @@
   "category": "slots",
   "mode": "demoOnly",
   "demoOnly": true,
+  "enabled": false,
   "entry": "./index.js",
   "thumb": "/assets/images_webp/slot_cabinet_lucky_1796861336324.webp",
   "economy": {

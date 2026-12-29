@@ -145,17 +145,10 @@ export class ModernUICore {
     } catch (err) {
       console.warn('Catalog load failed, using fallback', err);
       this.games = [
-        { id: 'sun-stone', title: 'Tenochtitlan: Sun Stone', category: 'slots', demoOnly: true },
-        { id: 'candy-cluster', title: 'Candy Cluster', category: 'match3', demoOnly: true },
-        { id: 'poker', title: "Baja Hold'em (Local Demo)", category: 'table', demoOnly: true },
-        { id: 'lucky-slots', title: 'Lucky Slots', category: 'slots', demoOnly: true },
-        { id: 'jungle-temple', title: 'Jungle Temple', category: 'slots', demoOnly: true },
-        { id: 'solar-temple', title: 'Solar Temple', category: 'slots', demoOnly: true },
-        { id: 'asgard-thunder', title: 'Asgard Thunder', category: 'slots', demoOnly: true },
-        { id: 'neon-royale', title: 'Neon Royale', category: 'slots', demoOnly: true },
-        { id: 'high-roller-cards', title: 'High Roller Cards', category: 'tables', demoOnly: true },
-        { id: 'vault-777', title: 'Lounge Vault 777', category: 'slots', demoOnly: true },
-        { id: 'blackjack-classic', title: 'Blackjack Classic', category: 'tables', demoOnly: true },
+        { id: 'sun-stone', title: 'Tenochtitlan: Sun Stone', category: 'slots', demoOnly: true, thumb: '/assets/images_webp/slot_backdrop_aztec_1796861336716.webp' },
+        { id: 'candy-cluster', title: 'Candy Cluster', category: 'match3', demoOnly: true, thumb: '/assets/images_webp/slot_backdrop_cosmic_1797573714092.webp' },
+        { id: 'vault-777', title: 'Lounge Vault 777', category: 'slots', demoOnly: true, thumb: '/assets/images_webp/slot_machine_cyber_1796377270648.webp' },
+        { id: 'blackjack-classic', title: 'Blackjack Classic', category: 'tables', demoOnly: true, thumb: '/assets/images_webp/art_blackjack_felt_1796376654523.webp' },
       ];
       this.updateStats();
     }

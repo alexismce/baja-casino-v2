@@ -5,6 +5,7 @@
   "category": "slots",
   "mode": "demoOnly",
   "demoOnly": true,
+  "enabled": false,
   "entry": "./index.js",
   "thumb": "/assets/images_webp/slot_machine_neon_1797013645520.webp",
   "economy": {

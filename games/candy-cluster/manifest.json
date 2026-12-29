@@ -5,13 +5,14 @@
   "category": "match3",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
+  "thumb": "/assets/images_webp/slot_backdrop_cosmic_1797573714092.webp",
   "ui": {
     "themeClass": "stage--candy",
     "dockMode": "puzzle_bet",
     "primaryAction": "swap",
     "supportsMultiplayer": false,
     "tag": "Match-3",
-    "thumb": "/assets/thumbs/slots/slot_thumb_07.webp"
+    "thumb": "/assets/images_webp/slot_backdrop_cosmic_1797573714092.webp"
   },
   "display": {
     "rows": 6,

@@ -5,8 +5,9 @@
   "category": "tables",
   "mode": "demoOnly",
   "demoOnly": true,
+  "enabled": false,
   "entry": "./index.js",
-  "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp",
+  "thumb": "/assets/images_webp/emerald_vip_table_1796670831843.webp",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false
@@ -15,7 +16,7 @@
     "title": "High Roller Cards",
     "category": "tables",
     "tag": "Table",
-    "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp",
+    "thumb": "/assets/images_webp/emerald_vip_table_1796670831843.webp",
     "primaryAction": "spin"
   }
 }

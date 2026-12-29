@@ -3,6 +3,7 @@ import { randomUUID, createHash } from "node:crypto";
 import { createProfileAuthRouter } from "./routes/profile-auth.js";
 import express from "express";
 import path from "node:path";
+import fs from "node:fs";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { createClient } from "redis";
@@ -199,13 +200,13 @@ app.use(
   express.static("apps/web-gateway/public", {
     dotfiles: "ignore",
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith(".html")) {
-        res.setHeader("Cache-Control", "max-age=0, must-revalidate");
-      } else if (
+      if (
+        filePath.endsWith(".html") ||
         filePath.endsWith(".css") ||
-        filePath.endsWith(".js") ||
-        filePath.endsWith(".webp")
+        filePath.endsWith(".js")
       ) {
+        res.setHeader("Cache-Control", "max-age=0, must-revalidate");
+      } else if (filePath.endsWith(".webp") || filePath.endsWith(".png")) {
         res.setHeader(
           "Cache-Control",
           "public, max-age=86400, stale-while-revalidate",
@@ -494,6 +495,11 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
 const pgPool = process.env.DATABASE_URL
   ? new pg.Pool({ connectionString: process.env.DATABASE_URL })
   : null;
+if (pgPool) {
+  pgPool.on("error", (err) => {
+    console.error("Gateway Postgres pool error:", err.code || err.message);
+  });
+}
 app.use(
   "/api",
   createProfileAuthRouter({
@@ -538,10 +544,31 @@ app.get(Array.from(SUITE_PAGES.keys()), (req, res, next) => {
   });
 });
 
+const CATALOG_FILE = path.resolve(process.cwd(), "games/catalog.json");
+
+function getActiveCatalogGameIds() {
+  try {
+    const raw = fs.readFileSync(CATALOG_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed?.games) ? parsed.games : [];
+    return new Set(
+      list
+        .map((g) => (typeof g?.id === "string" ? g.id.trim() : ""))
+        .filter(Boolean),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
 app.get("/play/:gameId", (req, res) => {
   const gameId = String(req.params.gameId || "").trim();
   if (!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(gameId)) {
     return res.status(404).json({ error: "GAME_NOT_FOUND", settlementMode: "vc-only" });
+  }
+  const activeIds = getActiveCatalogGameIds();
+  if (!activeIds.has(gameId)) {
+    return res.status(404).json({ error: "GAME_NOT_ACTIVE", settlementMode: "vc-only" });
   }
   return res.redirect(302, `/lobby?game=${encodeURIComponent(gameId)}`);
 });
@@ -603,5 +630,33 @@ app.use((err, _req, res, _next) => {
 httpServer.listen(Number(process.env.PORT || 3000), "0.0.0.0", () => {
   console.log("Lucky Lounge Gateway ready on 0.0.0.0:" + Number(process.env.PORT || 3000));
 });
+
+let shuttingDown = false;
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`Gateway received ${signal}, shutting down gracefully...`);
+  const forceExit = setTimeout(() => process.exit(1), 8000);
+  forceExit.unref?.();
+  try {
+    await new Promise((resolve) => io.close(() => resolve()));
+    await new Promise((resolve) => httpServer.close(() => resolve()));
+    if (redis && typeof redis.quit === "function") {
+      await redis.quit().catch(() => {});
+    }
+    if (pgPool) {
+      await pgPool.end().catch(() => {});
+    }
+  } finally {
+    clearTimeout(forceExit);
+    process.exit(0);
+  }
+}
+
+for (const sig of ["SIGTERM", "SIGINT"]) {
+  process.on(sig, () => {
+    void shutdown(sig);
+  });
+}
 
 export { io };

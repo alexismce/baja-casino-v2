@@ -14,13 +14,14 @@
   "primaryAction": "spin",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
+  "thumb": "/assets/images_webp/slot_backdrop_aztec_1796861336716.webp",
   "ui": {
     "themeClass": "stage--temple",
     "dockMode": "slot",
     "primaryAction": "spin",
     "supportsMultiplayer": false,
     "tag": "Featured",
-    "thumb": "/assets/thumbs/slots/slot_thumb_01.webp"
+    "thumb": "/assets/images_webp/slot_backdrop_aztec_1796861336716.webp"
   },
   "display": {
     "columns": 5,

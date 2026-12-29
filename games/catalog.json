@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "version": 1,
   "games": [
     {
       "id": "sun-stone",
@@ -10,63 +11,12 @@
       "manifest": "/games/candy-cluster/manifest.json"
     },
     {
-      "id": "poker",
-      "manifest": "/games/poker/manifest.json"
-    },
-    {
-      "id": "lucky-slots",
-      "manifest": "/games/lucky-slots/manifest.json"
-    },
-    {
-      "id": "jungle-temple",
-      "manifest": "/games/jungle-temple/manifest.json"
-    },
-    {
-      "id": "solar-temple",
-      "manifest": "/games/solar-temple/manifest.json"
-    },
-    {
-      "id": "asgard-thunder",
-      "manifest": "/games/asgard-thunder/manifest.json"
-    },
-    {
-      "id": "neon-royale",
-      "manifest": "/games/neon-royale/manifest.json"
-    },
-    {
-      "id": "high-roller-cards",
-      "manifest": "/games/high-roller-cards/manifest.json"
-    },
-    {
       "id": "vault-777",
-      "title": "Lounge Vault 777",
-      "category": "slots",
-      "demoOnly": true,
-      "manifest": "/games/vault-777/manifest.json",
-      "entry": "/games/vault-777/index.js",
-      "ui": {
-        "category": "slots",
-        "tag": "Classic 3-Reel",
-        "description": "Retro neon 3-reel classic slot with virtual-credit demo spins.",
-        "icon": "777",
-        "accentColor": "#f59e0b"
-      }
+      "manifest": "/games/vault-777/manifest.json"
     },
     {
       "id": "blackjack-classic",
-      "title": "Blackjack Classic",
-      "category": "tables",
-      "demoOnly": true,
-      "manifest": "/games/blackjack-classic/manifest.json",
-      "entry": "/games/blackjack-classic/index.js",
-      "ui": {
-        "category": "tables",
-        "tag": "Table Game",
-        "description": "Single-deck virtual-credit demo blackjack table.",
-        "icon": "21",
-        "accentColor": "#10b981"
-      }
+      "manifest": "/games/blackjack-classic/manifest.json"
     }
-  ],
-  "version": 1
+  ]
 }

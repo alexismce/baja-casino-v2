@@ -19,19 +19,7 @@ export class ModernUIGame {
       loader: async (manifest) => {
         this.loadCartridgeStylesheet(manifest);
         this.updateDockForGame(manifest);
-        const cartridge = await baseLoader(manifest);
-        if (cartridge) return cartridge;
-        return {
-          manifest,
-          async mount(container) {
-            container.replaceChildren();
-            const msg = document.createElement('p');
-            msg.textContent = `${manifest.title || manifest.id} — Demo cartridge`;
-            container.append(msg);
-          },
-          async unmount() {},
-          onAction() {},
-        };
+        return baseLoader(manifest);
       },
     });
 
@@ -81,25 +69,10 @@ export class ModernUIGame {
     });
   }
 
-  async ensureGameRegistered(gameId) {
-    if (this.registry.has(gameId)) return true;
-    if (gameId !== 'sun-stone') return false;
-    try {
-      const res = await fetch('/games/sun-stone/manifest.json', { credentials: 'same-origin' });
-      if (!res.ok) return false;
-      const manifest = await res.json();
-      this.registry.register(manifest, { replace: true });
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
   async mountGame(gameId) {
     try {
       this.closeSocial();
-      const available = await this.ensureGameRegistered(gameId);
-      if (!available) {
+      if (!this.registry.has(gameId)) {
         this.showToast(`Game unavailable: ${gameId}`, 'error');
         return;
       }
@@ -194,12 +167,29 @@ export class ModernUIGame {
 
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
-    toast.textContent = message;
+    toast.setAttribute('role', 'status');
+
+    const msg = document.createElement('span');
+    msg.className = 'toast-message';
+    msg.textContent = message;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast-close';
+    closeBtn.setAttribute('aria-label', 'Dismiss notification');
+    closeBtn.textContent = '×';
+
+    let timer = null;
+    const dismiss = () => {
+      if (timer) clearTimeout(timer);
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 200);
+    };
+
+    closeBtn.addEventListener('click', dismiss);
+    toast.append(msg, closeBtn);
     container.append(toast);
 
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      setTimeout(() => toast.remove(), 300);
-    }, 3000);
+    timer = setTimeout(dismiss, 3500);
   }
 }
