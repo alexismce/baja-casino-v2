@@ -53,7 +53,7 @@ test("Playwright E2E: unified topbar, inline auth modal, filter preselect, and m
     await page.waitForFunction(() => {
       const chip = document.querySelector('.filter-chip[data-filter="slots"]');
       return Boolean(chip && chip.classList.contains("is-active"));
-    }, { timeout: 8000 });
+    }, undefined, { timeout: 8000 });
 
     // Board Tables nav preselects Mesas/tables filter
     await page.getByRole("link", { name: /Board Tables/i }).first().click();
@@ -61,7 +61,7 @@ test("Playwright E2E: unified topbar, inline auth modal, filter preselect, and m
     await page.waitForFunction(() => {
       const chip = document.querySelector('.filter-chip[data-filter="tables"]');
       return Boolean(chip && chip.classList.contains("is-active"));
-    }, { timeout: 8000 });
+    }, undefined, { timeout: 8000 });
 
     // /profile exposes edit-profile form
     await page.goto(`${BASE_URL}/profile`, { waitUntil: "networkidle" });

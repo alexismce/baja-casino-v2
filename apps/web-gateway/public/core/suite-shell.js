@@ -68,7 +68,16 @@ export async function initSuiteShell() {
 
   const searchInput = document.getElementById('catalog-search');
   const filterButtons = [...document.querySelectorAll('.filter-chip[data-filter]')];
-  let activeFilter = 'all';
+  const rawUrlFilter = (new URLSearchParams(window.location.search).get('filter') || '').toLowerCase();
+  let activeFilter =
+    rawUrlFilter === 'mesas' || rawUrlFilter === 'tables'
+      ? 'tables'
+      : rawUrlFilter === 'slots' || rawUrlFilter === 'demo'
+        ? rawUrlFilter
+        : 'all';
+  filterButtons.forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.filter === activeFilter);
+  });
   let games = [];
 
   try {
