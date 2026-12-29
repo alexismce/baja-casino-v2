@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "vault-777",
+  "title": "Lounge Vault 777",
+  "entry": "./index.js",
+  "category": "slots",
+  "demoOnly": true,
+  "primaryAction": "spin",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false,
+    "minBet": 10,
+    "maxBet": 500
+  },
+  "ui": {
+    "category": "slots",
+    "tag": "Classic 3-Reel",
+    "description": "Retro neon 3-reel classic slot with virtual-credit demo spins.",
+    "icon": "777",
+    "accentColor": "#f59e0b"
+  },
+  "mode": "demoOnly"
+}

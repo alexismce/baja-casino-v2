@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "blackjack-classic",
+  "title": "Blackjack Classic",
+  "entry": "./index.js",
+  "category": "tables",
+  "demoOnly": true,
+  "primaryAction": "deal",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false,
+    "minBet": 10,
+    "maxBet": 500
+  },
+  "ui": {
+    "category": "tables",
+    "tag": "Table Game",
+    "description": "Single-deck virtual-credit demo blackjack table.",
+    "icon": "21",
+    "accentColor": "#10b981"
+  },
+  "mode": "demoOnly"
+}

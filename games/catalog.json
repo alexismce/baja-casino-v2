@@ -32,6 +32,36 @@
     {
       "id": "high-roller-cards",
       "manifest": "/games/high-roller-cards/manifest.json"
+    },
+    {
+      "id": "vault-777",
+      "title": "Lounge Vault 777",
+      "category": "slots",
+      "demoOnly": true,
+      "manifest": "/games/vault-777/manifest.json",
+      "entry": "/games/vault-777/index.js",
+      "ui": {
+        "category": "slots",
+        "tag": "Classic 3-Reel",
+        "description": "Retro neon 3-reel classic slot with virtual-credit demo spins.",
+        "icon": "777",
+        "accentColor": "#f59e0b"
+      }
+    },
+    {
+      "id": "blackjack-classic",
+      "title": "Blackjack Classic",
+      "category": "tables",
+      "demoOnly": true,
+      "manifest": "/games/blackjack-classic/manifest.json",
+      "entry": "/games/blackjack-classic/index.js",
+      "ui": {
+        "category": "tables",
+        "tag": "Table Game",
+        "description": "Single-deck virtual-credit demo blackjack table.",
+        "icon": "21",
+        "accentColor": "#10b981"
+      }
     }
   ],
   "version": 1
