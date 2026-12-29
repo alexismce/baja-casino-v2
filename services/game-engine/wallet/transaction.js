@@ -1,5 +1,5 @@
 import { randomUUID, createHash } from 'node:crypto';
-import { spin, validateBet } from '../games/sun-stone/engine.js';
+import { resolveGameAction } from '../games/registry.js';
 
 function reject(code, status = 422) {
   const e = new Error(code);
@@ -16,11 +16,12 @@ function normalizeIdempotencyKey(key) {
 
 export async function executeAction(pool, request) {
   const { userId, gameId, action, idempotencyKey: rawKey, payload } = request ?? {};
-  if (gameId !== 'sun-stone' || action !== 'spin') reject('GAME_ACTION_DISABLED');
+  const resolved = resolveGameAction(gameId, action);
+  if (!resolved) reject('GAME_ACTION_DISABLED');
   const idempotencyKey = normalizeIdempotencyKey(rawKey);
   if (!idempotencyKey) reject('INVALID_IDEMPOTENCY_KEY');
   const bet = payload?.bet;
-  if (!validateBet(bet)) reject('INVALID_BET');
+  if (!resolved.validateBet(bet)) reject('INVALID_BET');
 
   const requestHash = createHash('sha256')
     .update(JSON.stringify({ gameId, action, payload: { bet } }))
@@ -52,7 +53,7 @@ export async function executeAction(pool, request) {
 
     const balanceBefore = Number(wallet.balance);
     if (balanceBefore < bet) reject('INSUFFICIENT_BALANCE');
-    const gameResult = spin(bet);
+    const gameResult = resolved.execute(bet);
     const deltaVC = gameResult.payout - bet;
     const balanceAfter = balanceBefore + deltaVC;
     if (!Number.isSafeInteger(balanceAfter) || balanceAfter < 0) reject('INVALID_RESULT_BALANCE');
@@ -69,7 +70,7 @@ export async function executeAction(pool, request) {
     );
     await db.query(
       'INSERT INTO wallet_transactions (id, user_id, round_id, amount, balance_before, balance_after, reason) VALUES ($1,$2,$3,$4,$5,$6,$7)',
-      [randomUUID(), userId, roundId, deltaVC, balanceBefore, balanceAfter, 'SUN_STONE_ROUND']
+      [randomUUID(), userId, roundId, deltaVC, balanceBefore, balanceAfter, resolved.reason]
     );
     await db.query(
       'INSERT INTO audit_events (id, user_id, event_type, metadata) VALUES ($1,$2,$3,$4)',

@@ -1,7 +1,7 @@
 const AMBIENT_TRACK_SRC = "/assets/aistudio/Velvet_Stakes_ae9629ce.mp3";
 const AMBIENT_ENABLED_KEY = "bc_ambient_enabled";
 const AMBIENT_TIME_KEY = "bc_ambient_time";
-const DEFAULT_AMBIENT_VOLUME = 0.22;
+const DEFAULT_AMBIENT_VOLUME = 0.45;
 const FADE_DURATION_MS = 900;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -187,7 +187,7 @@ function ensureController() {
     }
     audio.muted = false;
     try {
-      await audio.play();
+      await audio.play().catch((err) => { console.warn('[ambientAudio play blocked]', err); throw err; });
       waitingForGesture = false;
       removeGestureListeners();
       fadeTo(DEFAULT_AMBIENT_VOLUME);

@@ -1,3 +1,5 @@
+import { createGameSplash } from './gameSplash.js';
+
 const ALLOWED_MODULE_PATHS = new Map([
   ['sun-stone', '/games/sun-stone/index.js'],
   ['candy-cluster', '/games/candy-cluster/index.js'],
@@ -98,12 +100,34 @@ export function createGameLoader({
             if (typeof container?.replaceChildren === 'function') {
               container.replaceChildren();
             }
-            handle = await mod.mount({
-              stage: container,
-              dock: ctx.dockEl ?? null,
-              manifest,
-              gateway: ctx.gateway ?? null
-            });
+            const splash = (container && doc && typeof doc.createElement === 'function')
+              ? createGameSplash(container, {
+                  title: manifest.title || manifest.id,
+                  thumb: manifest.thumb || manifest.ui?.thumb || '',
+                  mode: manifest.mode
+                })
+              : null;
+
+            splash?.show('Loading game cartridge...');
+            splash?.update('Loading game cartridge...', 35);
+
+            try {
+              if (manifest.mode === 'authoritative' && typeof globalThis.fetch === 'function') {
+                splash?.update('Waking game engine...', 70);
+                try {
+                  await globalThis.fetch('/api/wallet/balance', { credentials: 'include' });
+                } catch {}
+              }
+              splash?.update('Preparing table...', 90);
+              handle = await mod.mount({
+                stage: container,
+                dock: ctx.dockEl ?? null,
+                manifest,
+                gateway: ctx.gateway ?? null
+              });
+            } finally {
+              splash?.hide();
+            }
           },
           onAction(action, payload) {
             if (typeof handle?.onAction === 'function') {
