@@ -451,7 +451,7 @@ function interceptFilterNav() {
 
     if (!target) return;
 
-    const onFilterablePage = window.location.pathname === "/" || window.location.pathname === "/lobby";
+    const onFilterablePage = window.location.pathname === "/lobby";
     if (onFilterablePage && applyFilterInPlace(target)) {
       e.preventDefault();
       const nextUrl = `${window.location.pathname}?filter=${target}`;
