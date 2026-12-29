@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import @opentelemetry/auto-instrumentations-node/register apps/web-gateway/server.js",
-    "gateway": "node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import @opentelemetry/auto-instrumentations-node/register apps/web-gateway/server.js",
-    "engine": "node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import @opentelemetry/auto-instrumentations-node/register services/game-engine/server.js",
-    "worker": "node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import @opentelemetry/auto-instrumentations-node/register services/worker/worker.js",
+    "start": "node --import 'data:text/javascript,import { register } from \"node:module\"; import { pathToFileURL } from \"node:url\"; register(\"%40opentelemetry/instrumentation/hook.mjs\", pathToFileURL(\"./\"));' --import @opentelemetry/auto-instrumentations-node/register apps/web-gateway/server.js",
+    "gateway": "node --import 'data:text/javascript,import { register } from \"node:module\"; import { pathToFileURL } from \"node:url\"; register(\"%40opentelemetry/instrumentation/hook.mjs\", pathToFileURL(\"./\"));' --import @opentelemetry/auto-instrumentations-node/register apps/web-gateway/server.js",
+    "engine": "node --import 'data:text/javascript,import { register } from \"node:module\"; import { pathToFileURL } from \"node:url\"; register(\"%40opentelemetry/instrumentation/hook.mjs\", pathToFileURL(\"./\"));' --import @opentelemetry/auto-instrumentations-node/register services/game-engine/server.js",
+    "worker": "node --import 'data:text/javascript,import { register } from \"node:module\"; import { pathToFileURL } from \"node:url\"; register(\"%40opentelemetry/instrumentation/hook.mjs\", pathToFileURL(\"./\"));' --import @opentelemetry/auto-instrumentations-node/register services/worker/worker.js",
     "test": "node --test",
     "test:e2e": "node --test tests/e2e/gui-shell.spec.mjs"
   },
