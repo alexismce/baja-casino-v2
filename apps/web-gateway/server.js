@@ -13,6 +13,7 @@ import { createRateLimit } from "./middleware/rate-limit.js";
 import { saveLoungeMessage } from "./lib/socialRedis.js";
 import { spin as sunStoneSpin, validateBet as validateSunStoneBet } from "../../services/game-engine/games/sun-stone/engine.js";
 
+import { resolveGameAction } from '../../services/game-engine/games/registry.js';
 const app = express();
 const httpServer = createServer(app);
 
