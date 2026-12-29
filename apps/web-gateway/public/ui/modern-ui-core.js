@@ -95,6 +95,7 @@ export class ModernUICore {
     this.el.btnGameSound?.addEventListener('click', () => {
       this.isSoundMuted = !this.isSoundMuted;
       this.el.btnGameSound.setAttribute('aria-pressed', String(this.isSoundMuted));
+      window.dispatchEvent(new CustomEvent('bc:sound-mute', { detail: { muted: this.isSoundMuted } }));
       this.showToast(this.isSoundMuted ? 'Sound muted' : 'Sound enabled', 'info');
     });
 

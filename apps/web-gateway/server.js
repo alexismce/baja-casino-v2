@@ -206,7 +206,11 @@ app.use(
         filePath.endsWith(".js")
       ) {
         res.setHeader("Cache-Control", "max-age=0, must-revalidate");
-      } else if (filePath.endsWith(".webp") || filePath.endsWith(".png")) {
+      } else if (
+        filePath.endsWith(".webp") ||
+        filePath.endsWith(".png") ||
+        filePath.endsWith(".mp3")
+      ) {
         res.setHeader(
           "Cache-Control",
           "public, max-age=86400, stale-while-revalidate",

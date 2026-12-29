@@ -103,6 +103,32 @@ html, body {
   min-width: fit-content;
 }
 
+.btn-ambient-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-ambient-audio.is-playing {
+  color: var(--color-gold-strong);
+  border-color: var(--color-border-gold);
+  background: rgba(229, 184, 92, 0.14);
+  box-shadow: 0 0 0 1px rgba(229, 184, 92, 0.18);
+}
+
+@media (max-width: 640px) {
+  .btn-ambient-audio {
+    padding: 6px 8px;
+  }
+
+  .btn-ambient-audio .ambient-audio-label {
+    display: none;
+  }
+}
+
 /* Home Page (/) */
 .home-hero {
   position: relative;

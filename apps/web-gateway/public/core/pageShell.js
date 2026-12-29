@@ -1,3 +1,5 @@
+import { createAmbientAudioButton } from "./ambientAudio.js";
+
 const NAV_ITEMS = [
   { href: "/", label: "★ Home", key: "home" },
   { href: "/lobby?filter=slots", label: "◆ Slot Games", key: "lobby" },
@@ -69,6 +71,8 @@ export function mountPageShell(activeKey = "") {
   txt.textContent = "VC Mode";
   pill.append(dot, txt);
   right.append(pill);
+
+  right.append(createAmbientAudioButton());
 
   if (document.getElementById("social-drawer")) {
     const loungeBtn = document.createElement("button");
