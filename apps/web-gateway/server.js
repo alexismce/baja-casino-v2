@@ -222,6 +222,7 @@ app.use(
 
 app.use(
   "/games",
+  authenticate,
   express.static("games", {
     dotfiles: "ignore",
     setHeaders: (res, filePath) => {
@@ -231,7 +232,7 @@ app.use(
     },
   }),
 );
-app.use("/game-sdk", express.static("packages/game-sdk", { dotfiles: "ignore" }));
+app.use("/game-sdk", authenticate, express.static("packages/game-sdk", { dotfiles: "ignore" }));
 
 function normalizeSessionUser(rawSession) {
   if (!rawSession || typeof rawSession !== "object") {
@@ -565,7 +566,18 @@ function getActiveCatalogGameIds() {
   }
 }
 
-app.get("/play/:gameId", (req, res) => {
+app.get("/play/:gameId", async (req, res) => {
+  try {
+    const session = await resolveSessionFromCookieHeader(req.headers.cookie || "");
+    if (session.error) {
+      if (req.headers.accept?.includes("application/json") && !req.headers.accept?.includes("text/html")) {
+        return res.status(session.status).json({ error: session.error, settlementMode: "vc-only" });
+      }
+      return res.redirect(302, "/?auth=required");
+    }
+  } catch {
+    return res.status(503).json({ error: "SESSION_UNAVAILABLE", settlementMode: "vc-only" });
+  }
   const gameId = String(req.params.gameId || "").trim();
   if (!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(gameId)) {
     return res.status(404).json({ error: "GAME_NOT_FOUND", settlementMode: "vc-only" });

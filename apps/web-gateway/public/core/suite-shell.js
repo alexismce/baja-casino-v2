@@ -1,4 +1,5 @@
 import { loadGameCatalog } from './GameCatalog.js';
+import { waitForAuthenticatedUser } from './authGate.js';
 
 const STORAGE_KEY = 'baja_last_game_id';
 
@@ -81,6 +82,7 @@ export async function initSuiteShell() {
   let games = [];
 
   try {
+    await waitForAuthenticatedUser();
     const registry = await loadGameCatalog({
       fetchFn: (url, opts) => fetch(url, { ...opts, credentials: 'same-origin' }),
     });

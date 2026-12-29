@@ -70,6 +70,9 @@ export class ModernUIGame {
   }
 
   async mountGame(gameId) {
+    if (!window.__bcAuthenticatedUser) {
+      return;
+    }
     try {
       this.closeSocial();
       if (!this.registry.has(gameId)) {

@@ -6,6 +6,7 @@ import { loadGameCatalog } from '../core/GameCatalog.js';
 import { createGameRegistry } from '../core/GameRegistry.js';
 import { WalletStore } from '../core/WalletStore.js';
 import { EventBus } from '../core/EventBus.js';
+import { waitForAuthenticatedUser } from '../core/authGate.js';
 
 export class ModernUICore {
   constructor() {
@@ -28,6 +29,7 @@ export class ModernUICore {
   async init() {
     this.bindElements();
     this.bindEvents();
+    await waitForAuthenticatedUser();
     await this.loadCatalog();
     this.setupWalletSync();
     this.setupGameHost();

@@ -1,4 +1,5 @@
 import { mountPageShell, renderSiteFooter } from "/core/pageShell.js";
+import { waitForAuthenticatedUser } from "/core/authGate.js";
 
 const DEFAULT_AVATAR_URL = "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
 
@@ -137,22 +138,18 @@ editForm?.addEventListener("submit", async (e) => {
 });
 
 document.getElementById("btn-logout")?.addEventListener("click", async () => {
-  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-  showAuth();
+  try {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+  } finally {
+    window.location.reload();
+  }
 });
 
-// Check existing session on load
-(async () => {
-  try {
-    const res = await fetch("/api/auth/me", { credentials: "same-origin" });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.ok && data.user) showProfile(data.user);
-      else showAuth();
-    } else {
-      showAuth();
-    }
-  } catch {
+// Gate profile content until user is authenticated
+void waitForAuthenticatedUser().then((user) => {
+  if (user) {
+    showProfile(user);
+  } else {
     showAuth();
   }
-})();
+});

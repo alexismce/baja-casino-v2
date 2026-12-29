@@ -1,4 +1,5 @@
 import { createAmbientAudioButton } from "./ambientAudio.js";
+import { waitForAuthenticatedUser } from "./authGate.js";
 
 const NAV_ITEMS = [
   { href: "/", label: "★ Home", key: "home" },
@@ -72,7 +73,8 @@ export function mountPageShell(activeKey = "") {
   pill.append(dot, txt);
   right.append(pill);
 
-  right.append(createAmbientAudioButton());
+  let ambientBtn = createAmbientAudioButton();
+  right.append(ambientBtn);
 
   if (document.getElementById("social-drawer")) {
     const loungeBtn = document.createElement("button");
@@ -133,10 +135,13 @@ export function mountPageShell(activeKey = "") {
   header.append(brand, nav, right);
   host.replaceChildren(header);
 
-  hydrateTopbarAuth(authSlot);
-  mountDesktopPromoRail(activeKey);
-  applyUrlFilter();
-  interceptFilterNav();
+  void waitForAuthenticatedUser().then((user) => {
+    window.ambientAudio?.bindButton(ambientBtn);
+    hydrateTopbarAuth(authSlot, user);
+    mountDesktopPromoRail(activeKey);
+    applyUrlFilter();
+    interceptFilterNav();
+  });
 }
 
 function renderLoggedOut(container) {
@@ -200,17 +205,21 @@ function renderLoggedIn(container, user, balanceVC) {
   container.replaceChildren(avatar, vcBadge, profileLink, signOutBtn);
 }
 
-async function hydrateTopbarAuth(container) {
+async function hydrateTopbarAuth(container, knownUser = null) {
   try {
-    const meRes = await fetch("/api/auth/me", { credentials: "same-origin" });
-    if (!meRes.ok) {
-      renderLoggedOut(container);
-      return;
-    }
-    const meData = await meRes.json();
-    if (!meData?.ok || !meData.user) {
-      renderLoggedOut(container);
-      return;
+    let user = knownUser;
+    if (!user) {
+      const meRes = await fetch("/api/auth/me", { credentials: "same-origin" });
+      if (!meRes.ok) {
+        renderLoggedOut(container);
+        return;
+      }
+      const meData = await meRes.json();
+      if (!meData?.ok || !meData.user) {
+        renderLoggedOut(container);
+        return;
+      }
+      user = meData.user;
     }
 
     let balanceVC = 0;
@@ -228,7 +237,7 @@ async function hydrateTopbarAuth(container) {
     if (bus && typeof bus.emit === "function") {
       bus.emit("wallet:sync", { balance: Number(balanceVC) || 0 });
     }
-    renderLoggedIn(container, meData.user, balanceVC);
+    renderLoggedIn(container, user, balanceVC);
   } catch {
     renderLoggedOut(container);
   }

@@ -1286,3 +1286,212 @@ body.promo-rail-dismissed .desktop-promo-rail {
   font-size: 12px;
   margin: 1rem 0 0;
 }
+
+/* ==========================================================================
+   Forced Private Lounge Auth Gate (blocks view & play until signed in)
+   ========================================================================== */
+body.auth-pending,
+body.auth-locked {
+  overflow: hidden;
+  min-height: 100vh;
+  background: var(--color-bg-deep);
+}
+
+body.auth-pending > :not(#bc-auth-gate):not(#bc-ambient-audio),
+body.auth-locked > :not(#bc-auth-gate):not(#bc-ambient-audio) {
+  display: none !important;
+}
+
+.auth-gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: #070a10;
+}
+
+.auth-gate-backdrop {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(900px 460px at 50% -10%, rgba(229, 184, 92, 0.22), transparent 62%),
+    radial-gradient(700px 380px at 15% 100%, rgba(47, 208, 138, 0.1), transparent 55%),
+    linear-gradient(180deg, rgba(7, 10, 16, 0.72), rgba(7, 10, 16, 0.94)),
+    url('/assets/images_webp/lounge_hero_artwork_1796376654223.webp');
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+
+.auth-gate-audio {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+}
+
+.auth-gate-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 430px;
+  padding: 32px 28px 26px;
+  border-radius: 20px;
+  background: rgba(12, 16, 26, 0.92);
+  border: 1px solid var(--color-border-gold);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.auth-gate-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.auth-gate-mark {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0b0e14;
+  background: linear-gradient(135deg, var(--color-gold-strong), #c8912e);
+  box-shadow: 0 10px 24px rgba(229, 184, 92, 0.28);
+  margin-bottom: 14px;
+}
+
+.auth-gate-title {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.auth-gate-subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  max-width: 34ch;
+}
+
+.auth-gate-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(7, 10, 16, 0.78);
+  border: 1px solid var(--color-border);
+  margin-bottom: 18px;
+}
+
+.auth-gate-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.auth-gate-tab:hover {
+  color: var(--color-text);
+}
+
+.auth-gate-tab.is-active {
+  color: #0b0e14;
+  background: linear-gradient(135deg, var(--color-gold-strong), #c8912e);
+}
+
+.auth-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.auth-gate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.auth-gate-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.02em;
+}
+
+.auth-gate-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.auth-gate-input::placeholder {
+  color: #64748b;
+}
+
+.auth-gate-input:focus {
+  outline: none;
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 3px rgba(229, 184, 92, 0.2);
+}
+
+.auth-gate-error {
+  margin: 0;
+  min-height: 18px;
+  font-size: 13px;
+  color: #f87171;
+  text-align: center;
+}
+
+.auth-gate-submit {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+.auth-gate-note {
+  margin: 18px 0 0;
+  font-size: 11px;
+  color: var(--color-muted);
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 480px) {
+  .auth-gate-card {
+    padding: 26px 20px 22px;
+    border-radius: 16px;
+  }
+
+  .auth-gate-audio {
+    top: 12px;
+    right: 12px;
+  }
+}

@@ -1,0 +1,261 @@
+import { createAmbientAudioButton } from "./ambientAudio.js";
+
+const GATE_ID = "bc-auth-gate";
+
+function getOrCreateAuthDeferred() {
+  if (!window.__bcAuthDeferred) {
+    let resolveFn;
+    const promise = new Promise((resolve) => {
+      resolveFn = resolve;
+    });
+    window.__bcAuthDeferred = { promise, resolve: resolveFn, resolved: false };
+    window.__bcAuthReady = promise;
+  }
+  return window.__bcAuthDeferred;
+}
+
+function resolveAuth(user) {
+  window.__bcAuthenticatedUser = user;
+  const deferred = getOrCreateAuthDeferred();
+  if (!deferred.resolved) {
+    deferred.resolved = true;
+    deferred.resolve(user);
+  }
+  document.body?.classList.remove("auth-pending", "auth-locked");
+  document.getElementById(GATE_ID)?.remove();
+  window.dispatchEvent(new CustomEvent("bc:auth-unlocked", { detail: { user } }));
+  return user;
+}
+
+function buildInputField({ id, labelText, type, placeholder, autocomplete, minLength, maxLength, required }) {
+  const wrap = document.createElement("label");
+  wrap.className = "auth-gate-field";
+
+  const span = document.createElement("span");
+  span.className = "auth-gate-label";
+  span.textContent = labelText;
+
+  const input = document.createElement("input");
+  input.id = id;
+  input.type = type;
+  input.className = "auth-gate-input";
+  input.placeholder = placeholder;
+  input.autocomplete = autocomplete;
+  if (minLength) input.minLength = minLength;
+  if (maxLength) input.maxLength = maxLength;
+  if (required) input.required = true;
+
+  wrap.append(span, input);
+  return { wrap, input };
+}
+
+function mountAuthGate(initialMode = "login") {
+  document.body?.classList.remove("auth-pending");
+  document.body?.classList.add("auth-locked");
+
+  const existing = document.getElementById(GATE_ID);
+  if (existing) return existing;
+
+  let mode = initialMode === "register" ? "register" : "login";
+
+  const overlay = document.createElement("div");
+  overlay.id = GATE_ID;
+  overlay.className = "auth-gate-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "auth-gate-title");
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "auth-gate-backdrop";
+  backdrop.setAttribute("aria-hidden", "true");
+
+  const audioCorner = document.createElement("div");
+  audioCorner.className = "auth-gate-audio";
+  audioCorner.append(createAmbientAudioButton());
+
+  const card = document.createElement("section");
+  card.className = "auth-gate-card";
+
+  const brand = document.createElement("div");
+  brand.className = "auth-gate-brand";
+
+  const mark = document.createElement("span");
+  mark.className = "auth-gate-mark";
+  mark.textContent = "BC";
+
+  const title = document.createElement("h1");
+  title.id = "auth-gate-title";
+  title.className = "auth-gate-title";
+  title.textContent = "Baja Casino";
+
+  const subtitle = document.createElement("p");
+  subtitle.className = "auth-gate-subtitle";
+  subtitle.textContent = "Private Members Lounge · Sign in or create an account to enter and play.";
+
+  brand.append(mark, title, subtitle);
+
+  const tabs = document.createElement("div");
+  tabs.className = "auth-gate-tabs";
+  tabs.setAttribute("role", "tablist");
+
+  const tabLogin = document.createElement("button");
+  tabLogin.type = "button";
+  tabLogin.className = "auth-gate-tab";
+  tabLogin.setAttribute("role", "tab");
+  tabLogin.textContent = "Sign In";
+
+  const tabRegister = document.createElement("button");
+  tabRegister.type = "button";
+  tabRegister.className = "auth-gate-tab";
+  tabRegister.setAttribute("role", "tab");
+  tabRegister.textContent = "Create Account";
+
+  tabs.append(tabLogin, tabRegister);
+
+  const form = document.createElement("form");
+  form.className = "auth-gate-form";
+  form.noValidate = false;
+
+  const userField = buildInputField({
+    id: "gate-username",
+    labelText: "Username",
+    type: "text",
+    placeholder: "e.g. solo_baja",
+    autocomplete: "username",
+    minLength: 3,
+    maxLength: 24,
+    required: true,
+  });
+
+  const displayField = buildInputField({
+    id: "gate-display-name",
+    labelText: "Display Name",
+    type: "text",
+    placeholder: "e.g. Solo",
+    autocomplete: "nickname",
+    maxLength: 32,
+    required: false,
+  });
+
+  const passField = buildInputField({
+    id: "gate-password",
+    labelText: "Password",
+    type: "password",
+    placeholder: "At least 8 characters",
+    autocomplete: "current-password",
+    minLength: 8,
+    maxLength: 128,
+    required: true,
+  });
+
+  const errorEl = document.createElement("p");
+  errorEl.className = "auth-gate-error";
+  errorEl.setAttribute("role", "alert");
+
+  const submitBtn = document.createElement("button");
+  submitBtn.type = "submit";
+  submitBtn.className = "btn btn-primary auth-gate-submit";
+
+  const footerNote = document.createElement("p");
+  footerNote.className = "auth-gate-note";
+  footerNote.textContent = "Virtual Credits entertainment only · 18+ · No real-money rails";
+
+  form.append(userField.wrap, displayField.wrap, passField.wrap, errorEl, submitBtn);
+  card.append(brand, tabs, form, footerNote);
+  overlay.append(backdrop, audioCorner, card);
+  document.body.append(overlay);
+
+  function syncMode(nextMode) {
+    mode = nextMode === "register" ? "register" : "login";
+    const isReg = mode === "register";
+    tabLogin.classList.toggle("is-active", !isReg);
+    tabLogin.setAttribute("aria-selected", String(!isReg));
+    tabRegister.classList.toggle("is-active", isReg);
+    tabRegister.setAttribute("aria-selected", String(isReg));
+    displayField.wrap.classList.toggle("is-hidden", !isReg);
+    passField.input.autocomplete = isReg ? "new-password" : "current-password";
+    submitBtn.textContent = isReg ? "Create Account & Enter" : "Sign In & Enter";
+    errorEl.textContent = "";
+  }
+
+  tabLogin.addEventListener("click", () => {
+    syncMode("login");
+    userField.input.focus();
+  });
+  tabRegister.addEventListener("click", () => {
+    syncMode("register");
+    userField.input.focus();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorEl.textContent = "";
+    submitBtn.disabled = true;
+
+    const username = userField.input.value.trim();
+    const password = passField.input.value;
+    const displayName = displayField.input.value.trim();
+    const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const body = mode === "register" ? { username, password, displayName } : { username, password };
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok || !data.user) {
+        errorEl.textContent =
+          data.message ||
+          (data.error === "INVALID_CREDENTIALS"
+            ? "Invalid username or password."
+            : data.error === "USERNAME_TAKEN"
+              ? "That username is already taken."
+              : data.error || "Authentication failed. Please try again.");
+        return;
+      }
+
+      resolveAuth(data.user);
+    } catch {
+      errorEl.textContent = "Network error. Please try again.";
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  syncMode(mode);
+  window.setTimeout(() => userField.input.focus(), 50);
+  return overlay;
+}
+
+export function waitForAuthenticatedUser() {
+  const deferred = getOrCreateAuthDeferred();
+  if (deferred.resolved) {
+    return deferred.promise;
+  }
+
+  if (!window.__bcAuthCheckStarted) {
+    window.__bcAuthCheckStarted = true;
+    void (async () => {
+      try {
+        const res = await fetch("/api/auth/me", { credentials: "same-origin" });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data?.ok && data.user) {
+            resolveAuth(data.user);
+            return;
+          }
+        }
+      } catch {
+        // Fall through to locked login gate when session verification fails.
+      }
+      const params = new URLSearchParams(window.location.search);
+      const initialMode = params.get("mode") === "register" ? "register" : "login";
+      mountAuthGate(initialMode);
+    })();
+  }
+
+  return deferred.promise;
+}
