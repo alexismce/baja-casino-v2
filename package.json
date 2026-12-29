@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --import 'data:text/javascript,import { register } from \"node:module\"; import { pathToFileURL } from \"node:url\"; register(\"%40opentelemetry/instrumentation/hook.mjs\", pathToFileURL(\"./\"));' --import @opentelemetry/auto-instrumentations-node/register apps/web-gateway/server.js",
+    "dev": "node apps/web-gateway/server.js",
+    "build": "node --check apps/web-gateway/server.js && node --check services/game-engine/server.js && node --check services/worker/worker.js",
+    "start": "node apps/web-gateway/server.js",
     "gateway": "node --import 'data:text/javascript,import { register } from \"node:module\"; import { pathToFileURL } from \"node:url\"; register(\"%40opentelemetry/instrumentation/hook.mjs\", pathToFileURL(\"./\"));' --import @opentelemetry/auto-instrumentations-node/register apps/web-gateway/server.js",
     "engine": "node --import 'data:text/javascript,import { register } from \"node:module\"; import { pathToFileURL } from \"node:url\"; register(\"%40opentelemetry/instrumentation/hook.mjs\", pathToFileURL(\"./\"));' --import @opentelemetry/auto-instrumentations-node/register services/game-engine/server.js",
     "worker": "node --import 'data:text/javascript,import { register } from \"node:module\"; import { pathToFileURL } from \"node:url\"; register(\"%40opentelemetry/instrumentation/hook.mjs\", pathToFileURL(\"./\"));' --import @opentelemetry/auto-instrumentations-node/register services/worker/worker.js",

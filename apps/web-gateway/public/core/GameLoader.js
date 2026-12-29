@@ -7,7 +7,9 @@ const ALLOWED_MODULE_PATHS = new Map([
   ['solar-temple', '/games/solar-temple/index.js'],
   ['asgard-thunder', '/games/asgard-thunder/index.js'],
   ['neon-royale', '/games/neon-royale/index.js'],
-  ['high-roller-cards', '/games/high-roller-cards/index.js']
+  ['high-roller-cards', '/games/high-roller-cards/index.js'],
+  ['vault-777', '/games/vault-777/index.js'],
+  ['blackjack-classic', '/games/blackjack-classic/index.js']
 ]);
 
 function isValidGameInstance(instance) {
@@ -88,6 +90,45 @@ export function createGameLoader({
         instance = new CartridgeClass(manifest);
       } else if (typeof mod?.createCartridge === 'function') {
         instance = mod.createCartridge({ manifest });
+      } else if (typeof mod?.mount === 'function') {
+        let handle = null;
+        instance = {
+          manifest,
+          async mount(container, ctx = {}) {
+            if (typeof container?.replaceChildren === 'function') {
+              container.replaceChildren();
+            }
+            handle = await mod.mount({
+              stage: container,
+              dock: ctx.dockEl ?? null,
+              manifest,
+              gateway: ctx.gateway ?? null
+            });
+          },
+          onAction(action, payload) {
+            if (typeof handle?.onAction === 'function') {
+              return handle.onAction(action, payload);
+            }
+            return undefined;
+          },
+          onEvent(name, payload) {
+            if (name === 'game:action' && typeof handle?.onAction === 'function') {
+              return handle.onAction(payload?.action || manifest.ui?.primaryAction || 'primary', payload);
+            }
+            if (typeof handle?.onEvent === 'function') {
+              return handle.onEvent(name, payload);
+            }
+            return undefined;
+          },
+          async unmount() {
+            if (typeof handle?.destroy === 'function') {
+              await handle.destroy();
+            } else if (typeof handle?.unmount === 'function') {
+              await handle.unmount();
+            }
+            handle = null;
+          }
+        };
       } else {
         return createUnavailableCartridge(manifest, 'Missing default cartridge export', doc);
       }

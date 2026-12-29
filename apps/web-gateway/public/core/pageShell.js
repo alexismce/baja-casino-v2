@@ -101,9 +101,19 @@ function renderLoggedOut(container) {
   container.replaceChildren(signIn, join);
 }
 
+const DEFAULT_AVATAR_URL = "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
+
+function safeAvatarUrl(raw) {
+  const val = String(raw || "").trim();
+  if (!val.startsWith("/") || val.startsWith("//") || val.includes("\\")) {
+    return DEFAULT_AVATAR_URL;
+  }
+  return val;
+}
+
 function renderLoggedIn(container, user, balanceVC) {
   const avatar = document.createElement("img");
-  avatar.src = user.avatarUrl || "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
+  avatar.src = safeAvatarUrl(user.avatarUrl);
   avatar.alt = user.displayName || user.username || "Player";
   avatar.style.width = "28px";
   avatar.style.height = "28px";
@@ -160,6 +170,10 @@ async function hydrateTopbarAuth(container) {
       balanceVC = 0;
     }
 
+    const bus = window.modernUI?.eventBus || window.eventBus;
+    if (bus && typeof bus.emit === "function") {
+      bus.emit("wallet:sync", { balance: Number(balanceVC) || 0 });
+    }
     renderLoggedIn(container, meData.user, balanceVC);
   } catch {
     renderLoggedOut(container);

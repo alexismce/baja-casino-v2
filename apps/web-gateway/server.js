@@ -1,4 +1,5 @@
 import pg from "pg";
+import { randomUUID, createHash } from "node:crypto";
 import { createProfileAuthRouter } from "./routes/profile-auth.js";
 import express from "express";
 import path from "node:path";
@@ -8,6 +9,7 @@ import { createClient } from "redis";
 import { callEngine } from "./engine-client.js";
 import { createRateLimit } from "./middleware/rate-limit.js";
 import { saveLoungeMessage } from "./lib/socialRedis.js";
+import { spin as sunStoneSpin, validateBet as validateSunStoneBet } from "../../services/game-engine/games/sun-stone/engine.js";
 
 const app = express();
 const httpServer = createServer(app);
@@ -19,9 +21,142 @@ const allowedOrigins = new Set(
     .filter(Boolean),
 );
 
-const redis = createClient({ url: process.env.REDIS_URL });
-redis.on("error", (err) => console.error("Redis error", err.message));
-await redis.connect();
+function isAllowedOriginValue(originHeader, hostHeader) {
+  if (!originHeader) return true;
+  const cleanOrigin = String(originHeader).trim().replace(/\/+$/, "");
+  if (allowedOrigins.size > 0 && allowedOrigins.has(cleanOrigin)) {
+    return true;
+  }
+  if (!hostHeader) return false;
+  try {
+    const parsedOrigin = new URL(cleanOrigin);
+    if (parsedOrigin.protocol !== "http:" && parsedOrigin.protocol !== "https:") {
+      return false;
+    }
+    return parsedOrigin.host.toLowerCase() === String(hostHeader).split(",")[0].trim().toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+function isAllowedRequestOrigin(req) {
+  const origin = req.get("origin");
+  if (!origin) return true;
+  const host = req.get("x-forwarded-host") || req.get("host") || "";
+  return isAllowedOriginValue(origin, host);
+}
+
+function createInMemoryRedis() {
+  const kv = new Map();
+  const lists = new Map();
+  const expiresAt = new Map();
+
+  function purgeIfExpired(key) {
+    const exp = expiresAt.get(key);
+    if (exp && Date.now() >= exp) {
+      kv.delete(key);
+      lists.delete(key);
+      expiresAt.delete(key);
+    }
+  }
+
+  return {
+    isReady: true,
+    on: () => {},
+    connect: async () => {},
+    get: async (key) => {
+      purgeIfExpired(key);
+      return kv.has(key) ? kv.get(key) : null;
+    },
+    set: async (key, value, options) => {
+      kv.set(key, String(value));
+      if (options?.EX && Number(options.EX) > 0) {
+        expiresAt.set(key, Date.now() + Number(options.EX) * 1000);
+      } else {
+        expiresAt.delete(key);
+      }
+      return "OK";
+    },
+    del: async (key) => {
+      expiresAt.delete(key);
+      lists.delete(key);
+      return kv.delete(key) ? 1 : 0;
+    },
+    incr: async (key) => {
+      purgeIfExpired(key);
+      const next = Number(kv.get(key) || 0) + 1;
+      kv.set(key, String(next));
+      return next;
+    },
+    expire: async (key, seconds) => {
+      if (Number(seconds) > 0) {
+        expiresAt.set(key, Date.now() + Number(seconds) * 1000);
+        return 1;
+      }
+      return 0;
+    },
+    eval: async (_script, { keys = [], arguments: args = [] } = {}) => {
+      const key = keys[0];
+      if (!key) return 0;
+      purgeIfExpired(key);
+      const next = Number(kv.get(key) || 0) + 1;
+      kv.set(key, String(next));
+      if (next === 1 && Number(args[0]) > 0) {
+        expiresAt.set(key, Date.now() + Number(args[0]) * 1000);
+      }
+      return next;
+    },
+    multi: () => {
+      const ops = [];
+      const chain = {
+        lPush: (key, val) => {
+          ops.push(() => {
+            const arr = lists.get(key) || [];
+            arr.unshift(String(val));
+            lists.set(key, arr);
+            return arr.length;
+          });
+          return chain;
+        },
+        lTrim: (key, start, stop) => {
+          ops.push(() => {
+            const arr = lists.get(key) || [];
+            const end = stop < 0 ? arr.length + stop + 1 : stop + 1;
+            lists.set(key, arr.slice(start, end));
+            return "OK";
+          });
+          return chain;
+        },
+        exec: async () => ops.map((fn) => fn()),
+      };
+      return chain;
+    },
+    lRange: async (key, start, stop) => {
+      const arr = lists.get(key) || [];
+      const end = stop < 0 ? arr.length + stop + 1 : stop + 1;
+      return arr.slice(start, end);
+    },
+  };
+}
+
+let redis;
+if (process.env.REDIS_URL) {
+  const realRedis = createClient({
+    url: process.env.REDIS_URL,
+    socket: { reconnectStrategy: false, connectTimeout: 3000 },
+  });
+  realRedis.on("error", (err) => console.error("Redis error", err.message));
+  try {
+    await realRedis.connect();
+    redis = realRedis;
+  } catch (err) {
+    console.warn("Redis unavailable — using in-memory stub:", err.message);
+    redis = createInMemoryRedis();
+  }
+} else {
+  console.warn("REDIS_URL not set — using in-memory stub (data resets on restart)");
+  redis = createInMemoryRedis();
+}
 
 const io = new Server(httpServer, {
   maxHttpBufferSize: 16384,
@@ -34,11 +169,10 @@ app.use(express.json({ limit: "16kb" }));
 
 app.use((_req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "same-origin");
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; object-src 'none'; frame-ancestors 'none'",
+    "default-src 'self'; object-src 'none'; frame-ancestors 'self' https://aistudio.google.com https://*.google.com https://*.googleusercontent.com https://*.run.app",
   );
   next();
 });
@@ -63,6 +197,7 @@ app.get("/health", (_req, res) => {
 
 app.use(
   express.static("apps/web-gateway/public", {
+    dotfiles: "ignore",
     setHeaders: (res, filePath) => {
       if (filePath.endsWith(".html")) {
         res.setHeader("Cache-Control", "max-age=0, must-revalidate");
@@ -80,8 +215,8 @@ app.use(
   }),
 );
 
-app.use("/games", express.static("games"));
-app.use("/game-sdk", express.static("packages/game-sdk"));
+app.use("/games", express.static("games", { dotfiles: "ignore" }));
+app.use("/game-sdk", express.static("packages/game-sdk", { dotfiles: "ignore" }));
 
 function normalizeSessionUser(rawSession) {
   if (!rawSession || typeof rawSession !== "object") {
@@ -159,8 +294,9 @@ async function authenticate(req, res, next) {
 
 io.use(async (socket, next) => {
   try {
-    const origin = (socket.handshake.headers.origin || "").replace(/\/+$/, "");
-    if (origin && allowedOrigins.size && !allowedOrigins.has(origin)) {
+    const origin = socket.handshake.headers.origin || "";
+    const host = socket.handshake.headers["x-forwarded-host"] || socket.handshake.headers.host || "";
+    if (!isAllowedOriginValue(origin, host)) {
       return next(new Error("INVALID_ORIGIN"));
     }
 
@@ -206,8 +342,8 @@ io.on("connection", (socket) => {
 
       const saved = await saveLoungeMessage(redis, {
         userId: user.id,
-        text,
-        createdAt: now,
+        displayName: user.displayName || user.username || "Player",
+        rawText: text,
       });
 
       const outbound = saved ?? {
@@ -231,7 +367,36 @@ const actionLimiter = createRateLimit(redis, {
   seconds: 10,
 });
 
+const authLimiter = createRateLimit(redis, {
+  prefix: "auth",
+  maximum: 20,
+  seconds: 60,
+});
+
+const profileLimiter = createRateLimit(redis, {
+  prefix: "profile-update",
+  maximum: 15,
+  seconds: 60,
+});
+
+const hasExternalEngine = Boolean(
+  process.env.ENGINE_URL && process.env.INTERNAL_ENGINE_SECRET,
+);
+const devWallets = new Map();
+const devRounds = new Map();
+const MAX_DEV_ROUNDS = 5000;
+
+function getDevBalance(userId) {
+  if (!devWallets.has(userId)) {
+    devWallets.set(userId, 1000);
+  }
+  return devWallets.get(userId);
+}
+
 app.get("/api/wallet", authenticate, async (req, res) => {
+  if (!hasExternalEngine) {
+    return res.json({ balance: getDevBalance(req.user.id), mode: "in-memory" });
+  }
   try {
     const out = await callEngine("/internal/wallet", { userId: req.user.id });
     res.status(out.status).json(out.result);
@@ -241,20 +406,64 @@ app.get("/api/wallet", authenticate, async (req, res) => {
 });
 
 app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
-  const origin = (req.get("origin") || "").replace(/\/+$/, "");
-  if (origin && allowedOrigins.size && !allowedOrigins.has(origin)) {
+  if (!isAllowedRequestOrigin(req)) {
     return res.status(403).json({ error: "INVALID_ORIGIN" });
   }
   if (!req.is("application/json")) {
     return res.status(415).json({ error: "JSON_REQUIRED" });
   }
   const { gameId, action, idempotencyKey, payload } = req.body ?? {};
-  if (
-    gameId !== "sun-stone" ||
-    action !== "spin" ||
-    process.env.ENABLE_SUN_STONE !== "true"
-  ) {
+  const sunStoneEnabled = hasExternalEngine
+    ? process.env.ENABLE_SUN_STONE === "true"
+    : process.env.ENABLE_SUN_STONE !== "false";
+  if (gameId !== "sun-stone" || action !== "spin" || !sunStoneEnabled) {
     return res.status(422).json({ error: "GAME_DISABLED" });
+  }
+  if (!hasExternalEngine) {
+    const key = typeof idempotencyKey === "string" ? idempotencyKey.trim() : "";
+    if (!key || key.length > 128) return res.status(422).json({ error: "INVALID_IDEMPOTENCY_KEY" });
+    const bet = payload?.bet;
+    if (!validateSunStoneBet(bet)) {
+      return res.status(422).json({ error: "INVALID_BET" });
+    }
+    const requestHash = createHash("sha256")
+      .update(JSON.stringify({ gameId, action, payload: { bet } }))
+      .digest("hex");
+    const cacheKey = `${req.user.id}:${key}`;
+    if (devRounds.has(cacheKey)) {
+      const prev = devRounds.get(cacheKey);
+      if (prev.requestHash !== requestHash) {
+        return res.status(422).json({ error: "IDEMPOTENCY_CONFLICT" });
+      }
+      return res.json({
+        ...prev.response,
+        replayed: true,
+        currentBalance: getDevBalance(req.user.id),
+      });
+    }
+    const balanceBefore = getDevBalance(req.user.id);
+    if (balanceBefore < bet) {
+      return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });
+    }
+    const gameResult = sunStoneSpin(bet);
+    const deltaVC = gameResult.payout - bet;
+    const balanceAfter = balanceBefore + deltaVC;
+    devWallets.set(req.user.id, balanceAfter);
+    const response = {
+      roundId: randomUUID(),
+      gameId,
+      bet,
+      payout: gameResult.payout,
+      deltaVC,
+      newBalance: balanceAfter,
+      state: gameResult,
+    };
+    if (devRounds.size >= MAX_DEV_ROUNDS) {
+      const oldestKey = devRounds.keys().next().value;
+      if (oldestKey !== undefined) devRounds.delete(oldestKey);
+    }
+    devRounds.set(cacheKey, { requestHash, response });
+    return res.json(response);
   }
   try {
     const out = await callEngine("/internal/actions", {
@@ -281,6 +490,9 @@ app.use(
     redis,
     authenticate,
     pgPool,
+    checkOrigin: isAllowedRequestOrigin,
+    authLimiter,
+    profileLimiter,
   }),
 );
 const SUITE_PAGES = new Map([
@@ -326,8 +538,9 @@ const BLOCKED_RAILS_PREFIXES = [
 ];
 
 app.use((req, res, next) => {
+  const lowerPath = req.path.toLowerCase();
   const isBlocked = BLOCKED_RAILS_PREFIXES.some(
-    (prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`),
+    (prefix) => lowerPath === prefix || lowerPath.startsWith(`${prefix}/`),
   );
   if (!isBlocked) return next();
   return res.status(403).json({
@@ -368,8 +581,8 @@ app.use((err, _req, res, _next) => {
   res.status(status).json({ error: message });
 });
 
-httpServer.listen(Number(process.env.PORT || 3000), "::", () => {
-  console.log("Lucky Lounge Gateway ready");
+httpServer.listen(Number(process.env.PORT || 3000), "0.0.0.0", () => {
+  console.log("Lucky Lounge Gateway ready on 0.0.0.0:" + Number(process.env.PORT || 3000));
 });
 
 export { io };

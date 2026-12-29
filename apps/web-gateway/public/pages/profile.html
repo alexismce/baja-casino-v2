@@ -6,6 +6,7 @@
   <title>Profile — Baja Casino</title>
   <link rel="stylesheet" href="/styles/modern.css" />
   <link rel="stylesheet" href="/styles/home-modern.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body data-suite-route="profile" data-mode="vc-only" data-page="profile">
   <div id="shared-topbar"></div>
@@ -16,206 +17,75 @@
     </section>
 
     <!-- Logged-out: Sign In / Create Account -->
-    <section id="auth-card" class="card-block" style="max-width:440px;margin:1.5rem auto;">
-      <div style="display:flex;gap:.5rem;margin-bottom:1rem;">
+    <section id="auth-card" class="card-block profile-auth-card">
+      <div class="profile-tabs">
         <button type="button" id="tab-login" class="btn btn-primary btn-sm">Sign In</button>
         <button type="button" id="tab-register" class="btn btn-secondary btn-sm">Create Account</button>
       </div>
 
-      <form id="auth-form" style="display:flex;flex-direction:column;gap:.75rem;">
-        <label style="display:flex;flex-direction:column;gap:.25rem;">
+      <form id="auth-form" class="profile-form">
+        <label class="profile-field">
           <span>Username</span>
           <input id="auth-username" type="text" required minlength="3" maxlength="24" autocomplete="username" placeholder="e.g. solo_baja" />
         </label>
 
-        <label id="display-name-wrap" style="display:none;flex-direction:column;gap:.25rem;">
+        <label id="display-name-wrap" class="profile-field is-hidden">
           <span>Display Name</span>
           <input id="auth-display-name" type="text" maxlength="32" autocomplete="nickname" placeholder="e.g. Solo" />
         </label>
 
-        <label style="display:flex;flex-direction:column;gap:.25rem;">
+        <label class="profile-field">
           <span>Password</span>
-          <input id="auth-password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters" />
+          <input id="auth-password" type="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="At least 8 characters" />
         </label>
 
-        <p id="auth-error" style="color:#f87171;font-size:14px;min-height:1.25rem;margin:0;"></p>
+        <p id="auth-error" class="profile-error"></p>
         <button type="submit" id="auth-submit" class="btn btn-primary">Sign In</button>
       </form>
     </section>
 
     <!-- Logged-in: Player Overview + Edit Profile Form -->
-    <section id="profile-card" class="card-block" style="display:none;max-width:560px;margin:1.5rem auto;">
-      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;">
-        <img id="profile-avatar" src="/assets/images_webp/lounge_hero_artwork_1796376654223.webp" alt="Avatar" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:1px solid var(--color-border-gold);" />
-        <div style="flex:1;min-width:0;">
-          <h2 id="profile-name" style="margin:0;">Player</h2>
-          <p id="profile-meta" style="margin:.25rem 0 0;color:#94a3b8;font-size:14px;">@username · BRONZE VIP</p>
-          <p id="profile-bio-preview" style="margin:.35rem 0 0;color:#cbd5e1;font-size:13px;"></p>
+    <section id="profile-card" class="card-block profile-overview-card is-hidden">
+      <div class="profile-header-row">
+        <img id="profile-avatar" class="profile-avatar" src="/assets/images_webp/lounge_hero_artwork_1796376654223.webp" alt="Avatar" />
+        <div class="profile-identity">
+          <h2 id="profile-name" class="profile-name">Player</h2>
+          <p id="profile-meta" class="profile-meta">@username · BRONZE VIP</p>
+          <p id="profile-bio-preview" class="profile-bio-preview"></p>
         </div>
         <button type="button" id="btn-logout" class="btn btn-secondary btn-sm">Sign Out</button>
       </div>
 
-      <hr style="border:none;border-top:1px solid rgba(148,163,184,.2);margin:1rem 0;" />
+      <hr class="profile-divider" />
 
-      <form id="edit-profile-form" style="display:flex;flex-direction:column;gap:.75rem;">
-        <h3 style="margin:0 0 .25rem;font-size:16px;">Edit Profile</h3>
+      <form id="edit-profile-form" class="profile-form" data-endpoint="/api/profile">
+        <h3 class="profile-section-title">Edit Profile</h3>
 
-        <label style="display:flex;flex-direction:column;gap:.25rem;">
+        <label class="profile-field">
           <span>Display Name</span>
-          <input id="edit-display-name" type="text" maxlength="32" required placeholder="Your display name" />
+          <input id="edit-display-name" name="display_name" type="text" maxlength="32" required placeholder="Your display name" />
         </label>
 
-        <label style="display:flex;flex-direction:column;gap:.25rem;">
+        <label class="profile-field">
           <span>Bio</span>
-          <textarea id="edit-bio" rows="2" maxlength="240" placeholder="Tell the lounge a bit about yourself..." style="resize:vertical;padding:.5rem .75rem;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f8fafc;"></textarea>
+          <textarea id="edit-bio" name="bio" class="profile-textarea" rows="2" maxlength="240" placeholder="Tell the lounge a bit about yourself..."></textarea>
         </label>
 
-        <label style="display:flex;flex-direction:column;gap:.25rem;">
+        <label class="profile-field">
           <span>Avatar URL (local path starting with /)</span>
-          <input id="edit-avatar-url" type="text" maxlength="240" placeholder="/assets/images_webp/lounge_hero_artwork_1796376654223.webp" />
+          <input id="edit-avatar-url" name="avatar_url" type="text" maxlength="240" placeholder="/assets/images_webp/lounge_hero_artwork_1796376654223.webp" />
         </label>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;">
-          <p id="edit-status" style="margin:0;font-size:13px;min-height:1.1rem;color:#94a3b8;"></p>
+        <div class="profile-actions-row">
+          <p id="edit-status" class="profile-status"></p>
           <button type="submit" id="edit-save-btn" class="btn btn-primary btn-sm">Save Changes</button>
         </div>
       </form>
 
-      <p style="color:#64748b;font-size:12px;margin:1rem 0 0;">Virtual credits only · 18+</p>
+      <p class="profile-footnote">Virtual credits only · 18+</p>
     </section>
   </main>
 
-  <script type="module">
-    import { mountPageShell, renderSiteFooter } from "/core/pageShell.js";
-    mountPageShell("profile");
-    renderSiteFooter();
-
-    let mode = "login";
-    const authCard = document.getElementById("auth-card");
-    const profileCard = document.getElementById("profile-card");
-    const form = document.getElementById("auth-form");
-    const editForm = document.getElementById("edit-profile-form");
-    const editStatus = document.getElementById("edit-status");
-    const tabLogin = document.getElementById("tab-login");
-    const tabRegister = document.getElementById("tab-register");
-    const displayNameWrap = document.getElementById("display-name-wrap");
-    const submitBtn = document.getElementById("auth-submit");
-    const errorEl = document.getElementById("auth-error");
-
-    function setMode(next) {
-      mode = next;
-      errorEl.textContent = "";
-      const isReg = mode === "register";
-      displayNameWrap.style.display = isReg ? "flex" : "none";
-      submitBtn.textContent = isReg ? "Create Account" : "Sign In";
-      tabLogin.className = isReg ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm";
-      tabRegister.className = isReg ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
-    }
-
-    function showProfile(user) {
-      authCard.style.display = "none";
-      profileCard.style.display = "block";
-      const avatarUrl = user.avatarUrl || "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
-      document.getElementById("profile-name").textContent = user.displayName || user.username;
-      document.getElementById("profile-meta").textContent = `@${user.username} · ${(user.vipTier || "bronze").toUpperCase()} VIP`;
-      document.getElementById("profile-bio-preview").textContent = user.bio || "";
-      document.getElementById("profile-avatar").src = avatarUrl;
-
-      document.getElementById("edit-display-name").value = user.displayName || user.username || "";
-      document.getElementById("edit-bio").value = user.bio || "";
-      document.getElementById("edit-avatar-url").value = avatarUrl;
-    }
-
-    function showAuth() {
-      profileCard.style.display = "none";
-      authCard.style.display = "block";
-    }
-
-    tabLogin.addEventListener("click", () => setMode("login"));
-    tabRegister.addEventListener("click", () => setMode("register"));
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      errorEl.textContent = "";
-      const username = document.getElementById("auth-username").value.trim();
-      const password = document.getElementById("auth-password").value;
-      const displayName = document.getElementById("auth-display-name").value.trim();
-      const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
-      const body = mode === "register" ? { username, password, displayName } : { username, password };
-
-      try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify(body),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          errorEl.textContent = data.message || data.error || "Authentication failed.";
-          return;
-        }
-        showProfile(data.user);
-      } catch {
-        errorEl.textContent = "Network error. Please try again.";
-      }
-    });
-
-    editForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const saveBtn = document.getElementById("edit-save-btn");
-      saveBtn.disabled = true;
-      editStatus.style.color = "#94a3b8";
-      editStatus.textContent = "Saving...";
-
-      const payload = {
-        display_name: document.getElementById("edit-display-name").value.trim(),
-        bio: document.getElementById("edit-bio").value.trim(),
-        avatar_url: document.getElementById("edit-avatar-url").value.trim(),
-      };
-
-      try {
-        const res = await fetch("/api/profile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          editStatus.style.color = "#f87171";
-          editStatus.textContent = data.message || data.error || "Save failed.";
-          return;
-        }
-        showProfile(data.user);
-        editStatus.style.color = "#34d399";
-        editStatus.textContent = "Profile saved!";
-      } catch {
-        editStatus.style.color = "#f87171";
-        editStatus.textContent = "Network error while saving.";
-      } finally {
-        saveBtn.disabled = false;
-      }
-    });
-
-    document.getElementById("btn-logout").addEventListener("click", async () => {
-      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-      showAuth();
-    });
-
-    // Check existing session on load
-    try {
-      const res = await fetch("/api/auth/me", { credentials: "same-origin" });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ok && data.user) showProfile(data.user);
-        else showAuth();
-      } else {
-        showAuth();
-      }
-    } catch {
-      showAuth();
-    }
-  </script>
+  <script type="module" src="/core/profile-page.js"></script>
 </body>
 </html>

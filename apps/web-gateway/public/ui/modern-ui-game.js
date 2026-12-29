@@ -103,7 +103,7 @@ export class ModernUIGame {
         this.showToast(`Game unavailable: ${gameId}`, 'error');
         return;
       }
-      await this.gameHost.load(gameId);
+      await this.gameHost.load(gameId, { balance: this.balance || 1000 });
     } catch (err) {
       console.error('Failed to mount game', err);
       this.showToast('Failed to load game', 'error');

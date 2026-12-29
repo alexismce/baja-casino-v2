@@ -75,7 +75,9 @@ export default class SunStoneSlot {
     this.context = context;
     this.container = null;
 
-    this.symbols = manifest.symbols || Object.keys(SYMBOL_EMOJIS);
+    this.symbols = Array.isArray(manifest.symbols) && manifest.symbols.length
+      ? manifest.symbols.map((s) => (typeof s === 'string' ? s : s?.id)).filter(Boolean)
+      : Object.keys(SYMBOL_EMOJIS);
     this.paylines = manifest.paylines || [];
     this.bets = Array.isArray(manifest.economy?.availableBets)
       ? [...manifest.economy.availableBets]
@@ -100,7 +102,8 @@ export default class SunStoneSlot {
   }
 
   async mount(container, ctx = {}) {
-    this.unmount();
+    await this.unmount();
+    this.destroyed = false;
 
     // Handle CartridgeAdapter calling mount() with no args
     if (!container && ctx.mountEl) {
@@ -114,13 +117,20 @@ export default class SunStoneSlot {
     this.mountEl = ctx.mountEl || this.mountEl || container;
     this.dockEl = ctx.dockEl || this.dockEl || null;
     this.gateway = ctx.gateway || this.gateway || null;
-    this.state.balance = (ctx.balance !== undefined ? ctx.balance : this.state.balance);
+    if (ctx.balance !== undefined) {
+      this.state.balance = ctx.balance;
+    } else if (!this.gateway && this.state.balance <= 0) {
+      this.state.balance = 1000;
+    }
 
     this.buildUI();
     this.renderGrid();
     this.updateDisplay();
     this.renderDock();
 
+    if (this.mountEl && typeof this.mountEl.replaceChildren === 'function') {
+      this.mountEl.replaceChildren();
+    }
     if (this.dockEl && this.dockEl !== container) {
       this.mountEl.appendChild(this.elements.stage);
       this.dockEl.appendChild(this.elements.dock);
@@ -349,6 +359,9 @@ export default class SunStoneSlot {
         return;
       }
     } else {
+      if (this.state.balance < this.state.bet) {
+        this.state.balance = 1000;
+      }
       this.state.grid = this.generateGrid();
       this.state.winningPaylines = this.evaluatePaylines(this.state.grid);
       this.state.lastWin = this.calculateWin(this.state.grid, this.state.winningPaylines);
@@ -406,27 +419,30 @@ export default class SunStoneSlot {
   }
 
   animateSpin() {
+    if (this.destroyed || !Array.isArray(this.elements.reels)) return;
     const now = performance.now();
     const elapsed = now - this.spinStartTime;
     let allStopped = true;
 
     for (let r = 0; r < NUM_REELS; r++) {
+      const reelEl = this.elements.reels[r];
+      if (!reelEl) continue;
       if (elapsed < this.spinTargets[r]) {
         allStopped = false;
         const progress = elapsed / this.spinTargets[r];
         const ease = 1 - Math.pow(1 - progress, 3);
         this.spinOffsets[r] = (ease * 1000) % 100;
-        this.elements.reels[r].style.transform = `translateY(${this.spinOffsets[r]}%)`;
+        reelEl.style.transform = `translateY(${this.spinOffsets[r]}%)`;
       } else {
         this.spinOffsets[r] = 0;
-        this.elements.reels[r].style.transform = 'translateY(0)';
+        reelEl.style.transform = 'translateY(0)';
         this.gateway?.playSfx?.('stop');
       }
     }
 
     if (!allStopped && !this.destroyed) {
       this.animationFrame = requestAnimationFrame((t) => this.animateSpin());
-    } else {
+    } else if (!this.destroyed) {
       this.finishSpin();
     }
   }

@@ -2,6 +2,24 @@ import express from "express";
 import crypto from "node:crypto";
 
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const DEFAULT_AVATAR_URL = "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
+const MAX_PASSWORD_LENGTH = 128;
+
+function sanitizeAvatarUrl(raw) {
+  const value = String(raw || "").trim();
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+    return DEFAULT_AVATAR_URL;
+  }
+  return value.slice(0, 240);
+}
+
+function sanitizeDisplayName(raw, fallback) {
+  const cleaned = String(raw ?? fallback ?? "Player")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, 32);
+  return cleaned || String(fallback || "Player").slice(0, 32);
+}
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -25,21 +43,46 @@ function createSessionToken() {
 function setSessionCookie(res, token) {
   res.setHeader(
     "Set-Cookie",
-    `ll_session=${token}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=${SESSION_TTL_SECONDS}`,
+    `ll_session=${token}; Path=/; HttpOnly; SameSite=None; Secure; Partitioned; Max-Age=${SESSION_TTL_SECONDS}`,
   );
 }
 
-export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) {
+function clearSessionCookie(res) {
+  res.setHeader(
+    "Set-Cookie",
+    "ll_session=; Path=/; HttpOnly; SameSite=None; Secure; Partitioned; Max-Age=0",
+  );
+}
+
+function noopLimiter(_req, _res, next) {
+  next();
+}
+
+export function createProfileAuthRouter({
+  redis,
+  authenticate,
+  pgPool = null,
+  checkOrigin = null,
+  authLimiter = noopLimiter,
+  profileLimiter = noopLimiter,
+}) {
   const router = express.Router();
+
+  const enforceOrigin = (req, res, next) => {
+    if (typeof checkOrigin === "function" && !checkOrigin(req)) {
+      return res.status(403).json({ ok: false, error: "INVALID_ORIGIN" });
+    }
+    return next();
+  };
 
   // In-memory fallback map ONLY if pgPool is not wired yet (keeps local dev working)
   const devUsers = new Map();
 
   // POST /api/auth/register
-  router.post("/auth/register", async (req, res) => {
+  router.post("/auth/register", enforceOrigin, authLimiter, async (req, res) => {
     try {
       const username = String(req.body?.username || "").trim().toLowerCase();
-      const displayName = String(req.body?.displayName || username).trim();
+      const displayName = sanitizeDisplayName(req.body?.displayName, username);
       const password = String(req.body?.password || "");
 
       if (!/^[a-z0-9_]{3,24}$/.test(username)) {
@@ -56,10 +99,17 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
           message: "Password must be at least 8 characters.",
         });
       }
+      if (password.length > MAX_PASSWORD_LENGTH) {
+        return res.status(400).json({
+          ok: false,
+          error: "PASSWORD_TOO_LONG",
+          message: `Password must be at most ${MAX_PASSWORD_LENGTH} characters.`,
+        });
+      }
 
       const userId = `u_${crypto.randomBytes(12).toString("hex")}`;
       const passwordHash = hashPassword(password);
-      const avatarUrl = "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
+      const avatarUrl = DEFAULT_AVATAR_URL;
 
       if (pgPool) {
         const exists = await pgPool.query(
@@ -88,7 +138,15 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
         if (devUsers.has(username)) {
           return res.status(409).json({ ok: false, error: "USERNAME_TAKEN" });
         }
-        devUsers.set(username, { userId, username, displayName, passwordHash, avatarUrl, vipTier: "bronze", status: "active" });
+        devUsers.set(username, {
+          userId,
+          username,
+          displayName,
+          passwordHash,
+          avatarUrl,
+          vipTier: "bronze",
+          status: "active",
+        });
       }
 
       const token = createSessionToken();
@@ -114,12 +172,12 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
   });
 
   // POST /api/auth/login
-  router.post("/auth/login", async (req, res) => {
+  router.post("/auth/login", enforceOrigin, authLimiter, async (req, res) => {
     try {
       const username = String(req.body?.username || "").trim().toLowerCase();
       const password = String(req.body?.password || "");
 
-      if (!username || !password) {
+      if (!username || !password || password.length > MAX_PASSWORD_LENGTH) {
         return res.status(400).json({ ok: false, error: "MISSING_CREDENTIALS" });
       }
 
@@ -128,13 +186,13 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
         const result = await pgPool.query(
           `SELECT a.user_id, a.username, a.password_hash,
                   COALESCE(p.display_name, a.username) AS display_name,
-                  COALESCE(p.avatar_url, '/assets/images_webp/lounge_hero_artwork_1796376654223.webp') AS avatar_url,
+                  COALESCE(p.avatar_url, $2) AS avatar_url,
                   COALESCE(p.vip_tier, 'bronze') AS vip_tier
            FROM user_auth a
            LEFT JOIN user_profiles p ON p.user_id = a.user_id
            WHERE LOWER(a.username) = $1
            LIMIT 1`,
-          [username],
+          [username, DEFAULT_AVATAR_URL],
         );
         if (result.rowCount === 0) {
           return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
@@ -145,7 +203,7 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
           username: row.username,
           passwordHash: row.password_hash,
           displayName: row.display_name,
-          avatarUrl: row.avatar_url,
+          avatarUrl: sanitizeAvatarUrl(row.avatar_url),
           vipTier: row.vip_tier,
           status: "active",
         };
@@ -163,7 +221,7 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
         id: record.userId,
         username: record.username,
         displayName: record.displayName,
-        avatarUrl: record.avatarUrl,
+        avatarUrl: sanitizeAvatarUrl(record.avatarUrl),
         vipTier: record.vipTier,
         status: record.status || "active",
       };
@@ -188,9 +246,8 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
         id: u.id || u.userId,
         username: u.username || u.id || u.userId,
         displayName: u.displayName || u.username || "Player",
-        avatarUrl:
-          u.avatarUrl ||
-          "/assets/images_webp/lounge_hero_artwork_1796376654223.webp",
+        bio: u.bio || "",
+        avatarUrl: sanitizeAvatarUrl(u.avatarUrl),
         vipTier: u.vipTier || "bronze",
         status: u.status || "active",
       },
@@ -198,7 +255,7 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
   });
 
   // POST /api/auth/logout
-  router.post("/auth/logout", async (req, res) => {
+  router.post("/auth/logout", enforceOrigin, async (req, res) => {
     try {
       const cookieHeader = req.headers.cookie || "";
       const token = cookieHeader
@@ -214,15 +271,12 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
       console.error("logout redis error:", err.message);
     }
 
-    res.setHeader(
-      "Set-Cookie",
-      "ll_session=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0",
-    );
+    clearSessionCookie(res);
     res.json({ ok: true });
   });
 
   // POST /api/profile
-  router.post("/profile", authenticate, async (req, res) => {
+  router.post("/profile", enforceOrigin, authenticate, profileLimiter, async (req, res) => {
     try {
       const u = req.user || {};
       const userId = u.id || u.userId;
@@ -230,10 +284,17 @@ export function createProfileAuthRouter({ redis, authenticate, pgPool = null }) 
         return res.status(401).json({ ok: false, error: "LOGIN_REQUIRED" });
       }
 
-      const displayName = String(req.body?.display_name ?? req.body?.displayName ?? u.displayName ?? u.username ?? "Player").trim().slice(0, 32);
-      const bio = String(req.body?.bio ?? "").trim().slice(0, 240);
-      const rawAvatar = String(req.body?.avatar_url ?? req.body?.avatarUrl ?? u.avatarUrl ?? "/assets/images_webp/lounge_hero_artwork_1796376654223.webp").trim();
-      const avatarUrl = rawAvatar.startsWith("/") ? rawAvatar : "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
+      const displayName = sanitizeDisplayName(
+        req.body?.display_name ?? req.body?.displayName,
+        u.displayName ?? u.username ?? "Player",
+      );
+      const bio = String(req.body?.bio ?? "")
+        .replace(/[\u0000-\u001F\u007F]/g, "")
+        .trim()
+        .slice(0, 240);
+      const avatarUrl = sanitizeAvatarUrl(
+        req.body?.avatar_url ?? req.body?.avatarUrl ?? u.avatarUrl,
+      );
 
       if (pgPool) {
         await pgPool.query(
