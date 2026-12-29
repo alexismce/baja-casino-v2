@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/styles/home-modern.css" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
-<body>
+<body data-page="home">
   <div class="app-shell">
     <div id="shared-topbar"></div>
 
@@ -21,7 +21,7 @@
               <span class="sidebar-nav-item-icon">★</span>
               <span>Home</span>
             </a>
-            <a href="/lobby" class="sidebar-nav-item">
+            <a href="/lobby?filter=slots" class="sidebar-nav-item">
               <span class="sidebar-nav-item-icon">◆</span>
               <span>Slot Games</span>
             </a>
@@ -181,9 +181,6 @@
   </div>
 
   <script type="module" src="/ui/modern-ui.js"></script>
-  <script type="module">
-    import { mountPageShell } from "/core/pageShell.js";
-    mountPageShell("home");
-  </script>
+  <script type="module" src="/core/page-bootstrap.js"></script>
 </body>
 </html>
