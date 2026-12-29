@@ -43,3 +43,6 @@ new-test*.txt
 all-tests.txt
 verify-sig-out*.txt
 summary.txt
+
+# Local v1 / AI Studio staging assets
+public/assets/ai_studio/
