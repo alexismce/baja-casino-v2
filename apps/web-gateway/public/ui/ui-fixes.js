@@ -254,3 +254,70 @@ function bindCardFx() {
 
 document.addEventListener("pointerdown", () => getBcAudioCtx(), { once: true });
 document.addEventListener("DOMContentLoaded", bindCardFx);
+
+// --- Modal Polish: password eye toggle, consistent *, loading state ---
+function polishAuthModal(form) {
+  // 1. Consistent asterisks on Username / Display Name / Password
+  form.querySelectorAll("label").forEach((lbl) => {
+    const txt = lbl.textContent.trim();
+    if (["Username", "Display Name", "Password"].includes(txt)) {
+      lbl.textContent = `${txt} *`;
+    }
+  });
+
+  // 2. Password show/hide toggle
+  const pwInput = form.querySelector('input[type="password"]');
+  if (pwInput && !pwInput.closest(".bc-pw-wrap")) {
+    const wrap = document.createElement("div");
+    wrap.className = "bc-pw-wrap";
+    pwInput.parentNode.insertBefore(wrap, pwInput);
+    wrap.appendChild(pwInput);
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "bc-pw-toggle";
+    toggle.setAttribute("aria-label", "Show password");
+    toggle.textContent = "Show";
+    toggle.addEventListener("click", () => {
+      const showing = pwInput.type === "text";
+      pwInput.type = showing ? "password" : "text";
+      toggle.textContent = showing ? "Show" : "Hide";
+      toggle.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      pwInput.focus();
+    });
+    wrap.appendChild(toggle);
+  }
+
+  // 3. Loading state on submit to prevent double-clicks
+  if (form.dataset.bcLoadingBound !== "1") {
+    form.dataset.bcLoadingBound = "1";
+    form.addEventListener("submit", () => {
+      const btn = form.querySelector('button[type="submit"]');
+      if (!btn) return;
+      const orig = btn.textContent;
+      btn.dataset.origText = orig;
+      btn.disabled = true;
+      btn.classList.add("bc-btn-loading");
+      btn.textContent = /Create Account/i.test(orig) ? "Creating Account..." : "Signing In...";
+      setTimeout(() => {
+        if (btn.disabled) {
+          btn.disabled = false;
+          btn.classList.remove("bc-btn-loading");
+          btn.textContent = btn.dataset.origText || orig;
+        }
+      }, 6000);
+    });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const apply = () => {
+    document.querySelectorAll("form").forEach((form) => {
+      if (form.querySelector('input[placeholder*="solo_baja"]') || form.matches("#bc-auth-form, .bc-auth-modal form")) {
+        polishAuthModal(form);
+      }
+    });
+  };
+  apply();
+  new MutationObserver(apply).observe(document.body, { childList: true, subtree: true });
+});

@@ -194,3 +194,53 @@ body.page-vip footer form {
   0%, 100% { box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.3), 0 0 28px rgba(234, 179, 8, 0.12); }
   50%      { box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.65), 0 0 46px rgba(234, 179, 8, 0.26); }
 }
+
+/* Modal polish: tighten gap, subtle section divider, password eye toggle */
+#bc-extra-reg-fields {
+  margin-top: 2px !important;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+}
+#bc-extra-reg-fields::before {
+  content: "ACCOUNT & CONTACT";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0b111c;
+  padding: 0 10px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(234, 179, 8, 0.72);
+  white-space: nowrap;
+}
+.bc-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.bc-pw-wrap input {
+  padding-right: 40px !important;
+}
+.bc-pw-toggle {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: rgba(248, 250, 252, 0.6);
+  cursor: pointer;
+  padding: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.bc-pw-toggle:hover {
+  color: #eab308;
+}
+button[disabled].bc-btn-loading {
+  opacity: 0.72;
+  cursor: wait !important;
+}
