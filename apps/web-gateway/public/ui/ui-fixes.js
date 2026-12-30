@@ -535,17 +535,18 @@ document.addEventListener("DOMContentLoaded", () => {
       if (err) err.style.display = ok ? "none" : "block";
       target.setCustomValidity(ok ? "" : "You must be at least 18 years old to register.");
     }
-    if (target.id === "bc-confirm-password-input" || (target.type === "password" && target.id !== "bc-confirm-password-input")) {
+    if (target.id === "bc-confirm-password-input" || (target.closest && target.closest("form") && target.type === "password")) {
       const form = target.closest("form");
       const confirmEl = form && form.querySelector("#bc-confirm-password-input");
-      const pwInputs = form ? Array.from(form.querySelectorAll("input[type=\"password\"], input[type=\"text\"][data-bc-revealed=\"1\"]")) : [];
-      const pwEl = pwInputs.find((el) => el.id !== "bc-confirm-password-input") || null;
+      const candidates = form ? Array.from(form.querySelectorAll("input[name=\"password\"], input[type=\"password\"], input[data-bc-pw=\"1\"]")) : [];
+      const pwEl = candidates.find((el) => el !== confirmEl && el.id !== "bc-confirm-password-input") || null;
       if (confirmEl && pwEl) {
-        const mismatch = Boolean(confirmEl.value) && pwEl.value !== confirmEl.value;
+        const cVal = String(confirmEl.value || "");
+        const pVal = String(pwEl.value || "");
+        const mismatch = cVal.length > 0 && pVal !== cVal;
         confirmEl.setCustomValidity(mismatch ? "Passwords do not match." : "");
       }
-    }
-  });
+    }});
 
   document.addEventListener("click", (e) => {
     const btn = e.target && e.target.closest && e.target.closest("button, [role=\"tab\"], .tab, .auth-tab");
