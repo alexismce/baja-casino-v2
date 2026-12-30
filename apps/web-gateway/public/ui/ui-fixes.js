@@ -415,7 +415,62 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-  // Confirm Password + 18+ DOB guard on auth forms
+    // Confirm Password + 18+ DOB guard on auth forms (strictly scoped to active register form)
+  function isRegisterForm(form) {
+    if (!form) return false;
+    const mode = (form.dataset.authMode || form.getAttribute("data-mode") || "").toLowerCase();
+    if (mode === "login" || mode === "signin" || mode === "sign-in") return false;
+    if (mode === "register" || mode === "signup" || mode === "sign-up") return true;
+    if (form.querySelector("#bc-dob-input, #bc-country-select, input[name="email"]")) return true;
+    const activeTab = form.closest("[role="dialog"], .modal, .auth-card, .auth-panel, body")
+      ?.querySelector("[aria-selected="true"].tab, .tab.active, .auth-tab.active, [data-tab].active");
+    if (activeTab && /signs*in|logs*in/i.test(activeTab.textContent || "")) return false;
+    return false;
+  }
+
+  function syncConfirmPasswordFields() {
+    document.querySelectorAll("form").forEach((form) => {
+      const existing = form.querySelectorAll("#bc-confirm-password-input, [data-bc-confirm-wrap="1"]");
+      if (!isRegisterForm(form)) {
+        existing.forEach((el) => el.remove());
+        return;
+      }
+      const pw = form.querySelector("input[type="password"]:not(#bc-confirm-password-input)");
+      if (!pw || form.querySelector("#bc-confirm-password-input")) return;
+
+      const pwRow = pw.closest(".field, .form-group, label") || pw.parentElement;
+      const pwLabel = pwRow && pwRow.querySelector("label");
+      const field = document.createElement(pwRow && pwRow.tagName !== "FORM" ? pwRow.tagName : "div");
+      field.setAttribute("data-bc-confirm-wrap", "1");
+      if (pwRow && pwRow.className) field.className = pwRow.className;
+
+      const confirmInput = document.createElement("input");
+      confirmInput.id = "bc-confirm-password-input";
+      confirmInput.type = "password";
+      confirmInput.required = true;
+      confirmInput.autocomplete = "new-password";
+      confirmInput.placeholder = "Re-type your password";
+      if (pw.className) confirmInput.className = pw.className;
+      confirmInput.style.cssText = pw.style.cssText || "width:100%;box-sizing:border-box;";
+
+      const lbl = document.createElement("label");
+      lbl.htmlFor = confirmInput.id;
+      lbl.textContent = "Confirm Password *";
+      if (pwLabel && pwLabel.className) lbl.className = pwLabel.className;
+
+      field.style.marginTop = "12px";
+      field.append(lbl, confirmInput);
+
+      if (pwRow && pwRow.parentNode === form) {
+        pwRow.insertAdjacentElement("afterend", field);
+      } else if (pwRow && pwRow.parentElement) {
+        pwRow.parentElement.insertAdjacentElement("afterend", field);
+      } else {
+        pw.insertAdjacentElement("afterend", field);
+      }
+    });
+  }
+
   document.addEventListener("input", (e) => {
     const target = e.target;
     if (!(target instanceof HTMLInputElement)) return;
@@ -427,51 +482,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (target.id === "bc-confirm-password-input") {
       const form = target.closest("form");
-      const pw = form && form.querySelector("input[type=password]:not(#bc-confirm-password-input)");
+      const pw = form && form.querySelector("input[type="password"]:not(#bc-confirm-password-input)");
       const mismatch = pw && target.value && pw.value !== target.value;
       target.setCustomValidity(mismatch ? "Passwords do not match." : "");
     }
   });
 
-  const observer = new MutationObserver(() => {
-    document.querySelectorAll("form").forEach((form) => {
-      const isRegister = Boolean(form.querySelector("#bc-dob-input"));
-      const existing = form.querySelector("#bc-confirm-password-input");
-      if (!isRegister) {
-        if (existing) {
-          const wrap = existing.closest(".field, .form-group, label") || existing.parentElement;
-          if (wrap && wrap !== form) wrap.remove();
-          else existing.remove();
-        }
-        return;
-      }
-      const pw = form.querySelector("input[type=password]:not(#bc-confirm-password-input)");
-      if (!pw || existing) return;
-      const confirmInput = document.createElement("input");
-      confirmInput.id = "bc-confirm-password-input";
-      confirmInput.type = "password";
-      confirmInput.required = true;
-      confirmInput.autocomplete = "new-password";
-      confirmInput.placeholder = "Re-type your password";
-      const pwRow = pw.closest(".field, .form-group, label") || pw.parentElement;
-      const pwLabel = pwRow && pwRow.querySelector("label");
-      const field = document.createElement(pwRow ? pwRow.tagName : "div");
-      if (pwRow && pwRow.className) field.className = pwRow.className;
-      if (pw.className) confirmInput.className = pw.className;
-      confirmInput.style.cssText = pw.style.cssText || "width:100%;box-sizing:border-box;";
-      const lbl = document.createElement("label");
-      lbl.htmlFor = confirmInput.id;
-      lbl.textContent = "Confirm Password *";
-      if (pwLabel && pwLabel.className) lbl.className = pwLabel.className;
-      field.style.marginTop = "12px";
-      field.append(lbl, confirmInput);
-      if (pwRow && pwRow.parentNode === form) {
-        pwRow.insertAdjacentElement("afterend", field);
-      } else if (pwRow && pwRow.parentElement) {
-        pwRow.parentElement.insertAdjacentElement("afterend", field);
-      } else {
-        pw.insertAdjacentElement("afterend", field);
-      }
-    });
-  });
-  if (document.body) observer.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("click", () => queueMicrotask(syncConfirmPasswordFields), true);
+  const observer = new MutationObserver(() => syncConfirmPasswordFields());
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-selected", "data-mode", "data-auth-mode"] });
+    syncConfirmPasswordFields();
+  }
