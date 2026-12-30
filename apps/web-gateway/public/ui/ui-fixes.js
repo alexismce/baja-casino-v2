@@ -178,8 +178,6 @@ function buildExtraRegFields() {
     stateWrap,
     makeLabeledField("City", city),
     makeLabeledField("Phone Number *", phone),
-    makeLabeledField("WhatsApp (optional)", whatsapp),
-    makeLabeledField("Promo / Gift Card", promo, true)
   );
   return extra;
 }
