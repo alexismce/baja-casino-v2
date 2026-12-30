@@ -683,6 +683,10 @@ async function shutdown(signal) {
   forceExit.unref?.();
   try {
     await new Promise((resolve) => io.close(() => resolve()));
+    // Drop existing HTTP connections immediately so Railway won't wait on keep-alive sockets.
+    if (typeof httpServer.closeAllConnections === "function") {
+      httpServer.closeAllConnections();
+    }
     await new Promise((resolve) => httpServer.close(() => resolve()));
     if (redis && typeof redis.quit === "function") {
       await redis.quit().catch(() => {});
@@ -701,5 +705,15 @@ for (const sig of ["SIGTERM", "SIGINT"]) {
     void shutdown(sig);
   });
 }
+
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught exception:", err.message);
+  void shutdown("uncaughtException");
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled rejection:", String(reason));
+  void shutdown("unhandledRejection");
+});
 
 export { io };
