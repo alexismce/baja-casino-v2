@@ -421,7 +421,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const mode = (form.dataset.authMode || form.getAttribute("data-mode") || "").toLowerCase();
     if (mode === "login" || mode === "signin" || mode === "sign-in") return false;
     if (mode === "register" || mode === "signup" || mode === "sign-up") return true;
-    if (form.querySelector("#bc-dob-input, #bc-country-select, input[name="email"]")) return true;
+    if (form.querySelector("#bc-dob-input, #bc-country-select, input[name=\"email\"]")) return true;
     const activeTab = form.closest("[role="dialog"], .modal, .auth-card, .auth-panel, body")
       ?.querySelector("[aria-selected="true"].tab, .tab.active, .auth-tab.active, [data-tab].active");
     if (activeTab && /signs*in|logs*in/i.test(activeTab.textContent || "")) return false;
