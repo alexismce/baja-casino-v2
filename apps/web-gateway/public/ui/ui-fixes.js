@@ -1,36 +1,39 @@
-function wireDismissible(selector, storageKey) {
-  const els = document.querySelectorAll(selector);
-  els.forEach((el, idx) => {
-    const key = `${storageKey}_${idx}`;
-    if (sessionStorage.getItem(key) === "1") {
-      el.remove();
+function moveSoundToggleToSidebarFooter() {
+  const soundBtn = document.getElementById("btn-ambient-audio");
+  const sidebarFooter = document.querySelector(
+    ".bc-sidebar-footer, .sidebar-footer, nav.sidebar footer, .bc-nav-footer"
+  );
+  if (soundBtn && sidebarFooter && !sidebarFooter.contains(soundBtn)) {
+    sidebarFooter.appendChild(soundBtn);
+  }
+}
+
+function ensurePromoCloseButtons() {
+  const cards = document.querySelectorAll("#desktop-promo-rail .promo-rail-card");
+  cards.forEach((card, idx) => {
+    const existing = card.querySelector(".promo-rail-card-close");
+    if (existing) {
+      if (!existing.textContent.trim()) existing.textContent = "×";
       return;
     }
-    if (el.querySelector(".bc-dismiss-x")) return;
-    if (getComputedStyle(el).position === "static") {
-      el.style.position = "relative";
+    const key = `bc_promo_card_hidden_${idx}`;
+    if (sessionStorage.getItem(key) === "1") {
+      card.remove();
+      return;
     }
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "bc-dismiss-x";
-    btn.setAttribute("aria-label", "Dismiss");
+    btn.className = "promo-rail-card-close bc-dismiss-x";
+    btn.setAttribute("aria-label", "Close");
     btn.textContent = "×";
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       sessionStorage.setItem(key, "1");
-      el.remove();
+      card.remove();
     });
-    el.appendChild(btn);
+    card.appendChild(btn);
   });
-}
-
-function moveSoundToggleToSidebarFooter() {
-  const soundBtn = document.querySelector("[data-sound-toggle], #ambient-audio-toggle, .audio-toggle-btn");
-  const sidebarFooter = document.querySelector(".bc-sidebar-footer, .sidebar-footer, nav.sidebar footer");
-  if (soundBtn && sidebarFooter && !sidebarFooter.contains(soundBtn)) {
-    sidebarFooter.appendChild(soundBtn);
-  }
 }
 
 function enhanceRegistrationModal() {
@@ -91,8 +94,11 @@ function enhanceRegistrationModal() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  wireDismissible(".promo-rail, .feature-spotlight, .bc-spotlight", "bc_hide_spotlight");
-  wireDismissible(".bc-notice-bar, .vip-notice-banner, .bc-bottom-notice", "bc_hide_notice");
+  ensurePromoCloseButtons();
   moveSoundToggleToSidebarFooter();
-  setTimeout(enhanceRegistrationModal, 300);
+  setTimeout(() => {
+    ensurePromoCloseButtons();
+    moveSoundToggleToSidebarFooter();
+    enhanceRegistrationModal();
+  }, 400);
 });
