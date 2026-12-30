@@ -2,7 +2,7 @@ const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 
 export async function sendEmail({ to, subject, html, text }, opts = {}) {
   const apiKey = opts.apiKey ?? process.env.RESEND_API_KEY;
-  const from = opts.from ?? process.env.EMAIL_FROM ?? 'Baja Casino <noreply@baja-casino.com>';
+  const from = opts.from ?? process.env.EMAIL_FROM ?? 'Baja Casino <hello@mail.baja-casino.com>';
   const fetchImpl = opts.fetch ?? globalThis.fetch;
 
   if (!to || !subject) {
