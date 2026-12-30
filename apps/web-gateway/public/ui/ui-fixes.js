@@ -415,27 +415,44 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-    // Confirm Password + 18+ DOB guard on auth forms (strictly scoped to active register form)
-  function isRegisterForm(form) {
+  function isRegisterContext(form) {
     if (!form) return false;
-    const mode = (form.dataset.authMode || form.getAttribute("data-mode") || "").toLowerCase();
-    if (mode === "login" || mode === "signin" || mode === "sign-in") return false;
-    if (mode === "register" || mode === "signup" || mode === "sign-up") return true;
-    if (form.querySelector("#bc-dob-input, #bc-country-select, input[name=\"email\"]")) return true;
-    const activeTab = form.closest("[role="dialog"], .modal, .auth-card, .auth-panel, body")
-      ?.querySelector("[aria-selected="true"].tab, .tab.active, .auth-tab.active, [data-tab].active");
-    if (activeTab && /signs*in|logs*in/i.test(activeTab.textContent || "")) return false;
+    if (form.querySelector("#bc-extra-reg-fields, #bc-dob-input, #bc-country-select, input[name=\"email\"]")) {
+      return true;
+    }
+    const host = form.closest("[role=\"dialog\"], .modal, .auth-modal, .auth-card, .auth-panel") || form.parentElement;
+    if (!host) return false;
+
+    const activeTab = host.querySelector(
+      "[aria-selected=\"true\"], .tab.active, .auth-tab.active, .nav-tab.active, [data-tab].active, .is-active"
+    );
+    if (activeTab) {
+      const t = (activeTab.textContent || "").trim();
+      if (/sign\s*in|log\s*in/i.test(t)) return false;
+      if (/create|register|sign\s*up/i.test(t)) return true;
+    }
+
+    const submitBtn = form.querySelector("button[type=\"submit\"], .btn-primary, .submit-btn");
+    const btnText = (submitBtn && submitBtn.textContent) || "";
+    if (/create|register|sign\s*up/i.test(btnText)) return true;
+    if (/sign\s*in|log\s*in/i.test(btnText)) return false;
+
     return false;
   }
 
-  function syncConfirmPasswordFields() {
+  function syncAuthFormFields() {
     document.querySelectorAll("form").forEach((form) => {
-      const existing = form.querySelectorAll("#bc-confirm-password-input, [data-bc-confirm-wrap="1"]");
-      if (!isRegisterForm(form)) {
-        existing.forEach((el) => el.remove());
+      const isReg = isRegisterContext(form);
+      const existingWraps = form.querySelectorAll("[data-bc-confirm-wrap=\"1\"]");
+      const existingInputs = form.querySelectorAll("#bc-confirm-password-input");
+
+      if (!isReg) {
+        existingWraps.forEach((el) => el.remove());
+        existingInputs.forEach((el) => el.remove());
         return;
       }
-      const pw = form.querySelector("input[type="password"]:not(#bc-confirm-password-input)");
+
+      const pw = form.querySelector("input[type=\"password\"]:not(#bc-confirm-password-input)");
       if (!pw || form.querySelector("#bc-confirm-password-input")) return;
 
       const pwRow = pw.closest(".field, .form-group, label") || pw.parentElement;
@@ -482,15 +499,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (target.id === "bc-confirm-password-input") {
       const form = target.closest("form");
-      const pw = form && form.querySelector("input[type="password"]:not(#bc-confirm-password-input)");
+      const pw = form && form.querySelector("input[type=\"password\"]:not(#bc-confirm-password-input)");
       const mismatch = pw && target.value && pw.value !== target.value;
       target.setCustomValidity(mismatch ? "Passwords do not match." : "");
     }
   });
 
-  document.addEventListener("click", () => queueMicrotask(syncConfirmPasswordFields), true);
-  const observer = new MutationObserver(() => syncConfirmPasswordFields());
+  document.addEventListener("click", () => {
+    setTimeout(syncAuthFormFields, 0);
+    setTimeout(syncAuthFormFields, 60);
+  }, true);
+
+  const authObserver = new MutationObserver(() => syncAuthFormFields());
   if (document.body) {
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-selected", "data-mode", "data-auth-mode"] });
-    syncConfirmPasswordFields();
+    authObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "aria-selected", "aria-hidden", "hidden", "style", "data-mode", "data-auth-mode"]
+    });
+    syncAuthFormFields();
   }
