@@ -1,0 +1,54 @@
+/* Lobby filter bar clearance below fixed topbar */
+.lobby-filters,
+.filter-bar,
+.bc-lobby-filters {
+  margin-top: 18px !important;
+  position: relative;
+  z-index: 5;
+}
+
+/* Larger, cleaner top-right Sign In / Join buttons */
+.bc-topbar-auth .bc-btn,
+#shared-topbar .auth-actions button,
+#shared-topbar button[data-auth-action] {
+  padding: 10px 20px !important;
+  font-size: 0.96rem !important;
+  font-weight: 700 !important;
+  border-radius: 10px;
+}
+
+/* Hide VC Mode pill in top-right header (kept in left sidebar footer) */
+#shared-topbar .vc-mode-pill,
+#shared-topbar .bc-vc-mode-badge {
+  display: none !important;
+}
+
+/* Dismiss X button for promo spotlight & bottom VIP notice */
+.bc-dismiss-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 30;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(12, 16, 24, 0.88);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bc-dismiss-x:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Hide stray duplicate login forms rendered in page footer flow (e.g. /vip) */
+body.page-vip footer form,
+.bc-vip-footer-auth-hide {
+  display: none !important;
+}
