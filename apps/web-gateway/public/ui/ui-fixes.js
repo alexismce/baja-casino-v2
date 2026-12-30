@@ -158,3 +158,99 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 });
+
+// --- Web Audio Hover/Click SFX & Card Spotlight/Tilt ---
+let bcAudioCtx = null;
+let bcSfxMuted = false;
+let bcLastHoverAt = 0;
+
+window.addEventListener("bc:sound-mute", (e) => {
+  bcSfxMuted = Boolean(e?.detail?.muted ?? e?.detail);
+});
+
+function getBcAudioCtx() {
+  if (!bcAudioCtx && (window.AudioContext || window.webkitAudioContext)) {
+    bcAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (bcAudioCtx && bcAudioCtx.state === "suspended") {
+    bcAudioCtx.resume().catch(() => {});
+  }
+  return bcAudioCtx;
+}
+
+function playCardHoverSfx() {
+  if (bcSfxMuted) return;
+  const nowMs = performance.now();
+  if (nowMs - bcLastHoverAt < 65) return; // prevent rapid-sweep spam
+  bcLastHoverAt = nowMs;
+
+  const ctx = getBcAudioCtx();
+  if (!ctx || ctx.state !== "running") return;
+
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(520, t);
+  osc.frequency.exponentialRampToValueAtTime(880, t + 0.045);
+
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.exponentialRampToValueAtTime(0.045, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.07);
+}
+
+function playCardClickSfx() {
+  if (bcSfxMuted) return;
+  const ctx = getBcAudioCtx();
+  if (!ctx || ctx.state !== "running") return;
+
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(660, t);
+  osc.frequency.exponentialRampToValueAtTime(990, t + 0.07);
+
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.exponentialRampToValueAtTime(0.07, t + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.15);
+}
+
+function bindCardFx() {
+  const cards = document.querySelectorAll(".game-card, .bc-game-card");
+  cards.forEach((card) => {
+    if (card.dataset.bcFxBound === "1") return;
+    card.dataset.bcFxBound = "1";
+
+    card.addEventListener("pointerenter", () => playCardHoverSfx());
+    card.addEventListener("click", () => playCardClickSfx());
+
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      card.style.setProperty("--mx", `${x}px`);
+      card.style.setProperty("--my", `${y}px`);
+      const rx = ((y / r.height) - 0.5) * -6;
+      const ry = ((x / r.width) - 0.5) * 6;
+      card.style.transform = `perspective(800px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+    });
+
+    card.addEventListener("pointerleave", () => {
+      card.style.transform = "";
+    });
+  });
+}
+
+document.addEventListener("pointerdown", () => getBcAudioCtx(), { once: true });
+document.addEventListener("DOMContentLoaded", bindCardFx);

@@ -158,3 +158,39 @@ body.page-vip footer form {
   pointer-events: none;
   z-index: 2;
 }
+
+/* Interactive card spotlight glow & 3D hover lift */
+.game-card, .bc-game-card {
+  --mx: 50%;
+  --my: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.game-card::before, .bc-game-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    rgba(234, 179, 8, 0.24),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.game-card:hover::before, .bc-game-card:hover::before {
+  opacity: 1;
+}
+
+/* Subtle gold edge pulse on the active game display */
+#game-stage[data-active-game],
+.bc-game-stage[data-active-game] {
+  box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.35), 0 0 36px rgba(234, 179, 8, 0.14);
+  animation: bcStageGlow 4.5s ease-in-out infinite;
+}
+@keyframes bcStageGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.3), 0 0 28px rgba(234, 179, 8, 0.12); }
+  50%      { box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.65), 0 0 46px rgba(234, 179, 8, 0.26); }
+}
