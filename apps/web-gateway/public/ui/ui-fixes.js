@@ -36,16 +36,9 @@ function ensurePromoCloseButtons() {
   });
 }
 
-function enhanceRegistrationModal() {
-  const modalForm = document.querySelector("#bc-auth-form, .bc-auth-modal form");
-  if (!modalForm || modalForm.querySelector("#bc-country-select")) return;
-
+function buildExtraRegFields() {
   const extra = document.createElement("div");
   extra.id = "bc-extra-reg-fields";
-  extra.style.display = "grid";
-  extra.style.gridTemplateColumns = "1fr 1fr";
-  extra.style.gap = "8px";
-  extra.style.marginTop = "8px";
 
   const country = document.createElement("select");
   country.id = "bc-country-select";
@@ -84,21 +77,60 @@ function enhanceRegistrationModal() {
   promo.placeholder = "Promo / Gift Card (optional)";
 
   extra.append(country, funds, phone, promo);
+  return extra;
+}
 
-  const terms = modalForm.querySelector("#bc-terms-checkbox")?.closest("label, div");
-  if (terms && terms.parentNode) {
-    terms.parentNode.insertBefore(extra, terms);
-  } else {
-    modalForm.appendChild(extra);
-  }
+function enhanceRegistrationModal() {
+  const forms = document.querySelectorAll("form");
+  forms.forEach((form) => {
+    const submitBtn = form.querySelector('button[type="submit"], button:not([type="button"])');
+    const isAuthGate = form.querySelector('input[placeholder*="solo_baja"]') || /Create Account & Enter|Sign In/i.test(submitBtn?.textContent || "");
+    const isPageShellModal = form.matches("#bc-auth-form, .bc-auth-modal form");
+    if (!isAuthGate && !isPageShellModal) return;
+
+    const isRegisterMode = /Create Account|Register|Join/i.test(submitBtn?.textContent || "");
+    let existing = form.querySelector("#bc-extra-reg-fields");
+
+    if (!isRegisterMode) {
+      if (existing) existing.style.display = "none";
+      return;
+    }
+
+    if (existing) {
+      existing.style.display = "grid";
+      return;
+    }
+
+    const extra = buildExtraRegFields();
+    const terms = form.querySelector("#bc-terms-checkbox")?.closest("label, div");
+    if (terms && terms.parentNode === form) {
+      form.insertBefore(extra, terms);
+    } else if (submitBtn && submitBtn.parentNode === form) {
+      form.insertBefore(extra, submitBtn);
+    } else if (submitBtn && submitBtn.parentNode) {
+      submitBtn.parentNode.insertBefore(extra, submitBtn);
+    } else {
+      form.appendChild(extra);
+    }
+  });
+}
+
+function runAllFixes() {
+  ensurePromoCloseButtons();
+  moveSoundToggleToSidebarFooter();
+  enhanceRegistrationModal();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  ensurePromoCloseButtons();
-  moveSoundToggleToSidebarFooter();
-  setTimeout(() => {
-    ensurePromoCloseButtons();
-    moveSoundToggleToSidebarFooter();
-    enhanceRegistrationModal();
-  }, 400);
+  runAllFixes();
+  let scheduled = false;
+  const observer = new MutationObserver(() => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      runAllFixes();
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 });
