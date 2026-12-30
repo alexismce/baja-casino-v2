@@ -32,7 +32,6 @@ function ensurePromoCloseButtons() {
       sessionStorage.setItem(key, "1");
       card.remove();
     });
-  country.addEventListener("change", () => populateStates(country.value));
     card.appendChild(btn);
   });
 }
@@ -133,6 +132,7 @@ function buildExtraRegFields() {
 
   const country = document.createElement("select");
   country.id = "bc-country-select";
+  country.addEventListener("change", () => populateStates(country.value));
   country.name = "countryCode";
   country.required = true;
   [["MX", "Mexico (MX)"], ["US", "United States (US)"], ["OTHER", "Other"]].forEach(([val, label]) => {
