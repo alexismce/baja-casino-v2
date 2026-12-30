@@ -61,13 +61,26 @@ body.page-vip footer form {
   display: none !important;
 }
 
-/* Injected registration fields matching authGate.js dark navy / gold modal */
+/* Clean, minimal registration extras (no Source of Funds clutter) */
 #bc-extra-reg-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
-  margin-bottom: 10px;
+  gap: 10px;
+  margin-top: 4px;
+  margin-bottom: 14px;
+}
+#bc-extra-reg-fields .bc-field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#bc-extra-reg-fields .bc-field-wrap.full {
+  grid-column: 1 / -1;
+}
+#bc-extra-reg-fields label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(248, 250, 252, 0.85);
 }
 #bc-extra-reg-fields select,
 #bc-extra-reg-fields input {

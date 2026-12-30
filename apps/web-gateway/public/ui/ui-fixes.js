@@ -36,6 +36,16 @@ function ensurePromoCloseButtons() {
   });
 }
 
+function makeLabeledField(labelText, el, fullWidth = false) {
+  const wrap = document.createElement("div");
+  wrap.className = fullWidth ? "bc-field-wrap full" : "bc-field-wrap";
+  const lbl = document.createElement("label");
+  lbl.textContent = labelText;
+  if (el.id) lbl.htmlFor = el.id;
+  wrap.append(lbl, el);
+  return wrap;
+}
+
 function buildExtraRegFields() {
   const extra = document.createElement("div");
   extra.id = "bc-extra-reg-fields";
@@ -50,33 +60,23 @@ function buildExtraRegFields() {
     country.appendChild(opt);
   });
 
-  const funds = document.createElement("select");
-  funds.id = "bc-funds-select";
-  funds.name = "sourceOfFunds";
-  [
-    ["salary", "Salary / Job"],
-    ["business", "Business Income"],
-    ["savings", "Savings"],
-    ["investments", "Investments"],
-    ["other", "Gift / Other"],
-  ].forEach(([val, label]) => {
-    const opt = document.createElement("option");
-    opt.value = val;
-    opt.textContent = label;
-    funds.appendChild(opt);
-  });
-
   const phone = document.createElement("input");
+  phone.id = "bc-phone-input";
   phone.type = "tel";
   phone.name = "phone";
-  phone.placeholder = "Phone / WhatsApp";
+  phone.placeholder = "Optional";
 
   const promo = document.createElement("input");
+  promo.id = "bc-promo-input";
   promo.type = "text";
   promo.name = "promoCode";
-  promo.placeholder = "Promo / Gift Card (optional)";
+  promo.placeholder = "Enter promo or gift card code (optional)";
 
-  extra.append(country, funds, phone, promo);
+  extra.append(
+    makeLabeledField("Country", country),
+    makeLabeledField("Phone / WhatsApp", phone),
+    makeLabeledField("Promo / Gift Card", promo, true)
+  );
   return extra;
 }
 
