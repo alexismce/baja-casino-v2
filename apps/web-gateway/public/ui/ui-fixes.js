@@ -259,6 +259,18 @@ document.addEventListener("DOMContentLoaded", bindCardFx);
 function polishAuthModal(form) {
   // 1. Consistent asterisks on Username / Display Name / Password
   form.querySelectorAll("label").forEach((lbl) => {
+    if (lbl.querySelector("input, select, textarea")) {
+      const textNode = Array.from(lbl.childNodes).find(
+        (n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim()
+      );
+      if (textNode) {
+        const txt = textNode.textContent.trim();
+        if (["Username", "Display Name", "Password"].includes(txt)) {
+          textNode.textContent = `${txt} *`;
+        }
+      }
+      return;
+    }
     const txt = lbl.textContent.trim();
     if (["Username", "Display Name", "Password"].includes(txt)) {
       lbl.textContent = `${txt} *`;
@@ -321,3 +333,4 @@ document.addEventListener("DOMContentLoaded", () => {
   apply();
   new MutationObserver(apply).observe(document.body, { childList: true, subtree: true });
 });
+
