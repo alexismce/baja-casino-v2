@@ -445,10 +445,22 @@ document.addEventListener("DOMContentLoaded", () => {
       confirmInput.required = true;
       confirmInput.autocomplete = "new-password";
       confirmInput.placeholder = "Re-type your password";
-      const field = makeLabeledField("Confirm Password *", confirmInput);
       const pwRow = pw.closest(".field, .form-group, label") || pw.parentElement;
+      const pwLabel = pwRow && pwRow.querySelector("label");
+      const field = document.createElement(pwRow ? pwRow.tagName : "div");
+      if (pwRow && pwRow.className) field.className = pwRow.className;
+      if (pw.className) confirmInput.className = pw.className;
+      confirmInput.style.cssText = pw.style.cssText || "width:100%;box-sizing:border-box;";
+      const lbl = document.createElement("label");
+      lbl.htmlFor = confirmInput.id;
+      lbl.textContent = "Confirm Password *";
+      if (pwLabel && pwLabel.className) lbl.className = pwLabel.className;
+      field.style.marginTop = "12px";
+      field.append(lbl, confirmInput);
       if (pwRow && pwRow.parentNode === form) {
         pwRow.insertAdjacentElement("afterend", field);
+      } else if (pwRow && pwRow.parentElement) {
+        pwRow.parentElement.insertAdjacentElement("afterend", field);
       } else {
         pw.insertAdjacentElement("afterend", field);
       }
