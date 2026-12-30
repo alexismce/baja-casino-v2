@@ -453,6 +453,24 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+
+  if (!document.getElementById("bc-autofill-dark-style")) {
+    const st = document.createElement("style");
+    st.id = "bc-autofill-dark-style";
+    st.textContent = `
+      input:-webkit-autofill,
+      input:-webkit-autofill:hover,
+      input:-webkit-autofill:focus,
+      input:-webkit-autofill:active {
+        -webkit-box-shadow: 0 0 0 1000px #1b2232 inset !important;
+        -webkit-text-fill-color: #f3f6ff !important;
+        caret-color: #f3f6ff !important;
+        transition: background-color 9999s ease-out 0s;
+      }
+    `;
+    document.head && document.head.appendChild(st);
+  }
+
   function syncAuthFormFields() {
     const forms = Array.from(document.querySelectorAll("form"));
     if (!forms.length) {
@@ -517,11 +535,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (err) err.style.display = ok ? "none" : "block";
       target.setCustomValidity(ok ? "" : "You must be at least 18 years old to register.");
     }
-    if (target.id === "bc-confirm-password-input") {
+    if (target.id === "bc-confirm-password-input" || (target.type === "password" && target.id !== "bc-confirm-password-input")) {
       const form = target.closest("form");
-      const pw = form && form.querySelector("input[type=\"password\"]:not(#bc-confirm-password-input)");
-      const mismatch = pw && target.value && pw.value !== target.value;
-      target.setCustomValidity(mismatch ? "Passwords do not match." : "");
+      const confirmEl = form && form.querySelector("#bc-confirm-password-input");
+      const pwInputs = form ? Array.from(form.querySelectorAll("input[type=\"password\"], input[type=\"text\"][data-bc-revealed=\"1\"]")) : [];
+      const pwEl = pwInputs.find((el) => el.id !== "bc-confirm-password-input") || null;
+      if (confirmEl && pwEl) {
+        const mismatch = Boolean(confirmEl.value) && pwEl.value !== confirmEl.value;
+        confirmEl.setCustomValidity(mismatch ? "Passwords do not match." : "");
+      }
     }
   });
 
