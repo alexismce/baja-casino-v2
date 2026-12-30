@@ -413,40 +413,57 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
+  function getModalMode(root) {
+    const scope = root || document;
+    const tabs = Array.from(scope.querySelectorAll("button, [role=\"tab\"], .tab, .auth-tab"));
+    for (const el of tabs) {
+      const txt = (el.textContent || "").trim();
+      const active =
+        el.getAttribute("aria-selected") === "true" ||
+        el.classList.contains("active") ||
+        el.classList.contains("is-active") ||
+        el.dataset.active === "true";
+      if (!active) continue;
+      if (/^sign\s*in$/i.test(txt) || /^log\s*in$/i.test(txt)) return "login";
+      if (/create\s*account|register|sign\s*up/i.test(txt)) return "register";
+    }
+    return "unknown";
+  }
+
   function isRegisterContext(form) {
     if (!form) return false;
-    if (form.querySelector("#bc-extra-reg-fields, #bc-dob-input, #bc-country-select, input[name=\"email\"]")) {
-      return true;
-    }
-    const host = form.closest("[role=\"dialog\"], .modal, .auth-modal, .auth-card, .auth-panel") || form.parentElement;
-    if (!host) return false;
-
-    const activeTab = host.querySelector(
-      "[aria-selected=\"true\"], .tab.active, .auth-tab.active, .nav-tab.active, [data-tab].active, .is-active"
-    );
-    if (activeTab) {
-      const t = (activeTab.textContent || "").trim();
-      if (/sign\s*in|log\s*in/i.test(t)) return false;
-      if (/create|register|sign\s*up/i.test(t)) return true;
-    }
+    const host = form.closest("[role=\"dialog\"], .modal, .auth-modal, .auth-card, .auth-panel") || document;
+    const mode = getModalMode(host);
+    if (mode === "login") return false;
+    if (mode === "register") return true;
 
     const submitBtn = form.querySelector("button[type=\"submit\"], .btn-primary, .submit-btn");
-    const btnText = (submitBtn && submitBtn.textContent) || "";
-    if (/create|register|sign\s*up/i.test(btnText)) return true;
+    const btnText = (submitBtn && submitBtn.textContent || "").trim();
+    if (/create\s*account|register|sign\s*up/i.test(btnText)) return true;
     if (/sign\s*in|log\s*in/i.test(btnText)) return false;
 
-    return false;
+    return Boolean(form.querySelector("#bc-extra-reg-fields, #bc-dob-input, #bc-country-select"));
+  }
+
+  function purgeConfirmPassword(scope) {
+    const root = scope || document;
+    root.querySelectorAll("[data-bc-confirm-wrap=\"1\"], #bc-confirm-password-input").forEach((el) => {
+      const wrap = el.closest("[data-bc-confirm-wrap=\"1\"]");
+      (wrap || el).remove();
+    });
   }
 
   function syncAuthFormFields() {
-    document.querySelectorAll("form").forEach((form) => {
-      const isReg = isRegisterContext(form);
-      const existingWraps = form.querySelectorAll("[data-bc-confirm-wrap=\"1\"]");
-      const existingInputs = form.querySelectorAll("#bc-confirm-password-input");
+    const forms = Array.from(document.querySelectorAll("form"));
+    if (!forms.length) {
+      purgeConfirmPassword(document);
+      return;
+    }
 
+    forms.forEach((form) => {
+      const isReg = isRegisterContext(form);
       if (!isReg) {
-        existingWraps.forEach((el) => el.remove());
-        existingInputs.forEach((el) => el.remove());
+        purgeConfirmPassword(form);
         return;
       }
 
@@ -455,7 +472,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const pwRow = pw.closest(".field, .form-group, label") || pw.parentElement;
       const pwLabel = pwRow && pwRow.querySelector("label");
-      const field = document.createElement(pwRow && pwRow.tagName !== "FORM" ? pwRow.tagName : "div");
+      const field = document.createElement("div");
       field.setAttribute("data-bc-confirm-wrap", "1");
       if (pwRow && pwRow.className) field.className = pwRow.className;
 
@@ -484,6 +501,11 @@ document.addEventListener("DOMContentLoaded", () => {
         pw.insertAdjacentElement("afterend", field);
       }
     });
+
+    // Guard against any orphan confirm box outside a register form when Sign In is active
+    if (getModalMode(document) === "login") {
+      purgeConfirmPassword(document);
+    }
   }
 
   document.addEventListener("input", (e) => {
@@ -503,7 +525,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  document.addEventListener("click", () => {
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest && e.target.closest("button, [role=\"tab\"], .tab, .auth-tab");
+    if (btn && /sign\s*in|log\s*in/i.test(btn.textContent || "")) {
+      purgeConfirmPassword(document);
+    }
     setTimeout(syncAuthFormFields, 0);
     setTimeout(syncAuthFormFields, 60);
   }, true);
@@ -514,7 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["class", "aria-selected", "aria-hidden", "hidden", "style", "data-mode", "data-auth-mode"]
+      attributeFilter: ["class", "aria-selected", "aria-hidden", "hidden", "style", "data-mode", "data-auth-mode", "data-active"]
     });
     syncAuthFormFields();
   }
