@@ -526,44 +526,91 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  document.addEventListener("input", (e) => {
-    const target = e.target;
-    if (!(target instanceof HTMLInputElement)) return;
-    if (target.id === "bc-dob-input") {
-      const err = document.getElementById("bc-dob-error");
-      const ok = !target.value || isOver18Iso(target.value);
-      if (err) err.style.display = ok ? "none" : "block";
-      target.setCustomValidity(ok ? "" : "You must be at least 18 years old to register.");
-    }
-    if (target.id === "bc-confirm-password-input" || (target.closest && target.closest("form") && target.type === "password")) {
-      const form = target.closest("form");
-      const confirmEl = form && form.querySelector("#bc-confirm-password-input");
-      const candidates = form ? Array.from(form.querySelectorAll("input[name=\"password\"], input[type=\"password\"], input[data-bc-pw=\"1\"]")) : [];
-      const pwEl = candidates.find((el) => el !== confirmEl && el.id !== "bc-confirm-password-input") || null;
-      if (confirmEl && pwEl) {
-        const cVal = String(confirmEl.value || "");
-        const pVal = String(pwEl.value || "");
-        const mismatch = cVal.length > 0 && pVal !== cVal;
-        confirmEl.setCustomValidity(mismatch ? "Passwords do not match." : "");
-      }
-    }});
+  function findPrimaryPasswordInput(form, confirmEl) {
+if (!form) return null;
+const named = form.querySelector("input[name=\"password\"]");
+if (named && named !== confirmEl) return named;
+const all = Array.from(form.querySelectorAll("input[type=\"password\"], input[data-bc-pw=\"1\"], input[data-bc-revealed=\"1\"]"));
+return all.find((el) => el !== confirmEl && el.id !== "bc-confirm-password-input") || null;
+}
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target && e.target.closest && e.target.closest("button, [role=\"tab\"], .tab, .auth-tab");
-    if (btn && /sign\s*in|log\s*in/i.test(btn.textContent || "")) {
-      purgeConfirmPassword(document);
-    }
-    setTimeout(syncAuthFormFields, 0);
-    setTimeout(syncAuthFormFields, 60);
-  }, true);
+function syncConfirmValidity(form, reportIfMismatch) {
+if (!form) return true;
+const confirmEl = form.querySelector("#bc-confirm-password-input");
+if (!confirmEl) return true;
+const pwEl = findPrimaryPasswordInput(form, confirmEl);
+if (!pwEl) {
+  confirmEl.setCustomValidity("");
+  return true;
+}
+const pwVal = pwEl.value ?? "";
+const cfVal = confirmEl.value ?? "";
+const mismatch = cfVal.length > 0 && pwVal !== cfVal;
+confirmEl.setCustomValidity(mismatch ? "Passwords do not match." : "");
+if (mismatch && reportIfMismatch && typeof confirmEl.reportValidity === "function") {
+  confirmEl.reportValidity();
+}
+return !mismatch;
+}
 
-  const authObserver = new MutationObserver(() => syncAuthFormFields());
-  if (document.body) {
-    authObserver.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["class", "aria-selected", "aria-hidden", "hidden", "style", "data-mode", "data-auth-mode", "data-active"]
-    });
-    syncAuthFormFields();
-  }
+document.addEventListener("input", (e) => {
+const target = e.target;
+if (!(target instanceof HTMLInputElement)) return;
+if (target.id === "bc-dob-input") {
+  const err = document.getElementById("bc-dob-error");
+  const ok = !target.value || isOver18Iso(target.value);
+  if (err) err.style.display = ok ? "none" : "block";
+  target.setCustomValidity(ok ? "" : "You must be at least 18 years old to register.");
+}
+const form = target.closest("form");
+if (form && (target.id === "bc-confirm-password-input" || target.name === "password" || target.type === "password")) {
+  syncConfirmValidity(form, false);
+}
+});
+
+document.addEventListener("change", (e) => {
+const target = e.target;
+if (!(target instanceof HTMLInputElement)) return;
+const form = target.closest("form");
+if (form && (target.id === "bc-confirm-password-input" || target.name === "password" || target.type === "password")) {
+  syncConfirmValidity(form, false);
+}
+});
+
+document.addEventListener("submit", (e) => {
+const form = e.target;
+if (!(form instanceof HTMLFormElement)) return;
+if (!syncConfirmValidity(form, true)) {
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}
+}, true);
+
+document.addEventListener("click", (e) => {
+const btn = e.target && e.target.closest && e.target.closest("button, [role=\"tab\"], .tab, .auth-tab");
+if (btn && /sign\s*in|log\s*in/i.test(btn.textContent || "")) {
+  purgeConfirmPassword(document);
+}
+setTimeout(() => {
+  syncAuthFormFields();
+  document.querySelectorAll("form").forEach((f) => syncConfirmValidity(f, false));
+}, 0);
+setTimeout(() => {
+  syncAuthFormFields();
+  document.querySelectorAll("form").forEach((f) => syncConfirmValidity(f, false));
+}, 60);
+}, true);
+
+const authObserver = new MutationObserver(() => {
+syncAuthFormFields();
+document.querySelectorAll("form").forEach((f) => syncConfirmValidity(f, false));
+});
+if (document.body) {
+authObserver.observe(document.body, {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["class", "aria-selected", "aria-hidden", "hidden", "style", "data-mode", "data-auth-mode", "data-active"]
+});
+syncAuthFormFields();
+}
