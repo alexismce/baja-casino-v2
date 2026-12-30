@@ -34,6 +34,6 @@ test('no unsafe DOM sinks in browser-facing code', (t) => {
   }
 
   if (violations.length > 0) {
-    t.fail(`Unsafe DOM patterns detected:\n${violations.join('\n')}`);
+    asserassert.fail(`Unsafe DOM patterns detected:\n${violations.join('\n')}`);
   }
 });

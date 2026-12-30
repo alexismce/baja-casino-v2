@@ -32,6 +32,7 @@ function ensurePromoCloseButtons() {
       sessionStorage.setItem(key, "1");
       card.remove();
     });
+  country.addEventListener("change", () => populateStates(country.value));
     card.appendChild(btn);
   });
 }
@@ -56,6 +57,79 @@ function buildExtraRegFields() {
   email.name = "email";
   email.required = true;
   email.placeholder = "you@example.com";
+
+  const MX_STATES = [
+    ["BC", "Baja California"], ["BS", "Baja California Sur"], ["SON", "Sonora"],
+    ["SIN", "Sinaloa"], ["CHH", "Chihuahua"], ["COA", "Coahuila"], ["NLE", "Nuevo Leon"],
+    ["TAM", "Tamaulipas"], ["CMX", "Ciudad de Mexico"], ["MEX", "Estado de Mexico"],
+    ["JAL", "Jalisco"], ["MIC", "Michoacan"], ["GUA", "Guanajuato"], ["QUE", "Queretaro"],
+    ["SLP", "San Luis Potosi"], ["YUC", "Yucatan"], ["ROO", "Quintana Roo"], ["GRO", "Guerrero"],
+    ["OAX", "Oaxaca"], ["CHP", "Chiapas"], ["PUE", "Puebla"], ["VER", "Veracruz"],
+    ["DUR", "Durango"], ["ZAC", "Zacatecas"], ["AGU", "Aguascalientes"], ["COL", "Colima"],
+    ["NAY", "Nayarit"], ["HID", "Hidalgo"], ["MOR", "Morelos"], ["TLA", "Tlaxcala"], ["CAM", "Campeche"], ["TAB", "Tabasco"]
+  ];
+  const US_STATES = [
+    ["CA", "California"], ["AZ", "Arizona"], ["TX", "Texas"], ["NV", "Nevada"],
+    ["NM", "New Mexico"], ["FL", "Florida"], ["NY", "New York"], ["IL", "Illinois"],
+    ["WA", "Washington"], ["OR", "Oregon"], ["CO", "Colorado"]
+  ];
+  function isOver18Iso(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return false;
+    const [y, m, d] = iso.split("-").map(Number);
+    const now = new Date();
+    let age = now.getFullYear() - y;
+    const md = (now.getMonth() + 1) - m;
+    if (md < 0 || (md === 0 && now.getDate() < d)) age--;
+    return age >= 18;
+  }
+  function maxDob18Iso() {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 18);
+    return d.toISOString().slice(0, 10);
+  }
+
+  const dob = document.createElement("input");
+  dob.id = "bc-dob-input";
+  dob.type = "date";
+  dob.name = "dateOfBirth";
+  dob.required = true;
+  dob.autocomplete = "bday";
+  dob.max = maxDob18Iso();
+
+  const dobErr = document.createElement("div");
+  dobErr.id = "bc-dob-error";
+  dobErr.style.cssText = "color:#ff6b6b;font-size:12px;margin-top:4px;display:none;";
+  dobErr.textContent = "You must be at least 18 years old to register.";
+
+  const stateSelect = document.createElement("select");
+  stateSelect.id = "bc-state-select";
+  stateSelect.name = "stateCode";
+  stateSelect.required = true;
+
+  const stateOther = document.createElement("input");
+  stateOther.id = "bc-state-other";
+  stateOther.type = "text";
+  stateOther.placeholder = "State / Province";
+  stateOther.style.display = "none";
+
+  function populateStates(code) {
+    const list = code === "US" ? US_STATES : MX_STATES;
+    const isOther = code === "OTHER";
+    stateSelect.style.display = isOther ? "none" : "";
+    stateOther.style.display = isOther ? "" : "none";
+    stateSelect.required = !isOther;
+    stateOther.required = isOther;
+    stateSelect.replaceChildren();
+    list.forEach(([val, label]) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = label;
+      stateSelect.appendChild(opt);
+    });
+    if (code === "MX") stateSelect.value = "BC";
+    if (code === "US") stateSelect.value = "CA";
+  }
+  populateStates("MX");
 
   const country = document.createElement("select");
   country.id = "bc-country-select";
@@ -93,9 +167,15 @@ function buildExtraRegFields() {
   promo.name = "promoCode";
   promo.placeholder = "Promo or gift card code (optional)";
 
+  const dobWrap = makeLabeledField("Date of Birth *", dob);
+  dobWrap.appendChild(dobErr);
+  const stateWrap = makeLabeledField("State *", stateSelect);
+  stateWrap.appendChild(stateOther);
   extra.append(
     makeLabeledField("Email *", email, true),
+    dobWrap,
     makeLabeledField("Country / Region *", country),
+    stateWrap,
     makeLabeledField("City", city),
     makeLabeledField("Phone Number *", phone),
     makeLabeledField("WhatsApp (optional)", whatsapp),
@@ -334,3 +414,44 @@ document.addEventListener("DOMContentLoaded", () => {
   new MutationObserver(apply).observe(document.body, { childList: true, subtree: true });
 });
 
+
+  // Confirm Password + 18+ DOB guard on auth forms
+  document.addEventListener("input", (e) => {
+    const target = e.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (target.id === "bc-dob-input") {
+      const err = document.getElementById("bc-dob-error");
+      const ok = !target.value || isOver18Iso(target.value);
+      if (err) err.style.display = ok ? "none" : "block";
+      target.setCustomValidity(ok ? "" : "You must be at least 18 years old to register.");
+    }
+    if (target.id === "bc-confirm-password-input") {
+      const form = target.closest("form");
+      const pw = form && form.querySelector("input[type=password]:not(#bc-confirm-password-input)");
+      const mismatch = pw && target.value && pw.value !== target.value;
+      target.setCustomValidity(mismatch ? "Passwords do not match." : "");
+    }
+  });
+
+  const observer = new MutationObserver(() => {
+    document.querySelectorAll("form").forEach((form) => {
+      const pw = form.querySelector("input[type=password]:not(#bc-confirm-password-input)");
+      if (!pw || form.querySelector("#bc-confirm-password-input")) return;
+      const isRegister = /register|create/i.test(form.textContent || "") || Boolean(form.querySelector("#bc-dob-input"));
+      if (!isRegister) return;
+      const confirmInput = document.createElement("input");
+      confirmInput.id = "bc-confirm-password-input";
+      confirmInput.type = "password";
+      confirmInput.required = true;
+      confirmInput.autocomplete = "new-password";
+      confirmInput.placeholder = "Re-type your password";
+      const field = makeLabeledField("Confirm Password *", confirmInput);
+      const pwRow = pw.closest(".field, .form-group, label") || pw.parentElement;
+      if (pwRow && pwRow.parentNode === form) {
+        pwRow.insertAdjacentElement("afterend", field);
+      } else {
+        pw.insertAdjacentElement("afterend", field);
+      }
+    });
+  });
+  if (document.body) observer.observe(document.body, { childList: true, subtree: true });
