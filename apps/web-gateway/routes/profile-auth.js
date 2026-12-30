@@ -1,9 +1,19 @@
 import express from "express";
 import crypto from "node:crypto";
+import {
+  generateEmailVerifyToken,
+  generateLoginOtp,
+  storeEmailVerifyToken,
+  consumeEmailVerifyToken,
+  storeLoginOtp,
+  verifyAndConsumeLoginOtp,
+} from "../lib/auth-tokens.js";
+import { sendVerificationEmail, sendLoginOtpEmail } from "../lib/mailer.js";
 
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 const DEFAULT_AVATAR_URL = "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
 const MAX_PASSWORD_LENGTH = 128;
+const APP_BASE_URL = (process.env.APP_BASE_URL || "https://baja-casino.com").replace(/\/+$/, "");
 
 function sanitizeAvatarUrl(raw) {
   const value = String(raw || "").trim();
@@ -19,6 +29,14 @@ function sanitizeDisplayName(raw, fallback) {
     .trim()
     .slice(0, 32);
   return cleaned || String(fallback || "Player").slice(0, 32);
+}
+
+function normalizeEmail(raw) {
+  const email = String(raw || "").trim().toLowerCase();
+  if (!email || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return "";
+  }
+  return email;
 }
 
 function hashPassword(password) {
@@ -78,11 +96,22 @@ export function createProfileAuthRouter({
   // In-memory fallback map ONLY if pgPool is not wired yet (keeps local dev working)
   const devUsers = new Map();
 
+  async function issueSession(res, payload) {
+    const token = createSessionToken();
+    await redis.set(`session:${token}`, JSON.stringify(payload), {
+      EX: SESSION_TTL_SECONDS,
+    });
+    setSessionCookie(res, token);
+    return token;
+  }
+
   // POST /api/auth/register
   router.post("/auth/register", enforceOrigin, authLimiter, async (req, res) => {
     try {
       const username = String(req.body?.username || "").trim().toLowerCase();
       const displayName = sanitizeDisplayName(req.body?.displayName, username);
+      const email = normalizeEmail(req.body?.email);
+      const acceptedTerms = Boolean(req.body?.acceptedTerms);
       const password = String(req.body?.password || "");
 
       if (!/^[a-z0-9_]{3,24}$/.test(username)) {
@@ -90,6 +119,20 @@ export function createProfileAuthRouter({
           ok: false,
           error: "INVALID_USERNAME",
           message: "Username must be 3-24 characters (letters, numbers, underscore).",
+        });
+      }
+      if (!email) {
+        return res.status(400).json({
+          ok: false,
+          error: "INVALID_EMAIL",
+          message: "Please enter a valid email address.",
+        });
+      }
+      if (!acceptedTerms) {
+        return res.status(400).json({
+          ok: false,
+          error: "TERMS_REQUIRED",
+          message: "You must confirm you are 18+ and accept the Terms & Conditions.",
         });
       }
       if (password.length < 8) {
@@ -116,17 +159,22 @@ export function createProfileAuthRouter({
         try {
           await client.query("BEGIN");
           const exists = await client.query(
-            "SELECT 1 FROM user_auth WHERE LOWER(username) = $1 LIMIT 1",
-            [username],
+            "SELECT 1 FROM user_auth WHERE LOWER(username) = $1 OR LOWER(email) = $2 LIMIT 1",
+            [username, email],
           );
           if (exists.rowCount > 0) {
             await client.query("ROLLBACK");
-            return res.status(409).json({ ok: false, error: "USERNAME_TAKEN" });
+            return res.status(409).json({
+              ok: false,
+              error: "ACCOUNT_EXISTS",
+              message: "That username or email is already registered.",
+            });
           }
 
           await client.query(
-            "INSERT INTO user_auth (user_id, username, password_hash) VALUES ($1, $2, $3)",
-            [userId, username, passwordHash],
+            `INSERT INTO user_auth (user_id, username, email, password_hash, accepted_terms_at)
+             VALUES ($1, $2, $3, $4, NOW())`,
+            [userId, username, email, passwordHash],
           );
           await client.query(
             `INSERT INTO user_profiles (user_id, username, display_name, avatar_url)
@@ -142,7 +190,11 @@ export function createProfileAuthRouter({
         } catch (txErr) {
           await client.query("ROLLBACK").catch(() => {});
           if (txErr?.code === "23505") {
-            return res.status(409).json({ ok: false, error: "USERNAME_TAKEN" });
+            return res.status(409).json({
+              ok: false,
+              error: "ACCOUNT_EXISTS",
+              message: "That username or email is already registered.",
+            });
           }
           throw txErr;
         } finally {
@@ -155,33 +207,130 @@ export function createProfileAuthRouter({
         devUsers.set(username, {
           userId,
           username,
+          email,
           displayName,
           passwordHash,
           avatarUrl,
           vipTier: "bronze",
           status: "active",
+          emailVerified: false,
+          twoFactorEnabled: false,
         });
       }
 
-      const token = createSessionToken();
+      // Generate and store 24h email verification token in Redis
+      const verifyToken = generateEmailVerifyToken();
+      await storeEmailVerifyToken(redis, userId, verifyToken);
+      const verifyUrl = `${APP_BASE_URL}/api/auth/verify-email?token=${encodeURIComponent(verifyToken)}`;
+      sendVerificationEmail(email, verifyUrl).catch((err) => {
+        console.error("[mailer] verification email failed:", err.message);
+      });
+
       const sessionPayload = {
         userId,
         id: userId,
         username,
+        email,
         displayName,
         avatarUrl,
         vipTier: "bronze",
         status: "active",
+        emailVerified: false,
+        twoFactorEnabled: false,
       };
-      await redis.set(`session:${token}`, JSON.stringify(sessionPayload), {
-        EX: SESSION_TTL_SECONDS,
-      });
+      await issueSession(res, sessionPayload);
 
-      setSessionCookie(res, token);
-      return res.status(201).json({ ok: true, user: sessionPayload });
+      return res.status(201).json({
+        ok: true,
+        requiresEmailVerification: true,
+        user: sessionPayload,
+      });
     } catch (err) {
       console.error("register error:", err);
       return res.status(500).json({ ok: false, error: "REGISTER_FAILED" });
+    }
+  });
+
+  // GET /api/auth/verify-email?token=...
+  router.get("/auth/verify-email", async (req, res) => {
+    try {
+      const token = String(req.query?.token || "");
+      const userId = await consumeEmailVerifyToken(redis, token);
+      if (!userId) {
+        return res.redirect("/?verified=expired");
+      }
+
+      if (pgPool) {
+        await pgPool.query(
+          "UPDATE user_auth SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE user_id = $1",
+          [userId],
+        );
+      } else {
+        for (const rec of devUsers.values()) {
+          if (rec.userId === userId) {
+            rec.emailVerified = true;
+            break;
+          }
+        }
+      }
+
+      return res.redirect("/?verified=ok");
+    } catch (err) {
+      console.error("verify-email error:", err);
+      return res.redirect("/?verified=expired");
+    }
+  });
+
+  // POST /api/auth/resend-verification
+  router.post("/auth/resend-verification", enforceOrigin, authLimiter, async (req, res) => {
+    try {
+      const email = normalizeEmail(req.body?.email);
+      if (!email) {
+        return res.status(400).json({ ok: false, error: "INVALID_EMAIL" });
+      }
+
+      let targetUserId = null;
+      let targetEmail = email;
+      let alreadyVerified = false;
+
+      if (pgPool) {
+        const result = await pgPool.query(
+          `SELECT user_id, email, email_verified_at
+           FROM user_auth
+           WHERE LOWER(email) = $1
+           LIMIT 1`,
+          [email],
+        );
+        if (result.rowCount > 0) {
+          targetUserId = result.rows[0].user_id;
+          targetEmail = result.rows[0].email;
+          alreadyVerified = Boolean(result.rows[0].email_verified_at);
+        }
+      } else {
+        for (const rec of devUsers.values()) {
+          if (rec.email === email) {
+            targetUserId = rec.userId;
+            targetEmail = rec.email;
+            alreadyVerified = Boolean(rec.emailVerified);
+            break;
+          }
+        }
+      }
+
+      // Always return 200 to prevent account enumeration
+      if (targetUserId && !alreadyVerified) {
+        const verifyToken = generateEmailVerifyToken();
+        await storeEmailVerifyToken(redis, targetUserId, verifyToken);
+        const verifyUrl = `${APP_BASE_URL}/api/auth/verify-email?token=${encodeURIComponent(verifyToken)}`;
+        sendVerificationEmail(targetEmail, verifyUrl).catch((err) => {
+          console.error("[mailer] resend verification failed:", err.message);
+        });
+      }
+
+      return res.json({ ok: true });
+    } catch (err) {
+      console.error("resend-verification error:", err);
+      return res.status(500).json({ ok: false, error: "RESEND_FAILED" });
     }
   });
 
@@ -198,7 +347,8 @@ export function createProfileAuthRouter({
       let record = null;
       if (pgPool) {
         const result = await pgPool.query(
-          `SELECT a.user_id, a.username, a.password_hash,
+          `SELECT a.user_id, a.username, a.email, a.password_hash,
+                  a.email_verified_at, a.two_factor_enabled,
                   COALESCE(p.display_name, a.username) AS display_name,
                   COALESCE(p.bio, '') AS bio,
                   COALESCE(p.avatar_url, $2) AS avatar_url,
@@ -216,12 +366,15 @@ export function createProfileAuthRouter({
         record = {
           userId: row.user_id,
           username: row.username,
+          email: row.email || "",
           passwordHash: row.password_hash,
           displayName: row.display_name,
           bio: row.bio || "",
           avatarUrl: sanitizeAvatarUrl(row.avatar_url),
           vipTier: row.vip_tier,
           status: "active",
+          emailVerified: Boolean(row.email_verified_at),
+          twoFactorEnabled: Boolean(row.two_factor_enabled),
         };
       } else {
         record = devUsers.get(username) || null;
@@ -231,26 +384,122 @@ export function createProfileAuthRouter({
         return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
       }
 
-      const token = createSessionToken();
+      if (record.twoFactorEnabled && record.email) {
+        const otp = generateLoginOtp();
+        await storeLoginOtp(redis, record.userId, otp);
+        sendLoginOtpEmail(record.email, otp).catch((err) => {
+          console.error("[mailer] login otp failed:", err.message);
+        });
+        return res.json({
+          ok: true,
+          requires2FA: true,
+          userId: record.userId,
+          email: record.email,
+        });
+      }
+
       const sessionPayload = {
         userId: record.userId,
         id: record.userId,
         username: record.username,
+        email: record.email || "",
         displayName: record.displayName,
         bio: record.bio || "",
         avatarUrl: sanitizeAvatarUrl(record.avatarUrl),
         vipTier: record.vipTier,
         status: record.status || "active",
+        emailVerified: Boolean(record.emailVerified),
+        twoFactorEnabled: Boolean(record.twoFactorEnabled),
       };
-      await redis.set(`session:${token}`, JSON.stringify(sessionPayload), {
-        EX: SESSION_TTL_SECONDS,
-      });
+      await issueSession(res, sessionPayload);
 
-      setSessionCookie(res, token);
       return res.json({ ok: true, user: sessionPayload });
     } catch (err) {
       console.error("login error:", err);
       return res.status(500).json({ ok: false, error: "LOGIN_FAILED" });
+    }
+  });
+
+  // POST /api/auth/verify-otp
+  router.post("/auth/verify-otp", enforceOrigin, authLimiter, async (req, res) => {
+    try {
+      const userId = String(req.body?.userId || "").trim();
+      const code = String(req.body?.code || "").trim();
+      if (!userId || !/^\d{6}$/.test(code)) {
+        return res.status(400).json({ ok: false, error: "INVALID_OTP_FORMAT" });
+      }
+
+      const ok = await verifyAndConsumeLoginOtp(redis, userId, code);
+      if (!ok) {
+        return res.status(401).json({
+          ok: false,
+          error: "INVALID_OR_EXPIRED_OTP",
+          message: "Invalid or expired 6-digit verification code.",
+        });
+      }
+
+      let sessionPayload = null;
+      if (pgPool) {
+        const result = await pgPool.query(
+          `SELECT a.user_id, a.username, a.email,
+                  a.email_verified_at, a.two_factor_enabled,
+                  COALESCE(p.display_name, a.username) AS display_name,
+                  COALESCE(p.bio, '') AS bio,
+                  COALESCE(p.avatar_url, $2) AS avatar_url,
+                  COALESCE(p.vip_tier, 'bronze') AS vip_tier
+           FROM user_auth a
+           LEFT JOIN user_profiles p ON p.user_id = a.user_id
+           WHERE a.user_id = $1
+           LIMIT 1`,
+          [userId, DEFAULT_AVATAR_URL],
+        );
+        if (result.rowCount === 0) {
+          return res.status(404).json({ ok: false, error: "USER_NOT_FOUND" });
+        }
+        const row = result.rows[0];
+        sessionPayload = {
+          userId: row.user_id,
+          id: row.user_id,
+          username: row.username,
+          email: row.email || "",
+          displayName: row.display_name,
+          bio: row.bio || "",
+          avatarUrl: sanitizeAvatarUrl(row.avatar_url),
+          vipTier: row.vip_tier,
+          status: "active",
+          emailVerified: Boolean(row.email_verified_at),
+          twoFactorEnabled: Boolean(row.two_factor_enabled),
+        };
+      } else {
+        for (const rec of devUsers.values()) {
+          if (rec.userId === userId) {
+            sessionPayload = {
+              userId: rec.userId,
+              id: rec.userId,
+              username: rec.username,
+              email: rec.email || "",
+              displayName: rec.displayName,
+              bio: rec.bio || "",
+              avatarUrl: sanitizeAvatarUrl(rec.avatarUrl),
+              vipTier: rec.vipTier,
+              status: rec.status || "active",
+              emailVerified: Boolean(rec.emailVerified),
+              twoFactorEnabled: Boolean(rec.twoFactorEnabled),
+            };
+            break;
+          }
+        }
+      }
+
+      if (!sessionPayload) {
+        return res.status(404).json({ ok: false, error: "USER_NOT_FOUND" });
+      }
+
+      await issueSession(res, sessionPayload);
+      return res.json({ ok: true, user: sessionPayload });
+    } catch (err) {
+      console.error("verify-otp error:", err);
+      return res.status(500).json({ ok: false, error: "OTP_VERIFY_FAILED" });
     }
   });
 
@@ -262,11 +511,14 @@ export function createProfileAuthRouter({
       user: {
         id: u.id || u.userId,
         username: u.username || u.id || u.userId,
+        email: u.email || "",
         displayName: u.displayName || u.username || "Player",
         bio: u.bio || "",
         avatarUrl: sanitizeAvatarUrl(u.avatarUrl),
         vipTier: u.vipTier || "bronze",
         status: u.status || "active",
+        emailVerified: Boolean(u.emailVerified),
+        twoFactorEnabled: Boolean(u.twoFactorEnabled),
       },
     });
   });
@@ -329,11 +581,14 @@ export function createProfileAuthRouter({
         userId,
         id: userId,
         username: u.username || userId,
+        email: u.email || "",
         displayName,
         bio,
         avatarUrl,
         vipTier: u.vipTier || "bronze",
         status: u.status || "active",
+        emailVerified: Boolean(u.emailVerified),
+        twoFactorEnabled: Boolean(u.twoFactorEnabled),
       };
 
       // Refresh Redis session so the new display name / avatar show up immediately

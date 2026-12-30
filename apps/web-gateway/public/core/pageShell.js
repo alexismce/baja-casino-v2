@@ -43,7 +43,7 @@ export function mountPageShell(activeKey = "") {
   nav.className = "nav-links";
   nav.setAttribute("aria-label", "Primary");
 
-    const urlFilter = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
+  const urlFilter = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
   const effectiveActive =
     window.location.pathname === "/lobby" && (urlFilter === "tables" || urlFilter === "mesas")
       ? "tables"
@@ -141,7 +141,37 @@ export function mountPageShell(activeKey = "") {
     mountDesktopPromoRail(activeKey);
     applyUrlFilter();
     interceptFilterNav();
+    showVerificationBannerFromUrl();
   });
+}
+
+function showVerificationBannerFromUrl() {
+  const status = new URLSearchParams(window.location.search).get("verified");
+  if (!status || document.getElementById("bc-verify-toast")) return;
+
+  const toast = document.createElement("div");
+  toast.id = "bc-verify-toast";
+  toast.setAttribute("role", "status");
+  Object.assign(toast.style, {
+    position: "fixed",
+    bottom: "20px",
+    right: "20px",
+    zIndex: "10000",
+    padding: "12px 16px",
+    borderRadius: "10px",
+    background: "#0f172a",
+    color: "#f8fafc",
+    fontSize: "14px",
+    border: status === "ok" ? "1px solid #10b981" : "1px solid #f59e0b",
+    boxShadow: "0 12px 30px rgba(0, 0, 0, 0.45)"
+  });
+  toast.textContent =
+    status === "ok"
+      ? "Email confirmed! Your Baja Casino account is verified."
+      : "That confirmation link expired or was already used. Sign in to request a new one.";
+
+  document.body.append(toast);
+  setTimeout(() => toast.remove(), 6000);
 }
 
 function renderLoggedOut(container) {
@@ -256,6 +286,8 @@ export function openAuthModal(initialMode = "login") {
   if (existing) existing.remove();
 
   let mode = initialMode === "register" ? "register" : "login";
+  let pendingEmail = "";
+  let pendingUserId = null;
 
   const overlay = document.createElement("div");
   overlay.id = "bc-auth-modal";
@@ -359,8 +391,36 @@ export function openAuthModal(initialMode = "login") {
 
   const displayField = makeField("Display Name", "text", "e.g. Solo", "nickname", 0, 32);
 
+  const emailField = makeField("Email", "email", "you@example.com", "email", 3, 120);
+
   const passField = makeField("Password", "password", "At least 8 characters", "current-password", 8, 128);
   passField.input.required = true;
+
+  // Terms & Conditions + 18+ VC-only checkbox
+  const termsWrap = document.createElement("label");
+  Object.assign(termsWrap.style, {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "8px",
+    fontSize: "12px",
+    color: "#cbd5e1",
+    lineHeight: "1.4",
+    cursor: "pointer"
+  });
+  const termsCheckbox = document.createElement("input");
+  termsCheckbox.type = "checkbox";
+  termsCheckbox.id = "bc-terms-checkbox";
+  termsCheckbox.style.marginTop = "2px";
+  const termsText = document.createElement("span");
+  termsText.append("I am 18+ and accept the ");
+  const termsLink = document.createElement("a");
+  termsLink.href = "/legal";
+  termsLink.target = "_blank";
+  termsLink.rel = "noopener noreferrer";
+  termsLink.textContent = "Terms & Conditions";
+  termsLink.style.color = "#f5c451";
+  termsText.append(termsLink, " (Virtual Credits entertainment only).");
+  termsWrap.append(termsCheckbox, termsText);
 
   const errorEl = document.createElement("p");
   Object.assign(errorEl.style, {
@@ -374,8 +434,68 @@ export function openAuthModal(initialMode = "login") {
   submitBtn.type = "submit";
   submitBtn.className = "btn btn-primary";
 
-  form.append(userField.wrap, displayField.wrap, passField.wrap, errorEl, submitBtn);
-  card.append(closeBtn, title, tabs, form);
+  form.append(userField.wrap, displayField.wrap, emailField.wrap, passField.wrap, termsWrap, errorEl, submitBtn);
+
+  // Verify email pending view
+  const verifyBox = document.createElement("div");
+  verifyBox.style.display = "none";
+  verifyBox.style.flexDirection = "column";
+  verifyBox.style.gap = "12px";
+
+  const verifyMsg = document.createElement("p");
+  verifyMsg.style.margin = "0";
+  verifyMsg.style.fontSize = "14px";
+  verifyMsg.style.color = "#cbd5e1";
+
+  const verifyStatus = document.createElement("p");
+  verifyStatus.style.margin = "0";
+  verifyStatus.style.fontSize = "12px";
+  verifyStatus.style.color = "#94a3b8";
+
+  const resendBtn = document.createElement("button");
+  resendBtn.type = "button";
+  resendBtn.className = "btn btn-secondary";
+  resendBtn.textContent = "Resend confirmation email";
+
+  const backToLoginBtn = document.createElement("button");
+  backToLoginBtn.type = "button";
+  backToLoginBtn.className = "btn btn-primary";
+  backToLoginBtn.textContent = "Back to Sign In";
+
+  verifyBox.append(verifyMsg, resendBtn, verifyStatus, backToLoginBtn);
+
+  // 2FA OTP view
+  const otpForm = document.createElement("form");
+  otpForm.style.display = "none";
+  otpForm.style.flexDirection = "column";
+  otpForm.style.gap = "12px";
+
+  const otpMsg = document.createElement("p");
+  otpMsg.style.margin = "0";
+  otpMsg.style.fontSize = "14px";
+  otpMsg.style.color = "#cbd5e1";
+
+  const otpField = makeField("6-digit verification code", "text", "000000", "one-time-code", 6, 6);
+  otpField.input.inputMode = "numeric";
+  otpField.input.pattern = "\\d{6}";
+  otpField.input.required = true;
+
+  const otpError = document.createElement("p");
+  Object.assign(otpError.style, {
+    color: "#f87171",
+    fontSize: "13px",
+    minHeight: "18px",
+    margin: "0"
+  });
+
+  const otpSubmitBtn = document.createElement("button");
+  otpSubmitBtn.type = "submit";
+  otpSubmitBtn.className = "btn btn-primary";
+  otpSubmitBtn.textContent = "Verify & Sign In";
+
+  otpForm.append(otpMsg, otpField.wrap, otpError, otpSubmitBtn);
+
+  card.append(closeBtn, title, tabs, form, verifyBox, otpForm);
   overlay.append(card);
   document.body.append(overlay);
 
@@ -391,13 +511,48 @@ export function openAuthModal(initialMode = "login") {
   function syncMode(nextMode) {
     mode = nextMode;
     const isReg = mode === "register";
+    tabs.style.display = "flex";
+    form.style.display = "flex";
+    verifyBox.style.display = "none";
+    otpForm.style.display = "none";
+
     title.textContent = isReg ? "Join Baja Casino" : "Sign In to Baja Casino";
     displayField.wrap.style.display = isReg ? "flex" : "none";
+    emailField.wrap.style.display = isReg ? "flex" : "none";
+    emailField.input.required = isReg;
+    termsWrap.style.display = isReg ? "flex" : "none";
     passField.input.autocomplete = isReg ? "new-password" : "current-password";
     submitBtn.textContent = isReg ? "Create Account" : "Sign In";
     tabLogin.className = isReg ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm";
     tabRegister.className = isReg ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
     errorEl.textContent = "";
+  }
+
+  function showVerifyPending(email) {
+    pendingEmail = email;
+    tabs.style.display = "none";
+    form.style.display = "none";
+    otpForm.style.display = "none";
+    verifyBox.style.display = "flex";
+    title.textContent = "Check your email";
+    verifyMsg.textContent = `We sent a confirmation link to ${email}. Click it to verify your account.`;
+    verifyStatus.textContent = "";
+  }
+
+  function showOtpStep(userId, email) {
+    pendingUserId = userId;
+    pendingEmail = email || "";
+    tabs.style.display = "none";
+    form.style.display = "none";
+    verifyBox.style.display = "none";
+    otpForm.style.display = "flex";
+    title.textContent = "Two-Step Verification";
+    otpMsg.textContent = email
+      ? `Enter the 6-digit code sent to ${email}.`
+      : "Enter the 6-digit verification code sent to your email.";
+    otpError.textContent = "";
+    otpField.input.value = "";
+    otpField.input.focus();
   }
 
   syncMode(mode);
@@ -410,17 +565,79 @@ export function openAuthModal(initialMode = "login") {
   document.addEventListener("keydown", onKeyDown);
   tabLogin.addEventListener("click", () => syncMode("login"));
   tabRegister.addEventListener("click", () => syncMode("register"));
+  backToLoginBtn.addEventListener("click", () => syncMode("login"));
+
+  resendBtn.addEventListener("click", async () => {
+    if (!pendingEmail) return;
+    resendBtn.disabled = true;
+    verifyStatus.textContent = "Sending...";
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email: pendingEmail })
+      });
+      verifyStatus.textContent = res.ok
+        ? "Confirmation email sent. Check your inbox or spam folder."
+        : "Could not resend right now. Please wait a moment and try again.";
+    } catch {
+      verifyStatus.textContent = "Network error. Please try again.";
+    } finally {
+      resendBtn.disabled = false;
+    }
+  });
+
+  otpForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    otpError.textContent = "";
+    otpSubmitBtn.disabled = true;
+    try {
+      const res = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ userId: pendingUserId, code: otpField.input.value.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        otpError.textContent = data.message || data.error || "Invalid or expired code.";
+        return;
+      }
+      closeModal();
+      if (activeAuthContainer) {
+        await hydrateTopbarAuth(activeAuthContainer);
+      }
+      if (window.location.pathname === "/profile") {
+        window.location.reload();
+      }
+    } catch {
+      otpError.textContent = "Network error. Please try again.";
+    } finally {
+      otpSubmitBtn.disabled = false;
+    }
+  });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     errorEl.textContent = "";
-    submitBtn.disabled = true;
 
     const username = userField.input.value.trim();
     const password = passField.input.value;
     const displayName = displayField.input.value.trim();
+    const email = emailField.input.value.trim();
+
+    if (mode === "register" && !termsCheckbox.checked) {
+      errorEl.textContent = "Please confirm you are 18+ and accept the Terms & Conditions.";
+      return;
+    }
+
+    submitBtn.disabled = true;
     const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
-    const body = mode === "register" ? { username, password, displayName } : { username, password };
+    const body =
+      mode === "register"
+        ? { username, password, displayName, email, acceptedTerms: true }
+        : { username, password };
 
     try {
       const res = await fetch(endpoint, {
@@ -432,6 +649,16 @@ export function openAuthModal(initialMode = "login") {
       const data = await res.json();
       if (!res.ok || !data.ok) {
         errorEl.textContent = data.message || data.error || "Authentication failed.";
+        return;
+      }
+
+      if (data.requires2FA) {
+        showOtpStep(data.userId, data.email);
+        return;
+      }
+
+      if (mode === "register" && data.requiresEmailVerification) {
+        showVerifyPending(email);
         return;
       }
 
@@ -592,7 +819,6 @@ function mountDesktopPromoRail(activeKey = "", { force = false } = {}) {
 
 function applyFilterInPlace(target) {
   const normalized = (target === "mesas" || target === "tables") ? "tables" : target;
-  // Works on /lobby (.filter-chip[data-filter="..."]) AND on / (button text match)
   const chip = document.querySelector(`.filter-chip[data-filter="${normalized}"]`);
   if (chip) {
     chip.click();
@@ -638,6 +864,7 @@ function interceptFilterNav() {
     }
   });
 }
+
 export function applyUrlFilter() {
   const f = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
   if (!f) return;
