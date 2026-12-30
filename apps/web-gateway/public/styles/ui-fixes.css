@@ -24,7 +24,7 @@ main .filters {
   display: none !important;
 }
 
-/* Make existing promo-rail X close buttons unmistakably visible & clickable */
+/* High-contrast promo-rail X close buttons */
 #desktop-promo-rail .promo-rail-card {
   position: relative !important;
 }
@@ -55,18 +55,18 @@ main .filters {
   background: rgba(255, 255, 255, 0.22) !important;
 }
 
-/* Hide stray duplicate login forms rendered in page footer flow (e.g. /vip) */
+/* Hide stray duplicate login forms in /vip footer */
 body[data-page="vip"] footer form,
 body.page-vip footer form {
   display: none !important;
 }
 
-/* Clean, minimal registration extras (no Source of Funds clutter) */
+/* Clean, bulletproof registration extras (no salary/job clutter) */
 #bc-extra-reg-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 4px;
+  margin-top: 6px;
   margin-bottom: 14px;
 }
 #bc-extra-reg-fields .bc-field-wrap {
@@ -101,4 +101,60 @@ body.page-vip footer form {
 }
 #bc-extra-reg-fields input::placeholder {
   color: rgba(248, 250, 252, 0.45);
+}
+
+/* Per-game hover card animations + gold shimmer */
+.game-card, .bc-game-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(234, 179, 8, 0.22);
+  transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+.game-card:hover, .bc-game-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  border-color: #eab308;
+  box-shadow: 0 14px 32px rgba(234, 179, 8, 0.22), 0 0 0 1px rgba(234, 179, 8, 0.4);
+}
+.game-card img, .bc-game-card img {
+  transition: transform 0.45s ease;
+}
+.game-card:hover img, .bc-game-card:hover img {
+  transform: scale(1.08);
+}
+.game-card::after, .bc-game-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 215, 0, 0.18) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+.game-card:hover::after, .bc-game-card:hover::after {
+  transform: translateX(120%);
+}
+
+/* Dynamic game-screen background + Baja Casino branding watermark */
+#game-stage[data-active-game="sun-stone"],
+.bc-game-stage[data-active-game="sun-stone"] {
+  background: radial-gradient(circle at center, rgba(217, 119, 6, 0.28), rgba(10, 14, 22, 0.96)),
+              url("/assets/bg/sun-stone-bg.webp") center/cover no-repeat;
+}
+#game-stage[data-active-game="vault-777"],
+.bc-game-stage[data-active-game="vault-777"] {
+  background: radial-gradient(circle at center, rgba(234, 179, 8, 0.24), rgba(10, 14, 22, 0.96)),
+              url("/assets/bg/vault-777-bg.webp") center/cover no-repeat;
+}
+#game-stage::before, .bc-game-stage::before {
+  content: "BAJA CASINO";
+  position: absolute;
+  bottom: 12px;
+  right: 18px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: rgba(234, 179, 8, 0.45);
+  pointer-events: none;
+  z-index: 2;
 }

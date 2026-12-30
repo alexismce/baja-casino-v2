@@ -196,13 +196,15 @@ function mountAuthGate(initialMode = "login") {
     const password = passField.input.value;
     const displayName = displayField.input.value.trim();
     const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const email = (document.getElementById("bc-email-input")?.value || "").trim();
     const countryCode = document.getElementById("bc-country-select")?.value || "MX";
-    const sourceOfFunds = document.getElementById("bc-funds-select")?.value || "other";
-    const phone = (document.querySelector('#bc-extra-reg-fields input[name="phone"]')?.value || "").trim();
-    const promoCode = (document.querySelector('#bc-extra-reg-fields input[name="promoCode"]')?.value || "").trim();
+    const city = (document.getElementById("bc-city-input")?.value || "").trim();
+    const phone = (document.getElementById("bc-phone-input")?.value || "").trim();
+    const whatsapp = (document.getElementById("bc-whatsapp-input")?.value || "").trim() || phone;
+    const promoCode = (document.getElementById("bc-promo-input")?.value || "").trim();
     const body =
       mode === "register"
-        ? { username, password, displayName, countryCode, sourceOfFunds, phone, promoCode }
+        ? { username, password, displayName, email, countryCode, city, phone, whatsapp, promoCode }
         : { username, password };
 
     try {
@@ -266,4 +268,5 @@ export function waitForAuthenticatedUser() {
 
   return deferred.promise;
 }
+
 

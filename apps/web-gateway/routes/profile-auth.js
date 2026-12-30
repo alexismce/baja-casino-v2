@@ -119,6 +119,8 @@ export function createProfileAuthRouter({
       const sourceOfFunds = allowedFunds.has(rawFunds) ? rawFunds : "other";
       const phone = String(req.body?.phone || "").trim().slice(0, 32) || null;
       const promoCode = String(req.body?.promoCode || "").trim().toUpperCase().slice(0, 48) || null;
+      const city = String(req.body?.city || "").trim().slice(0, 80) || null;
+      const whatsapp = String(req.body?.whatsapp || "").trim().slice(0, 32) || phone;
 
       if (!/^[a-z0-9_]{3,24}$/.test(username)) {
         return res.status(400).json({
@@ -178,9 +180,8 @@ export function createProfileAuthRouter({
           }
 
           await client.query(
-            `INSERT INTO user_auth (user_id, username, email, password_hash, accepted_terms_at, country_code, source_of_funds, phone, promo_code)
-             VALUES ($1, $2, $3, $4, NOW(), $5, $6, $7, $8)`,
-            [userId, username, email, passwordHash, countryCode, sourceOfFunds, phone, promoCode],
+            `INSERT INTO user_auth (user_id, username, email, password_hash, accepted_terms_at, country_code, city, source_of_funds, phone, whatsapp, promo_code) VALUES ($1, $2, $3, $4, NOW(), $5, $6, $7, $8, $9, $10)`,
+            [userId, username, email, passwordHash, countryCode, city, sourceOfFunds, phone, whatsapp, promoCode],
           );
           await client.query(
             `INSERT INTO user_profiles (user_id, username, display_name, avatar_url)
@@ -351,6 +352,8 @@ export function createProfileAuthRouter({
       const sourceOfFunds = allowedFunds.has(rawFunds) ? rawFunds : "other";
       const phone = String(req.body?.phone || "").trim().slice(0, 32) || null;
       const promoCode = String(req.body?.promoCode || "").trim().toUpperCase().slice(0, 48) || null;
+      const city = String(req.body?.city || "").trim().slice(0, 80) || null;
+      const whatsapp = String(req.body?.whatsapp || "").trim().slice(0, 32) || phone;
 
       if (!username || !password || password.length > MAX_PASSWORD_LENGTH) {
         return res.status(400).json({ ok: false, error: "MISSING_CREDENTIALS" });
@@ -626,4 +629,5 @@ export function createProfileAuthRouter({
 
   return router;
 }
+
 

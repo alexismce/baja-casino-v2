@@ -50,9 +50,17 @@ function buildExtraRegFields() {
   const extra = document.createElement("div");
   extra.id = "bc-extra-reg-fields";
 
+  const email = document.createElement("input");
+  email.id = "bc-email-input";
+  email.type = "email";
+  email.name = "email";
+  email.required = true;
+  email.placeholder = "you@example.com";
+
   const country = document.createElement("select");
   country.id = "bc-country-select";
   country.name = "countryCode";
+  country.required = true;
   [["MX", "Mexico (MX)"], ["US", "United States (US)"], ["OTHER", "Other"]].forEach(([val, label]) => {
     const opt = document.createElement("option");
     opt.value = val;
@@ -60,21 +68,37 @@ function buildExtraRegFields() {
     country.appendChild(opt);
   });
 
+  const city = document.createElement("input");
+  city.id = "bc-city-input";
+  city.type = "text";
+  city.name = "city";
+  city.placeholder = "e.g. Tijuana";
+
   const phone = document.createElement("input");
   phone.id = "bc-phone-input";
   phone.type = "tel";
   phone.name = "phone";
-  phone.placeholder = "Optional";
+  phone.required = true;
+  phone.placeholder = "+52 664 000 0000";
+
+  const whatsapp = document.createElement("input");
+  whatsapp.id = "bc-whatsapp-input";
+  whatsapp.type = "tel";
+  whatsapp.name = "whatsapp";
+  whatsapp.placeholder = "Same as phone if blank";
 
   const promo = document.createElement("input");
   promo.id = "bc-promo-input";
   promo.type = "text";
   promo.name = "promoCode";
-  promo.placeholder = "Enter promo or gift card code (optional)";
+  promo.placeholder = "Promo or gift card code (optional)";
 
   extra.append(
-    makeLabeledField("Country", country),
-    makeLabeledField("Phone / WhatsApp", phone),
+    makeLabeledField("Email *", email, true),
+    makeLabeledField("Country / Region *", country),
+    makeLabeledField("City", city),
+    makeLabeledField("Phone Number *", phone),
+    makeLabeledField("WhatsApp (optional)", whatsapp),
     makeLabeledField("Promo / Gift Card", promo, true)
   );
   return extra;
