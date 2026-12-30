@@ -196,7 +196,14 @@ function mountAuthGate(initialMode = "login") {
     const password = passField.input.value;
     const displayName = displayField.input.value.trim();
     const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
-    const body = mode === "register" ? { username, password, displayName } : { username, password };
+    const countryCode = document.getElementById("bc-country-select")?.value || "MX";
+    const sourceOfFunds = document.getElementById("bc-funds-select")?.value || "other";
+    const phone = (document.querySelector('#bc-extra-reg-fields input[name="phone"]')?.value || "").trim();
+    const promoCode = (document.querySelector('#bc-extra-reg-fields input[name="promoCode"]')?.value || "").trim();
+    const body =
+      mode === "register"
+        ? { username, password, displayName, countryCode, sourceOfFunds, phone, promoCode }
+        : { username, password };
 
     try {
       const res = await fetch(endpoint, {
@@ -259,3 +266,4 @@ export function waitForAuthenticatedUser() {
 
   return deferred.promise;
 }
+

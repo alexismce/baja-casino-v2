@@ -113,6 +113,12 @@ export function createProfileAuthRouter({
       const email = normalizeEmail(req.body?.email);
       const acceptedTerms = Boolean(req.body?.acceptedTerms);
       const password = String(req.body?.password || "");
+      const countryCode = String(req.body?.countryCode || "MX").trim().toUpperCase().slice(0, 8) || "MX";
+      const allowedFunds = new Set(["salary", "business", "savings", "investments", "other"]);
+      const rawFunds = String(req.body?.sourceOfFunds || "other").trim().toLowerCase();
+      const sourceOfFunds = allowedFunds.has(rawFunds) ? rawFunds : "other";
+      const phone = String(req.body?.phone || "").trim().slice(0, 32) || null;
+      const promoCode = String(req.body?.promoCode || "").trim().toUpperCase().slice(0, 48) || null;
 
       if (!/^[a-z0-9_]{3,24}$/.test(username)) {
         return res.status(400).json({
@@ -172,9 +178,9 @@ export function createProfileAuthRouter({
           }
 
           await client.query(
-            `INSERT INTO user_auth (user_id, username, email, password_hash, accepted_terms_at)
-             VALUES ($1, $2, $3, $4, NOW())`,
-            [userId, username, email, passwordHash],
+            `INSERT INTO user_auth (user_id, username, email, password_hash, accepted_terms_at, country_code, source_of_funds, phone, promo_code)
+             VALUES ($1, $2, $3, $4, NOW(), $5, $6, $7, $8)`,
+            [userId, username, email, passwordHash, countryCode, sourceOfFunds, phone, promoCode],
           );
           await client.query(
             `INSERT INTO user_profiles (user_id, username, display_name, avatar_url)
@@ -339,6 +345,12 @@ export function createProfileAuthRouter({
     try {
       const username = String(req.body?.username || "").trim().toLowerCase();
       const password = String(req.body?.password || "");
+      const countryCode = String(req.body?.countryCode || "MX").trim().toUpperCase().slice(0, 8) || "MX";
+      const allowedFunds = new Set(["salary", "business", "savings", "investments", "other"]);
+      const rawFunds = String(req.body?.sourceOfFunds || "other").trim().toLowerCase();
+      const sourceOfFunds = allowedFunds.has(rawFunds) ? rawFunds : "other";
+      const phone = String(req.body?.phone || "").trim().slice(0, 32) || null;
+      const promoCode = String(req.body?.promoCode || "").trim().toUpperCase().slice(0, 48) || null;
 
       if (!username || !password || password.length > MAX_PASSWORD_LENGTH) {
         return res.status(400).json({ ok: false, error: "MISSING_CREDENTIALS" });
@@ -614,3 +626,4 @@ export function createProfileAuthRouter({
 
   return router;
 }
+
