@@ -435,10 +435,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const observer = new MutationObserver(() => {
     document.querySelectorAll("form").forEach((form) => {
+      const isRegister = Boolean(form.querySelector("#bc-dob-input"));
+      const existing = form.querySelector("#bc-confirm-password-input");
+      if (!isRegister) {
+        if (existing) {
+          const wrap = existing.closest(".field, .form-group, label") || existing.parentElement;
+          if (wrap && wrap !== form) wrap.remove();
+          else existing.remove();
+        }
+        return;
+      }
       const pw = form.querySelector("input[type=password]:not(#bc-confirm-password-input)");
-      if (!pw || form.querySelector("#bc-confirm-password-input")) return;
-      const isRegister = /register|create/i.test(form.textContent || "") || Boolean(form.querySelector("#bc-dob-input"));
-      if (!isRegister) return;
+      if (!pw || existing) return;
       const confirmInput = document.createElement("input");
       confirmInput.id = "bc-confirm-password-input";
       confirmInput.type = "password";
