@@ -167,7 +167,7 @@ function mountAuthGate(initialMode = "login") {
   termsBox.name = "acceptedTerms";
   termsWrap.append(termsBox, document.createTextNode(" I confirm I am 18+ and accept the Terms & Conditions."));
 
-  form.append(userField.wrap, displayField.wrap, passField.wrap, errorEl, submitBtn);
+  form.append(userField.wrap, displayField.wrap, passField.wrap, termsWrap, errorEl, submitBtn);
   card.append(brand, tabs, form, footerNote);
   overlay.append(backdrop, audioCorner, card);
   document.body.append(overlay);
@@ -180,6 +180,7 @@ function mountAuthGate(initialMode = "login") {
     tabRegister.classList.toggle("is-active", isReg);
     tabRegister.setAttribute("aria-selected", String(isReg));
     displayField.wrap.classList.toggle("is-hidden", !isReg);
+    termsWrap.classList.toggle("is-hidden", !isReg);
     passField.input.autocomplete = isReg ? "new-password" : "current-password";
     submitBtn.textContent = isReg ? "Create Account & Enter" : "Sign In & Enter";
     errorEl.textContent = "";
@@ -211,7 +212,7 @@ function mountAuthGate(initialMode = "login") {
     const promoCode = (document.getElementById("bc-promo-input")?.value || "").trim();
     const body =
       mode === "register"
-        ? { username, password, displayName, email, countryCode, city, phone, whatsapp, promoCode }
+        ? { username, password, displayName, email, countryCode, city, phone, whatsapp, promoCode, acceptedTerms: termsBox.checked }
         : { username, password };
 
     try {
