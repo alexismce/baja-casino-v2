@@ -406,9 +406,8 @@ const vipLimiter = createRateLimit(redis, {
   seconds: 10,
 });
 
-const hasExternalEngine = Boolean(
-  process.env.ENGINE_URL && process.env.INTERNAL_ENGINE_SECRET,
-);
+// ENGINE_URL alone decides: once set, the dev fallback is never used.
+const hasExternalEngine = Boolean(process.env.ENGINE_URL);
 const devWallets = new Map();
 const devRounds = new Map();
 const MAX_DEV_ROUNDS = 5000;
@@ -440,13 +439,37 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     return res.status(415).json({ error: "JSON_REQUIRED" });
   }
   const { gameId, action, idempotencyKey, payload } = req.body ?? {};
-  const sunStoneEnabled = hasExternalEngine
-    ? process.env.ENABLE_SUN_STONE === "true"
-    : process.env.ENABLE_SUN_STONE !== "false";
-  if (gameId !== "sun-stone" || action !== "spin" || !sunStoneEnabled) {
+  if (hasExternalEngine) {
+    const enabled =
+      (gameId === "sun-stone" && action === "spin" && process.env.ENABLE_SUN_STONE === "true") ||
+      (gameId === "vault-777" && action === "spin" && process.env.ENABLE_VAULT_777 === "true") ||
+      (gameId === "dice-classic" && action === "roll" && process.env.ENABLE_DICE_CLASSIC === "true");
+    if (!enabled) return res.status(422).json({ error: "GAME_DISABLED" });
+    if (!process.env.INTERNAL_ENGINE_SECRET) {
+      return res.status(503).json({ error: "ENGINE_UNAVAILABLE" });
+    }
+    try {
+      const out = await callEngine("/internal/actions", {
+        userId: req.user.id,
+        gameId,
+        action,
+        idempotencyKey,
+        payload: gameId === "dice-classic"
+          ? { bet: payload?.bet, target: payload?.target, direction: payload?.direction }
+          : { bet: payload?.bet },
+      });
+      return res.status(out.status).json(out.result);
+    } catch {
+      return res
+        .status(503)
+        .json({ error: "ACTION_STATUS_UNKNOWN", retryWithSameKey: true });
+    }
+  }
+  // Dev fallback (no ENGINE_URL): sun-stone only, in memory.
+  if (gameId !== "sun-stone" || action !== "spin" || process.env.ENABLE_SUN_STONE === "false") {
     return res.status(422).json({ error: "GAME_DISABLED" });
   }
-  if (!hasExternalEngine) {
+  {
     const key = typeof idempotencyKey === "string" ? idempotencyKey.trim() : "";
     if (!key || key.length > 128) return res.status(422).json({ error: "INVALID_IDEMPOTENCY_KEY" });
     const bet = payload?.bet;
@@ -491,20 +514,6 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     }
     devRounds.set(cacheKey, { requestHash, response });
     return res.json(response);
-  }
-  try {
-    const out = await callEngine("/internal/actions", {
-      userId: req.user.id,
-      gameId,
-      action,
-      idempotencyKey,
-      payload: { bet: payload?.bet },
-    });
-    res.status(out.status).json(out.result);
-  } catch {
-    res
-      .status(503)
-      .json({ error: "ACTION_STATUS_UNKNOWN", retryWithSameKey: true });
   }
 });
 

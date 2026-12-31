@@ -1,15 +1,34 @@
-﻿import { randomInt } from 'node:crypto';
-const SYMBOLS = ['sun', 'jaguar', 'eagle', 'gem', 'bars'];
+import { randomInt } from 'node:crypto';
+
+// Reel weights per symbol (relative). Equal weights: the paytable below carries the tuning.
+export const SYMBOL_WEIGHTS = Object.freeze({ sun: 1, jaguar: 1, eagle: 1, gem: 1, bars: 1 });
+// Line pay by matching count (x bet). Tuned to 96.0% RTP, ~32% hit at 300k spins.
+export const LINE_PAY = Object.freeze({ 3: 2, 4: 2, 5: 6 });
+export const SCATTER_MIN_SUNS = 6;
+export const SCATTER_PAY = 3; // x bet
 const ALLOWED_BETS = [10, 25, 50, 100, 250];
 const PAYLINES = [
   [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],
   [0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],
   [2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1]
 ];
+
 export function validateBet(bet) { return Number.isSafeInteger(bet) && ALLOWED_BETS.includes(bet); }
-export function spin(bet) {
-  if (!validateBet(bet)) throw new Error('INVALID_BET');
-  const grid = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => SYMBOLS[randomInt(SYMBOLS.length)]));
+
+/** Picks a symbol by weight. `rng(n)` returns an integer in [0, n). */
+export function pickSymbol(weights = SYMBOL_WEIGHTS, rng = (n) => randomInt(n)) {
+  const names = Object.keys(weights);
+  const total = names.reduce((a, k) => a + weights[k], 0);
+  let r = rng(total);
+  for (const k of names) {
+    if (r < weights[k]) return k;
+    r -= weights[k];
+  }
+  return names[names.length - 1];
+}
+
+/** Pays a 5x3 grid (grid[col][row]) on the paylines and scatter. Pure function. */
+export function evaluateGrid(grid, bet) {
   let payout = 0;
   const winningLines = [];
   for (let i = 0; i < PAYLINES.length; i++) {
@@ -21,13 +40,25 @@ export function spin(bet) {
       matches++;
     }
     if (matches >= 3) {
-      const amount = bet * matches;
+      const amount = bet * LINE_PAY[matches];
       payout += amount;
       winningLines.push({ line: i + 1, symbol: first, matches, amount });
     }
   }
   const suns = grid.flat().filter((s) => s === 'sun').length;
-  const scatterPrize = suns >= 3 ? bet * 3 : 0;
+  const scatterPrize = suns >= SCATTER_MIN_SUNS ? bet * SCATTER_PAY : 0;
   payout += scatterPrize;
-  return { grid, winningLines, suns, scatterPrize, payout };
+  return { winningLines, suns, scatterPrize, payout };
+}
+
+/**
+ * Spins 5 reels of 3 rows. `options.rng` exists for tests only; the engine never
+ * forwards a client-supplied rng, so production uses the CSPRNG.
+ */
+export function spin(bet, options = {}) {
+  if (!validateBet(bet)) throw new Error('INVALID_BET');
+  const rng = options.rng ?? ((n) => randomInt(n));
+  const weights = options.weights ?? SYMBOL_WEIGHTS;
+  const grid = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => pickSymbol(weights, rng)));
+  return { grid, ...evaluateGrid(grid, bet) };
 }
