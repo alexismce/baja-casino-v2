@@ -14,6 +14,63 @@ function getOrCreateAuthDeferred() {
   return window.__bcAuthDeferred;
 }
 
+
+function mountVerificationBanner(user) {
+  if (!user || user.emailVerified || !user.email) return;
+  if (document.getElementById("gate-verify-banner")) return;
+
+  const banner = document.createElement("div");
+  banner.id = "gate-verify-banner";
+  banner.className = "auth-verify-banner";
+  banner.setAttribute("role", "status");
+
+  const msg = document.createElement("span");
+  msg.textContent = `Verify your email (${user.email}) to unlock full account access.`;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn btn-secondary auth-resend-btn";
+  btn.textContent = "Resend verification";
+
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    msg.textContent = "Sending verification email...";
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email: user.email }),
+      });
+      msg.textContent = res.ok
+        ? `Verification link sent to ${user.email}.`
+        : "Could not resend verification email. Try again.";
+    } catch {
+      msg.textContent = "Network error while resending verification.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  banner.append(msg, btn);
+  document.body?.prepend(banner);
+}
+
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const status = params.get("verified");
+  if (!status) return;
+  const notice = document.createElement("div");
+  notice.id = "gate-verify-status";
+  notice.className = "auth-verify-banner";
+  notice.setAttribute("role", "status");
+  notice.textContent =
+    status === "ok"
+      ? "Email verified successfully."
+      : "Verification link expired or invalid. Request a new one.";
+  document.body?.prepend(notice);
+})();
+
 function resolveAuth(user) {
   window.__bcAuthenticatedUser = user;
   const deferred = getOrCreateAuthDeferred();
@@ -234,6 +291,7 @@ function mountAuthGate(initialMode = "login") {
         return;
       }
 
+      mountVerificationBanner(data.user);
       resolveAuth(data.user);
     } catch {
       errorEl.textContent = "Network error. Please try again.";
@@ -261,7 +319,8 @@ export function waitForAuthenticatedUser() {
         if (res.ok) {
           const data = await res.json().catch(() => ({}));
           if (data?.ok && data.user) {
-            resolveAuth(data.user);
+            mountVerificationBanner(data.user);
+      resolveAuth(data.user);
             return;
           }
         }
