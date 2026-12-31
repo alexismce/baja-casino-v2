@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "roulette-european",
+  "title": "Blackjack Classic",
+  "entry": "./index.js",
+  "stylesheet": "./theme.css",
+  "category": "tables",
+  "enabled": true,
+  "demoOnly": true,
+  "primaryAction": "deal",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false,
+    "defaultBet": 10,
+    "minBet": 10,
+    "maxBet": 500,
+    "availableBets": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp",
+  "ui": {
+    "category": "tables",
+    "primaryAction": "deal",
+    "tag": "Table Game",
+    "description": "Single-deck blackjack table with real cards, Hit, Stand, Double Down, and 3:2 natural payouts.",
+    "icon": "21",
+    "accentColor": "#10b981",
+    "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp"
+  },
+  "mode": "demoOnly"
+}
