@@ -349,13 +349,7 @@ export function waitForAuthenticatedUser() {
         if (res.ok) {
           const data = await res.json().catch(() => ({}));
           if (data?.ok && data.user) {
-            if (mode === "register" && data.requiresEmailVerification) {
-        mountVerificationBanner(data.user);
-        syncMode("login");
-        errorEl.textContent = data.message || "Check your email to confirm your account before signing in.";
-        return;
-      }
-      mountVerificationBanner(data.user);
+            mountVerificationBanner(data.user);
       resolveAuth(data.user);
             return;
           }
