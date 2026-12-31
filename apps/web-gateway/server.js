@@ -224,7 +224,6 @@ app.use(
 
 app.use(
   "/games",
-  authenticate,
   express.static("games", {
     dotfiles: "ignore",
     setHeaders: (res, filePath) => {
