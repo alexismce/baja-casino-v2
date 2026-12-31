@@ -249,6 +249,28 @@
             </div>
           </div>
 
+                    <div class="field-grid">
+            <div class="field">
+              <label for="reg-secret-question">Secret Question <span class="req" aria-hidden="true">*</span></label>
+              <select id="reg-secret-question" name="secretQuestion" required aria-required="true">
+                <option value="first_pet" selected>What was your first pet's name?</option>
+                <option value="birth_city">In what city were you born?</option>
+                <option value="first_car">What was your first vehicle?</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reg-secret-answer">Secret Answer <span class="req" aria-hidden="true">*</span></label>
+              <input id="reg-secret-answer" name="secretAnswer" type="text" required aria-required="true" placeholder="Your answer" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="reg-age-terms">
+              <input id="reg-age-terms" name="acceptTerms18Plus" type="checkbox" required aria-required="true" />
+              I confirm I am 18+ and accept the Terms & Conditions <span class="req" aria-hidden="true">*</span>
+            </label>
+            <p id="reg-age-terms-error" class="field-error" role="alert" hidden></p>
+          </div>
           <p class="compliance-note">
             You must be <strong>18+</strong> to enter. Virtual credits only — no real-money gambling or payouts.
           </p>

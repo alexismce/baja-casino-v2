@@ -159,6 +159,13 @@ function mountAuthGate(initialMode = "login") {
   const footerNote = document.createElement("p");
   footerNote.className = "auth-gate-note";
   footerNote.textContent = "Virtual Credits entertainment only · 18+ · No real-money rails";
+  const termsWrap = document.createElement("label");
+  termsWrap.className = "auth-gate-terms";
+  const termsBox = document.createElement("input");
+  termsBox.type = "checkbox";
+  termsBox.id = "gate-accepted-terms";
+  termsBox.name = "acceptedTerms";
+  termsWrap.append(termsBox, document.createTextNode(" I confirm I am 18+ and accept the Terms & Conditions."));
 
   form.append(userField.wrap, displayField.wrap, passField.wrap, errorEl, submitBtn);
   card.append(brand, tabs, form, footerNote);
