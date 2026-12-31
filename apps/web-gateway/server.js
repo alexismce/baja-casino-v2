@@ -8,6 +8,7 @@ import fs from "node:fs";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { createClient } from "redis";
+import { createAdminGamesRouter } from "./routes/adminGames.js";
 import { callEngine } from "./engine-client.js";
 import { createRateLimit } from "./middleware/rate-limit.js";
 import { saveLoungeMessage } from "./lib/socialRedis.js";
@@ -234,6 +235,7 @@ app.use(
   }),
 );
 app.use("/game-sdk", authenticate, express.static("packages/game-sdk", { dotfiles: "ignore" }));
+
 
 function normalizeSessionUser(rawSession) {
   if (!rawSession || typeof rawSession !== "object") {
@@ -541,6 +543,26 @@ app.use(
     authLimiter,
     profileLimiter,
   }),
+);
+
+function requireAdmin(req, res, next) {
+  const user = req.authUser || req.user || req.sessionUser || null;
+  if (!user) return res.status(401).json({ error: "LOGIN_REQUIRED" });
+  const allowlist = String(process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const email = String(user.email || "").toLowerCase();
+  const isAdmin = user.role === "admin" || user.isAdmin === true || (email && allowlist.includes(email));
+  if (!isAdmin) return res.status(403).json({ error: "ADMIN_REQUIRED" });
+  return next();
+}
+
+app.use(
+  "/api/admin/games",
+  authenticate,
+  requireAdmin,
+  createAdminGamesRouter({ pgPool, redis, requireAdmin })
 );
 const SUITE_PAGES = new Map([
   ["/profile", "profile.html"],

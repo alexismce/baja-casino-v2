@@ -35,9 +35,10 @@ export function validateTarget(target = DEFAULT_TARGET, direction = 'under') {
 /**
  * Computes exact win chance and payout multiplier (integer basis-point safe).
  */
-export function computeOdds(target = DEFAULT_TARGET, direction = 'under') {
+export function computeOdds(target = DEFAULT_TARGET, direction = 'under', rtpBps = 10000 - HOUSE_EDGE_BPS) {
   const winChance = direction === 'under' ? (target - 1) : (100 - target);
-  const rtpFactor = (10000 - HOUSE_EDGE_BPS) / 10000;
+  const safeRtpBps = Math.min(9950, Math.max(7500, Number.isFinite(Number(rtpBps)) ? Math.round(Number(rtpBps)) : (10000 - HOUSE_EDGE_BPS)));
+  const rtpFactor = safeRtpBps / 10000;
   const multiplier = Number(((100 / winChance) * rtpFactor).toFixed(4));
   return { winChance, multiplier, rtpPct: Number((rtpFactor * 100).toFixed(2)) };
 }
@@ -45,7 +46,7 @@ export function computeOdds(target = DEFAULT_TARGET, direction = 'under') {
 /**
  * Executes a single authoritative Dice Classic round using CSPRNG.
  */
-export function roll(bet, options = {}) {
+export function roll(bet, options = {}, config = {}) {
   if (!validateBet(bet)) {
     throw new Error('INVALID_BET');
   }
@@ -63,7 +64,7 @@ export function roll(bet, options = {}) {
   // Uniform 1..100 roll via crypto.randomInt
   const rolled = crypto.randomInt(1, 101);
   const won = check.direction === 'under' ? rolled < check.target : rolled > check.target;
-  const { winChance, multiplier, rtpPct } = computeOdds(check.target, check.direction);
+  const { winChance, multiplier, rtpPct } = computeOdds(check.target, check.direction, config?.rtpBps);
   const payout = won ? Math.floor(bet * multiplier) : 0;
 
   return {
