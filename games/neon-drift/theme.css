@@ -1,13 +1,43 @@
 .game-root {
   min-height: 520px;
   display: grid;
-  place-content: center;
-  gap: 10px;
-  padding: 28px;
-  color: #e0f2fe;
-  background: radial-gradient(circle at top, rgba(34, 211, 238, 0.22), rgba(9, 13, 24, 0.96));
-  border: 1px solid rgba(34, 211, 238, 0.45);
+  gap: 16px;
+  align-content: start;
+  padding: 24px;
+  color: #f8fafc;
+  background: radial-gradient(circle at top, rgba(16, 185, 129, 0.16), rgba(10, 14, 22, 0.96));
+  border: 1px solid rgba(212, 175, 55, 0.28);
   border-radius: 14px;
-  text-align: center;
 }
-.game-root .game-status { color: #67e8f9; font-weight: 600; }
+.bc-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bc-pill { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); font-weight: 600; }
+.bc-picks, .bc-road, .bc-buckets { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.bc-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #f8fafc; cursor: pointer; }
+.bc-btn[data-active="true"] { border-color: #fbbf24; background: rgba(251, 191, 36, 0.2); }
+.bc-btn--primary { background: #eab308; color: #090d16; font-weight: 700; border: none; }
+.bc-table { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 16px; }
+.bc-cards { display: flex; gap: 8px; min-height: 76px; margin-top: 8px; }
+.bc-card { width: 54px; height: 76px; border-radius: 8px; background: #f8fafc; color: #0f172a; display: grid; place-content: center; font-weight: 700; }
+.bc-card--red { color: #dc2626; }
+.bc-wheel { display: grid; place-items: center; padding: 12px; }
+.bc-pocket { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: #fff; border: 3px solid #fbbf24; }
+.bc-pocket--green { background: #059669; }
+.bc-pocket--red { background: #dc2626; }
+.bc-pocket--black { background: #1e293b; }
+.bc-plinko-board { display: grid; gap: 10px; justify-items: center; padding: 12px; }
+.bc-plinko-row { display: flex; gap: 18px; }
+.bc-peg { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.35); }
+.bc-peg--hit { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+.bc-bucket { flex: 1 1 64px; text-align: center; padding: 8px 4px; border-radius: 8px; background: rgba(255,255,255,0.08); font-size: 12px; font-weight: 700; }
+.bc-bucket[data-active="true"] { background: #10b981; color: #04130d; }
+.bc-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: #334155; }
+.bc-dot--red, .bc-dot--p { background: #dc2626; }
+.bc-dot--black, .bc-dot--b { background: #1e293b; }
+.bc-dot--green, .bc-dot--t { background: #059669; }
+.game-root {
+  background: radial-gradient(circle at top, rgba(34, 211, 238, 0.24), rgba(9, 13, 24, 0.97));
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #e0f2fe;
+}
+.bc-btn[data-active="true"] { border-color: #22d3ee; background: rgba(34, 211, 238, 0.2); }
+.bc-btn--primary { background: #22d3ee; color: #04121a; }
