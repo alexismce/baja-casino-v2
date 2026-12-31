@@ -9,6 +9,8 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { createClient } from "redis";
 import { createAdminGamesRouter } from "./routes/adminGames.js";
+import { attachAccess } from "./lib/rbac.js";
+import { createAdminUsersRouter } from "./routes/adminUsers.js";
 import { callEngine } from "./engine-client.js";
 import { createRateLimit } from "./middleware/rate-limit.js";
 import { saveLoungeMessage } from "./lib/socialRedis.js";
@@ -559,8 +561,22 @@ function requireAdmin(req, res, next) {
 }
 
 app.use(
+  "/api/admin",
+  authenticate,
+  attachAccess(pgPool)
+);
+
+app.use(
+  "/api/admin/users",
+  authenticate,
+  attachAccess(pgPool),
+  createAdminUsersRouter({ pgPool, redis })
+);
+
+app.use(
   "/api/admin/games",
   authenticate,
+  attachAccess(pgPool),
   requireAdmin,
   createAdminGamesRouter({ pgPool, redis, requireAdmin })
 );
