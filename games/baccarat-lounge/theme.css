@@ -1,3 +1,13 @@
-/* Baccarat Punto Banco (lounge) */
-.game-root { min-height: 520px; }
-
+.game-root {
+  min-height: 520px;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  padding: 28px;
+  color: #f8fafc;
+  background: linear-gradient(180deg, rgba(16, 48, 38, 0.88), rgba(11, 15, 23, 0.95));
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 14px;
+  text-align: center;
+}
+.game-root .game-status { color: #fbbf24; font-weight: 600; }
