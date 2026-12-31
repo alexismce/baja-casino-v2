@@ -46,3 +46,6 @@ summary.txt
 
 # Local v1 / AI Studio staging assets
 public/assets/ai_studio/
+
+test-results/
+playwright-report/

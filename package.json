@@ -25,6 +25,7 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "playwright": "^1.66.1",
     "socket.io-client": "^4.8.4"
   }

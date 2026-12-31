@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Members Lounge — Enter & Play</title>
+  <link rel="stylesheet" href="/css/auth-form.css" />
+  <script src="/js/auth-form.js" defer></script>
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="auth-heading">
+      <header class="auth-header">
+        <p class="auth-eyebrow">Private Members Lounge</p>
+        <h1 id="auth-heading" class="auth-title">Enter & Play</h1>
+        <p class="auth-subtitle">Sign in or create an account to access the lounge.</p>
+      </header>
+
+      <!-- Accessible Tab Switcher -->
+      <div class="auth-tabs" role="tablist" aria-label="Account access options">
+        <button
+          type="button"
+          id="tab-signin"
+          class="auth-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-signin"
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          id="tab-register"
+          class="auth-tab"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-register"
+        >
+          Create Account
+        </button>
+      </div>
+
+      <!-- Sign In Panel -->
+      <div
+        id="panel-signin"
+        class="auth-panel"
+        role="tabpanel"
+        aria-labelledby="tab-signin"
+        hidden
+      >
+        <form id="signin-form" class="auth-form" action="/api/auth/login" method="post" novalidate>
+          <div class="field">
+            <label for="signin-identifier">Username or Email <span class="req" aria-hidden="true">*</span></label>
+            <input
+              id="signin-identifier"
+              name="identifier"
+              type="text"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="solo_baja or you@example.com"
+              required
+              aria-required="true"
+            />
+          </div>
+          <div class="field">
+            <label for="signin-password">Password <span class="req" aria-hidden="true">*</span></label>
+            <div class="input-with-action">
+              <input
+                id="signin-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+                aria-required="true"
+              />
+              <button
+                type="button"
+                class="pw-toggle"
+                data-target="signin-password"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+      </div>
+
+      <!-- Create Account Panel -->
+      <div
+        id="panel-register"
+        class="auth-panel"
+        role="tabpanel"
+        aria-labelledby="tab-register"
+      >
+        <form id="register-form" class="auth-form" action="/api/auth/register" method="post" novalidate>
+          <p class="form-legend"><span class="req" aria-hidden="true">*</span> Required field</p>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="reg-username">Username <span class="req" aria-hidden="true">*</span></label>
+              <input
+                id="reg-username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="e.g. solo_baja"
+                required
+                aria-required="true"
+                aria-describedby="reg-username-error"
+              />
+              <p id="reg-username-error" class="field-error" role="alert" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="reg-display-name">Display Name <span class="opt">(optional)</span></label>
+              <input
+                id="reg-display-name"
+                name="displayName"
+                type="text"
+                autocomplete="nickname"
+                placeholder="e.g. Solo"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="reg-email">Email <span class="req" aria-hidden="true">*</span></label>
+            <input
+              id="reg-email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="you@example.com"
+              required
+              aria-required="true"
+              aria-describedby="reg-email-error"
+            />
+            <p id="reg-email-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="reg-password">Password <span class="req" aria-hidden="true">*</span></label>
+            <div class="input-with-action">
+              <input
+                id="reg-password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                placeholder="At least 8 characters"
+                required
+                aria-required="true"
+                aria-describedby="reg-password-hint reg-password-error"
+              />
+              <button
+                type="button"
+                class="pw-toggle"
+                data-target="reg-password"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                Show
+              </button>
+            </div>
+            <p id="reg-password-hint" class="field-hint">Use 8+ characters with a mix of letters and numbers.</p>
+            <p id="reg-password-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="reg-dob">Date of Birth <span class="req" aria-hidden="true">*</span></label>
+            <input
+              id="reg-dob"
+              name="dateOfBirth"
+              type="date"
+              autocomplete="bday"
+              required
+              aria-required="true"
+              aria-describedby="reg-dob-error"
+            />
+            <p id="reg-dob-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="reg-country">Country / Region <span class="req" aria-hidden="true">*</span></label>
+              <select
+                id="reg-country"
+                name="country"
+                autocomplete="country"
+                required
+                aria-required="true"
+              >
+                <option value="MX" selected>Mexico (MX)</option>
+                <option value="US">United States (US)</option>
+                <option value="CA">Canada (CA)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="reg-state">State <span class="req" aria-hidden="true">*</span></label>
+              <input
+                id="reg-state"
+                name="state"
+                type="text"
+                autocomplete="address-level1"
+                value="Baja California"
+                required
+                aria-required="true"
+              />
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="reg-city">City <span class="opt">(optional)</span></label>
+              <input
+                id="reg-city"
+                name="city"
+                type="text"
+                autocomplete="address-level2"
+                placeholder="e.g. Tijuana"
+              />
+            </div>
+
+            <div class="field">
+              <label for="reg-phone">Phone Number <span class="req" aria-hidden="true">*</span></label>
+              <input
+                id="reg-phone"
+                name="phone"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                placeholder="+52 664 000 0000"
+                required
+                aria-required="true"
+                aria-describedby="reg-phone-error"
+              />
+              <p id="reg-phone-error" class="field-error" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <p class="compliance-note">
+            You must be <strong>18+</strong> to enter. Virtual credits only — no real-money gambling or payouts.
+          </p>
+
+          <button type="submit" class="btn-primary">Create Account</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
