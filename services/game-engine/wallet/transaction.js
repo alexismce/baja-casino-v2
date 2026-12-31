@@ -14,6 +14,16 @@ function normalizeIdempotencyKey(key) {
   return trimmed;
 }
 
+/** Configured RTP for a game from game_configs, or undefined to use the engine default. */
+async function loadRtpBps(pool, gameId) {
+  try {
+    const { rows } = await pool.query('SELECT rtp_bps FROM game_configs WHERE game_id = $1', [gameId]);
+    return rows[0]?.rtp_bps ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function executeAction(pool, request) {
   const { userId, gameId, action, idempotencyKey: rawKey, payload } = request ?? {};
   const resolved = resolveGameAction(gameId, action);
@@ -22,9 +32,14 @@ export async function executeAction(pool, request) {
   if (!idempotencyKey) reject('INVALID_IDEMPOTENCY_KEY');
   const bet = payload?.bet;
   if (!resolved.validateBet(bet)) reject('INVALID_BET');
+  const parsed = resolved.parseOptions(payload);
+  if (!parsed.ok) reject(parsed.error);
+  const options = parsed.options;
+  const rtpBps = await loadRtpBps(pool, gameId);
 
+  // Hash covers every player choice (bet, plus target/direction for dice) so a replayed key with a different choice conflicts.
   const requestHash = createHash('sha256')
-    .update(JSON.stringify({ gameId, action, payload: { bet } }))
+    .update(JSON.stringify({ gameId, action, payload: { bet, ...options } }))
     .digest('hex');
 
   const db = await pool.connect();
@@ -53,7 +68,7 @@ export async function executeAction(pool, request) {
 
     const balanceBefore = Number(wallet.balance);
     if (balanceBefore < bet) reject('INSUFFICIENT_BALANCE');
-    const gameResult = resolved.execute(bet);
+    const gameResult = resolved.execute(bet, options, { rtpBps });
     const deltaVC = gameResult.payout - bet;
     const balanceAfter = balanceBefore + deltaVC;
     if (!Number.isSafeInteger(balanceAfter) || balanceAfter < 0) reject('INVALID_RESULT_BALANCE');

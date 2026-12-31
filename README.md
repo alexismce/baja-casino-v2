@@ -188,6 +188,8 @@ Strict VC-only isolation is required until formal licensing:
 | `REDIS_URL`               | Yes                   | Redis connection URL                                                         |
 | `PUBLIC_ORIGIN`           | Yes (comma-separated) | Allowed CORS origins                                                         |
 | `ENABLE_SUN_STONE`        | No                    | Feature flag for `sun-stone` game                                            |
+| `ENABLE_VAULT_777`        | No                    | Feature flag for `vault-777` game (engine-only; no dev fallback)            |
+| `ENABLE_DICE_CLASSIC`     | No                    | Feature flag for `dice-classic` game (engine-only; no dev fallback)         |
 | `ENABLE_REAL_MONEY_RAILS` | No                    | Real-money rails gate                                                        |
 | `DATABASE_URL`            | Yes                   | PostgreSQL connection string (use `${{ Postgres.DATABASE_URL }}` on Railway) |
 | `PGSSLMODE`               | No                    | SSL mode for PostgreSQL                                                      |

@@ -33,6 +33,18 @@ export function validateTarget(target = DEFAULT_TARGET, direction = 'under') {
 }
 
 /**
+ * Reads the player's target and direction from a request payload, applying the
+ * defaults, and validates them. Returns the options to execute and hash.
+ */
+export function parseOptions(payload = {}) {
+  const target = payload?.target ?? DEFAULT_TARGET;
+  const direction = payload?.direction ?? 'under';
+  const check = validateTarget(target, direction);
+  if (!check.ok) return { ok: false, error: check.error };
+  return { ok: true, options: { target: check.target, direction: check.direction } };
+}
+
+/**
  * Computes exact win chance and payout multiplier (integer basis-point safe).
  */
 export function computeOdds(target = DEFAULT_TARGET, direction = 'under', rtpBps = 10000 - HOUSE_EDGE_BPS) {
