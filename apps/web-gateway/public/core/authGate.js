@@ -56,20 +56,43 @@ function mountVerificationBanner(user) {
   document.body?.prepend(banner);
 }
 
-(() => {
+function mountVerifiedQueryNotice() {
   const params = new URLSearchParams(window.location.search);
   const status = params.get("verified");
   if (!status) return;
-  const notice = document.createElement("div");
-  notice.id = "gate-verify-status";
-  notice.className = "auth-verify-banner";
-  notice.setAttribute("role", "status");
+
+  let notice = document.getElementById("gate-verify-status");
+  if (!notice) {
+    notice = document.createElement("div");
+    notice.id = "gate-verify-status";
+    notice.className = "auth-verify-banner is-floating";
+    notice.setAttribute("role", "status");
+    notice.style.cssText =
+      "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;" +
+      "padding:10px 16px;border-radius:8px;background:#152238;color:#f8fafc;" +
+      "border:1px solid rgba(250,204,21,0.55);box-shadow:0 10px 30px rgba(0,0,0,0.45);" +
+      "font-size:14px;max-width:92vw;text-align:center;";
+  }
+
   notice.textContent =
     status === "ok"
       ? "Email verified successfully."
       : "Verification link expired or invalid. Request a new one.";
-  document.body?.prepend(notice);
-})();
+
+  const card = document.querySelector(`#${GATE_ID} .auth-gate-card`);
+  if (card) {
+    notice.classList.remove("is-floating");
+    notice.style.cssText =
+      "margin-bottom:12px;padding:10px 14px;border-radius:8px;" +
+      "background:rgba(21,34,56,0.95);color:#f8fafc;border:1px solid rgba(250,204,21,0.55);" +
+      "font-size:13px;text-align:center;";
+    card.prepend(notice);
+  } else if (!notice.isConnected) {
+    document.body?.prepend(notice);
+  }
+}
+
+mountVerifiedQueryNotice();
 
 function resolveAuth(user) {
   window.__bcAuthenticatedUser = user;
@@ -228,6 +251,7 @@ function mountAuthGate(initialMode = "login") {
   card.append(brand, tabs, form, footerNote);
   overlay.append(backdrop, audioCorner, card);
   document.body.append(overlay);
+  mountVerifiedQueryNotice();
 
   function syncMode(nextMode) {
     mode = nextMode === "register" ? "register" : "login";
