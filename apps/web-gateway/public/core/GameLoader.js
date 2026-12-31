@@ -11,7 +11,16 @@ const ALLOWED_MODULE_PATHS = new Map([
   ['neon-royale', '/games/neon-royale/index.js'],
   ['high-roller-cards', '/games/high-roller-cards/index.js'],
   ['vault-777', '/games/vault-777/index.js'],
-  ['blackjack-classic', '/games/blackjack-classic/index.js']
+    ['blackjack-classic', '/games/blackjack-classic/index.js'],
+  ['roulette-european', '/games/roulette-european/index.js'],
+  ['baccarat-lounge', '/games/baccarat-lounge/index.js'],
+  ['video-poker-jacks', '/games/video-poker-jacks/index.js'],
+  ['hilo-cards', '/games/hilo-cards/index.js'],
+  ['plinko-baja', '/games/plinko-baja/index.js'],
+  ['crash-baja', '/games/crash-baja/index.js'],
+  ['dice-classic', '/games/dice-classic/index.js'],
+  ['mariachi-slots', '/games/mariachi-slots/index.js'],
+  ['neon-drift', '/games/neon-drift/index.js']
 ]);
 
 function isValidGameInstance(instance) {
@@ -173,3 +182,4 @@ export function createGameLoader({
     }
   };
 }
+

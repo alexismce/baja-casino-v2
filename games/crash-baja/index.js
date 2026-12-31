@@ -1,13 +1,48 @@
-export function mount(container) {
-  const root = document.createElement('div');
-  root.className = 'game-root';
+export default class Cartridge {
+  constructor(manifest) {
+    this.manifest = manifest;
+    this.root = null;
+    this.statusEl = null;
+  }
 
-  const heading = document.createElement('h2');
-  heading.textContent = 'Crash Multiplier';
+  mount({ stage } = {}) {
+    const target = stage || null;
+    if (!target) return;
 
-  const note = document.createElement('p');
-  note.textContent = 'Demo mode ready.';
+    const root = document.createElement('div');
+    root.className = 'game-root';
 
-  root.append(heading, note);
-  container.replaceChildren(root);
+    const title = document.createElement('h2');
+    title.textContent = 'Crash Multiplier';
+
+    const desc = document.createElement('p');
+    desc.textContent = 'Rising multiplier demo.';
+
+    const status = document.createElement('p');
+    status.className = 'game-status';
+    status.textContent = 'Demo mode ready — press LAUNCH.';
+
+    root.append(title, desc, status);
+    target.replaceChildren(root);
+    this.root = root;
+    this.statusEl = status;
+  }
+
+  onAction(action) {
+    if (this.statusEl) {
+      this.statusEl.textContent = 'Action: ' + String(action || 'launch') + ' (demo round)';
+    }
+  }
+
+  destroy() {
+    if (this.root && this.root.parentNode) {
+      this.root.parentNode.removeChild(this.root);
+    }
+    this.root = null;
+    this.statusEl = null;
+  }
+}
+
+export function createCartridge({ manifest }) {
+  return new Cartridge(manifest);
 }

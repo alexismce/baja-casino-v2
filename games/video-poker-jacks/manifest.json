@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "video-poker-jacks",
-  "title": "Blackjack Classic",
+  "title": "Jacks or Better",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
   "category": "tables",
@@ -15,22 +15,22 @@
     "minBet": 10,
     "maxBet": 500,
     "availableBets": [
-      {},
-      {},
-      {},
-      {},
-      {},
-      {}
+      10,
+      25,
+      50,
+      100,
+      250,
+      500
     ]
   },
   "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp",
   "ui": {
     "category": "tables",
     "primaryAction": "deal",
-    "tag": "Table Game",
-    "description": "Single-deck blackjack table with real cards, Hit, Stand, Double Down, and 3:2 natural payouts.",
-    "icon": "21",
-    "accentColor": "#10b981",
+    "tag": "Video Poker",
+    "description": "Five-card draw demo table with hold toggles and classic payouts.",
+    "icon": "J",
+    "accentColor": "#d4af37",
     "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp"
   },
   "mode": "demoOnly"

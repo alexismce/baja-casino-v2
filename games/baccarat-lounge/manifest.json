@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "baccarat-lounge",
-  "title": "Blackjack Classic",
+  "title": "Baccarat Punto Banco",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
   "category": "tables",
@@ -15,23 +15,23 @@
     "minBet": 10,
     "maxBet": 500,
     "availableBets": [
-      {},
-      {},
-      {},
-      {},
-      {},
-      {}
+      10,
+      25,
+      50,
+      100,
+      250,
+      500
     ]
   },
-  "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp",
+  "thumb": "/assets/images_webp/bg_lounge_ocean.jpg",
   "ui": {
     "category": "tables",
     "primaryAction": "deal",
     "tag": "Table Game",
-    "description": "Single-deck blackjack table with real cards, Hit, Stand, Double Down, and 3:2 natural payouts.",
-    "icon": "21",
+    "description": "Player, Banker, and Tie demo rounds with third-card rules.",
+    "icon": "B",
     "accentColor": "#10b981",
-    "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp"
+    "thumb": "/assets/images_webp/bg_lounge_ocean.jpg"
   },
   "mode": "demoOnly"
 }

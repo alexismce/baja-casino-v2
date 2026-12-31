@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "dice-classic",
-  "title": "Blackjack Classic",
+  "title": "Classic Dice",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
-  "category": "tables",
+  "category": "instant",
   "enabled": true,
   "demoOnly": true,
-  "primaryAction": "deal",
+  "primaryAction": "roll",
   "economy": {
     "currency": "VC",
     "authoritativeSettlement": false,
@@ -15,22 +15,22 @@
     "minBet": 10,
     "maxBet": 500,
     "availableBets": [
-      {},
-      {},
-      {},
-      {},
-      {},
-      {}
+      10,
+      25,
+      50,
+      100,
+      250,
+      500
     ]
   },
   "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp",
   "ui": {
-    "category": "tables",
-    "primaryAction": "deal",
-    "tag": "Table Game",
-    "description": "Single-deck blackjack table with real cards, Hit, Stand, Double Down, and 3:2 natural payouts.",
-    "icon": "21",
-    "accentColor": "#10b981",
+    "category": "instant",
+    "primaryAction": "roll",
+    "tag": "Dice",
+    "description": "Over/under target slider with instant demo odds.",
+    "icon": "D6",
+    "accentColor": "#eab308",
     "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp"
   },
   "mode": "demoOnly"
