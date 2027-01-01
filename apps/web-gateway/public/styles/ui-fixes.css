@@ -146,6 +146,11 @@ body.page-vip footer form {
   background: radial-gradient(circle at center, rgba(234, 179, 8, 0.24), rgba(10, 14, 22, 0.96)),
               url("/assets/images_webp/slot_machine_cyber_1796377270648.webp") center/cover no-repeat;
 }
+#game-stage-container[data-active-game="neon-drift"],
+.bc-game-stage[data-active-game="neon-drift"] {
+  background: radial-gradient(circle at center, rgba(216, 179, 106, 0.16), rgba(13, 9, 18, 0.97)),
+              url("/assets/phantom-duchess/hero.jpg") center/cover no-repeat;
+}
 #game-stage-container::before, .bc-game-stage::before {
   content: "BAJA CASINO";
   position: absolute;
