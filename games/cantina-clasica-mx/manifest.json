@@ -1,0 +1,12 @@
+{
+  "region": "mexico",
+  "primaryAction": "spin",
+  "entry": "./index.js",
+  "name": "Cantina Clasica MX",
+  "currency": "VC",
+  "mode": "demoOnly",
+  "themeStyle": "editorial-matte",
+  "template": "phantom-touchman-vertical-lever",
+  "id": "cantina-clasica-mx",
+  "stylesheet": "./theme.css"
+}

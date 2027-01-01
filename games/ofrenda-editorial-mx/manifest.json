@@ -1,0 +1,12 @@
+{
+  "region": "mexico",
+  "primaryAction": "spin",
+  "entry": "./index.js",
+  "name": "Ofrenda Editorial",
+  "currency": "VC",
+  "mode": "demoOnly",
+  "themeStyle": "editorial-matte",
+  "template": "phantom-touchman-vertical-lever",
+  "id": "ofrenda-editorial-mx",
+  "stylesheet": "./theme.css"
+}

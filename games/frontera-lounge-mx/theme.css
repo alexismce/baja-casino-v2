@@ -1,0 +1,100 @@
+/* Auto-generated matte vertical lever variant: Frontera Lounge */
+.mx-cabinet {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  padding: 18px 54px 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #151e20 0%, #0d1315 100%);
+  border: 1px solid #5f7a78;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  color: #ede8de;
+}
+
+.mx-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(237, 232, 222, 0.12);
+}
+
+.mx-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(84px, 1fr));
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #11181a;
+  border: 1px solid rgba(237, 232, 222, 0.12);
+}
+
+.mx-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #1b2528;
+  border: 1px solid rgba(237, 232, 222, 0.1);
+  overflow: hidden;
+  padding: 6px;
+}
+
+.mx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mx-spin-btn {
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: 1px solid rgba(237, 232, 222, 0.2);
+  font-weight: 700;
+  cursor: pointer;
+  background: #8aa8a4;
+  color: #0f1618;
+}
+
+/* Palanca vertical mecanica mate al borde derecho */
+.mx-lever-vertical {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.mx-lever-knob {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #b36a5e;
+  border: 2px solid #d6cbb8;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 180ms ease;
+}
+
+.mx-lever-shaft {
+  width: 6px;
+  flex: 1;
+  margin-top: -2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #b8b0a2, #4d4841);
+}
+
+.mx-lever-vertical.is-pulled .mx-lever-knob {
+  transform: translateY(130px);
+}

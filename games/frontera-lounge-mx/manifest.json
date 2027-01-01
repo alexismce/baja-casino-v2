@@ -1,0 +1,12 @@
+{
+  "region": "mexico",
+  "primaryAction": "spin",
+  "entry": "./index.js",
+  "name": "Frontera Lounge",
+  "currency": "VC",
+  "mode": "demoOnly",
+  "themeStyle": "editorial-matte",
+  "template": "phantom-touchman-vertical-lever",
+  "id": "frontera-lounge-mx",
+  "stylesheet": "./theme.css"
+}

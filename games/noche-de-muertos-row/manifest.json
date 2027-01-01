@@ -1,0 +1,11 @@
+{
+  "region": "mexico",
+  "primaryAction": "spin",
+  "entry": "./index.js",
+  "name": "Noche de Muertos",
+  "currency": "VC",
+  "mode": "demoOnly",
+  "template": "phantom-touchman-vertical-lever",
+  "id": "noche-de-muertos-row",
+  "stylesheet": "./theme.css"
+}

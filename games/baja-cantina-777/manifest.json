@@ -1,0 +1,11 @@
+{
+  "region": "mexico",
+  "primaryAction": "spin",
+  "entry": "./index.js",
+  "name": "Baja Cantina 777",
+  "currency": "VC",
+  "mode": "demoOnly",
+  "template": "phantom-touchman-vertical-lever",
+  "id": "baja-cantina-777",
+  "stylesheet": "./theme.css"
+}

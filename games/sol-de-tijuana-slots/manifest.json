@@ -1,0 +1,11 @@
+{
+  "region": "mexico",
+  "primaryAction": "spin",
+  "entry": "./index.js",
+  "name": "Sol de Tijuana",
+  "currency": "VC",
+  "mode": "demoOnly",
+  "template": "phantom-touchman-vertical-lever",
+  "id": "sol-de-tijuana-slots",
+  "stylesheet": "./theme.css"
+}
