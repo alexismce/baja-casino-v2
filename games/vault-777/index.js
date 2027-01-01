@@ -14,8 +14,50 @@ const SYMBOLS = [
 
 const SYMBOL_MAP = new Map(SYMBOLS.map((s) => [s.id, s]));
 const WEIGHTED_POOL = SYMBOLS.flatMap((s) => Array.from({ length: s.weight }, () => s.id));
-const DEFAULT_BETS = [10, 25, 50, 100, 250, 500];
-const REEL_STOP_DELAYS = [700, 1020, 1380];
+const DEFAULT_BETS = [10, 25, 50, 100, 250];
+const REEL_STOP_DELAYS = [760, 1140, 1560];
+
+/** Synthesized Web Audio sound engine for brushed-steel Lounge Vault 777 */
+class VaultAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+  unlock() {
+    if (typeof window === 'undefined') return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!this.ctx) {
+      try { this.ctx = new AC(); } catch { return; }
+    }
+    if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
+  }
+  tone(freq, dur, type = 'sine', vol = 0.05, delay = 0, freqEnd = null) {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const t = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (freqEnd !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqEnd), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    } catch {}
+  }
+  betClick() { this.tone(1450, 0.036, 'triangle', 0.04, 0, 820); }
+  spinStart() { this.tone(210, 0.14, 'sawtooth', 0.04, 0, 440); this.tone(980, 0.045, 'triangle', 0.05, 0.02, 480); }
+  reelTick() { this.tone(860 + Math.random() * 240, 0.02, 'triangle', 0.022, 0, 420); }
+  reelStop(i) { this.tone(128 + i * 26, 0.13, 'sine', 0.12, 0, 46); this.tone(1620 + i * 160, 0.038, 'triangle', 0.06, 0.008, 560); }
+  pairWin() { this.tone(587, 0.16, 'sine', 0.05, 0); this.tone(880, 0.22, 'sine', 0.055, 0.08); }
+  tripleWin() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, i % 2 ? 'sine' : 'triangle', 0.06, i * 0.08)); }
+  jackpot() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, 0.42, 'triangle', 0.07, i * 0.075)); }
+}
 
 function pickSymbol() {
   return WEIGHTED_POOL[Math.floor(Math.random() * WEIGHTED_POOL.length)];
@@ -92,6 +134,8 @@ export default class Vault777Slot {
     this.el = {};
     this._timers = new Set();
     this._spinIntervals = [];
+    this._unsubs = [];
+    this.audio = new VaultAudio();
     this.destroyed = false;
   }
 
@@ -136,22 +180,42 @@ export default class Vault777Slot {
 
     const brand = document.createElement('div');
     brand.className = 'v7-brand';
+    const brandArt = document.createElement('img');
+    brandArt.className = 'v7-brand-art';
+    brandArt.src = this.manifest?.assets?.splash || '/games/vault-777/assets/splash-cover.webp';
+    brandArt.alt = 'Lounge Vault 777';
+    const brandText = document.createElement('div');
+    brandText.className = 'v7-brand-text';
     const title = document.createElement('h2');
     title.className = 'v7-title';
     title.textContent = this.manifest?.title || 'Lounge Vault 777';
     const subtitle = document.createElement('span');
     subtitle.className = 'v7-subtitle';
-    subtitle.textContent = '3-Reel Cyber Vault · Wild Substitution · VC Mode';
-    brand.append(title, subtitle);
+    subtitle.textContent = 'Gunmetal 3-Reel Vault · Wild Substitution · VC Mode';
+    brandText.append(title, subtitle);
+    brand.append(brandArt, brandText);
 
     const headerActions = document.createElement('div');
     headerActions.className = 'v7-header-actions';
+
+    const soundBtn = document.createElement('button');
+    soundBtn.type = 'button';
+    soundBtn.className = 'v7-chip-btn';
+    soundBtn.textContent = this.audio.muted ? 'Sound Off' : 'Sound On';
+    soundBtn.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.muted = !this.audio.muted;
+      soundBtn.textContent = this.audio.muted ? 'Sound Off' : 'Sound On';
+    });
+    this.el.soundBtn = soundBtn;
 
     const paytableBtn = document.createElement('button');
     paytableBtn.type = 'button';
     paytableBtn.className = 'v7-chip-btn';
     paytableBtn.textContent = 'Paytable';
     paytableBtn.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.betClick();
       this.state.paytableOpen = !this.state.paytableOpen;
       this.el.paytable.classList.toggle('is-open', this.state.paytableOpen);
       paytableBtn.classList.toggle('is-active', this.state.paytableOpen);
@@ -161,7 +225,7 @@ export default class Vault777Slot {
     statsBadge.className = 'v7-stats-badge';
     this.el.statsBadge = statsBadge;
 
-    headerActions.append(statsBadge, paytableBtn);
+    headerActions.append(statsBadge, soundBtn, paytableBtn);
     header.append(brand, headerActions);
 
     // Cabinet frame
@@ -342,13 +406,65 @@ export default class Vault777Slot {
 
     this._renderReels();
     this._updateUI();
+    this._bindHostListeners();
   }
 
-  setBet(amount) {
+  _bindHostListeners() {
+    if (typeof window === 'undefined') return;
+    const handler = (ev) => {
+      const action = ev?.detail?.action || ev?.detail?.type || ev?.type;
+      const nextBet = typeof ev?.detail?.bet === 'number'
+        ? ev.detail.bet
+        : ev?.detail?.payload?.bet;
+      if (typeof nextBet === 'number' && this.bets.includes(nextBet) && !this.state.spinning) {
+        this.state.bet = nextBet;
+        this._updateUI();
+      }
+      if (action === 'spin' || action === 'primaryAction') {
+        this.audio.unlock();
+        this.spin(ev?.detail);
+      }
+    };
+    for (const evt of ['cartridge:action', 'game:action', 'dock:spin', 'cartridge:bet']) {
+      window.addEventListener(evt, handler);
+      this._unsubs.push(() => window.removeEventListener(evt, handler));
+    }
+    const muteHandler = (ev) => {
+      if (typeof ev?.detail?.muted === 'boolean') {
+        this.audio.muted = ev.detail.muted;
+        if (this.el.soundBtn) this.el.soundBtn.textContent = this.audio.muted ? 'Sound Off' : 'Sound On';
+      }
+    };
+    window.addEventListener('bc:sound-mute', muteHandler);
+    this._unsubs.push(() => window.removeEventListener('bc:sound-mute', muteHandler));
+
+    const keyHandler = (ev) => {
+      if (ev.code === 'Space' && !ev.repeat) {
+        const tag = ev.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+        ev.preventDefault();
+        this.audio.unlock();
+        this.spin();
+      }
+    };
+    window.addEventListener('keydown', keyHandler);
+    this._unsubs.push(() => window.removeEventListener('keydown', keyHandler));
+  }
+
+  setBet(amount, notifyDock = true) {
     if (this.state.spinning) return;
-    if (Number.isInteger(amount) && amount > 0) {
+    if (Number.isInteger(amount) && amount > 0 && this.bets.includes(amount)) {
+      this.audio.unlock();
+      this.audio.betClick();
       this.state.bet = amount;
       this._updateUI();
+      if (notifyDock && typeof window !== 'undefined') {
+        try {
+          window.dispatchEvent(new CustomEvent('cartridge:bet', {
+            detail: { gameId: 'vault-777', bet: amount }
+          }));
+        } catch {}
+      }
     }
   }
 
@@ -427,7 +543,9 @@ export default class Vault777Slot {
       this.el.reelEls[r].classList.add('is-spinning');
     }
 
-    this._setStatus('Spinning reels…');
+    this.audio.unlock();
+    this.audio.spinStart();
+    this._setStatus('Spinning vault reels…');
     this._updateUI();
     this._syncWallet(-bet);
 
@@ -447,6 +565,7 @@ export default class Vault777Slot {
           const sym = SYMBOL_MAP.get(this.state.reels[r][row]) || SYMBOLS[0];
           this.el.cellImgs[r][row].img.src = sym.src;
         }
+        if (r === 2) this.audio.reelTick();
       }, 65);
       this._spinIntervals.push(iv);
 
@@ -454,6 +573,7 @@ export default class Vault777Slot {
         window.clearInterval(iv);
         this.state.reels[r] = finals[r];
         this._renderReels();
+        this.audio.reelStop(r);
         this.el.reelEls[r].classList.remove('is-spinning');
         this.el.reelEls[r].classList.add('is-stopping');
         if (r === 2) {
@@ -477,6 +597,11 @@ export default class Vault777Slot {
       this.el.paylineBeam.classList.add(outcome.kind === 'jackpot' ? 'is-jackpot' : 'is-win');
       if (outcome.kind === 'jackpot') {
         this.el.megaBanner.classList.add('is-visible');
+        this.audio.jackpot();
+      } else if (outcome.kind === 'win') {
+        this.audio.tripleWin();
+      } else {
+        this.audio.pairWin();
       }
       this._setStatus(`${outcome.label} (+${outcome.payout.toLocaleString()} VC)`, outcome.kind === 'jackpot' ? 'jackpot' : 'win');
       this._syncWallet(outcome.payout);
@@ -529,6 +654,8 @@ export default class Vault777Slot {
     this._clearSpinTimers();
     for (const id of this._timers) window.clearTimeout(id);
     this._timers.clear();
+    for (const off of this._unsubs) off();
+    this._unsubs = [];
     if (this.mountEl) this.mountEl.replaceChildren();
     this.el = {};
   }

@@ -4,7 +4,7 @@
   "title": "Lounge Vault 777",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
-  "assetVersion": "2027-01-01c",
+  "assetVersion": "2027-01-01d",
   "category": "slots",
   "enabled": true,
   "demoOnly": true,
@@ -14,8 +14,8 @@
     "authoritativeSettlement": false,
     "defaultBet": 10,
     "minBet": 10,
-    "maxBet": 500,
-    "availableBets": [10, 25, 50, 100, 250, 500]
+    "maxBet": 250,
+    "availableBets": [10, 25, 50, 100, 250]
   },
   "thumb": "/games/vault-777/assets/splash-cover.webp",
   "assets": {

@@ -138,13 +138,13 @@ body.page-vip footer form {
 /* Dynamic game-screen background + Baja Casino branding watermark */
 #game-stage-container[data-active-game="sun-stone"],
 .bc-game-stage[data-active-game="sun-stone"] {
-  background: radial-gradient(circle at center, rgba(217, 119, 6, 0.28), rgba(10, 14, 22, 0.96)),
-              url("/assets/images_webp/slot_backdrop_aztec_1796861336716.webp") center/cover no-repeat;
+  background: radial-gradient(circle at center, rgba(217, 119, 6, 0.16), rgba(10, 8, 5, 0.96)),
+              url("/games/sun-stone/assets/stage-bg.webp") center/cover no-repeat;
 }
 #game-stage-container[data-active-game="vault-777"],
 .bc-game-stage[data-active-game="vault-777"] {
-  background: radial-gradient(circle at center, rgba(234, 179, 8, 0.24), rgba(10, 14, 22, 0.96)),
-              url("/assets/images_webp/slot_machine_cyber_1796377270648.webp") center/cover no-repeat;
+  background: radial-gradient(circle at center, rgba(234, 179, 8, 0.14), rgba(9, 12, 18, 0.96)),
+              url("/games/vault-777/assets/stage-bg.webp") center/cover no-repeat;
 }
 #game-stage-container[data-active-game="neon-drift"],
 .bc-game-stage[data-active-game="neon-drift"] {
@@ -153,8 +153,8 @@ body.page-vip footer form {
 }
 #game-stage-container[data-active-game="phantom-touchman"],
 .bc-game-stage[data-active-game="phantom-touchman"] {
-  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.18), rgba(6, 10, 20, 0.97)),
-              url("/assets/phantom-touchman/fx/stage-bg.jpg") center/cover no-repeat;
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(6, 10, 20, 0.97)),
+              url("/games/phantom-touchman/assets/stage-bg.webp") center/cover no-repeat;
 }
 #game-stage-container::before, .bc-game-stage::before {
   content: "BAJA CASINO";

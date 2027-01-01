@@ -463,6 +463,12 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     return res.status(415).json({ error: "JSON_REQUIRED" });
   }
   const { gameId, action, idempotencyKey, payload } = req.body ?? {};
+  if (typeof gameId !== "string" || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(gameId)) {
+    return res.status(400).json({ error: "INVALID_GAME_ID" });
+  }
+  if (typeof action !== "string" || !/^[a-z0-9_-]{1,40}$/.test(action)) {
+    return res.status(400).json({ error: "INVALID_ACTION" });
+  }
   const liveCfg = await gameConfigStore.get(gameId);
   if (liveCfg && liveCfg.enabled === false) {
     return res.status(422).json({
@@ -474,7 +480,8 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     const enabled =
       (gameId === "sun-stone" && action === "spin" && process.env.ENABLE_SUN_STONE === "true") ||
       (gameId === "vault-777" && action === "spin" && process.env.ENABLE_VAULT_777 === "true") ||
-      (gameId === "dice-classic" && action === "roll" && process.env.ENABLE_DICE_CLASSIC === "true");
+      (gameId === "dice-classic" && action === "roll" && process.env.ENABLE_DICE_CLASSIC === "true") ||
+      (gameId === "phantom-touchman" && action === "spin" && process.env.ENABLE_PHANTOM_TOUCHMAN === "true");
     if (!enabled) return res.status(422).json({ error: "GAME_DISABLED" });
     if (liveCfg && typeof payload?.bet === "number" && (payload.bet < liveCfg.min_bet || payload.bet > liveCfg.max_bet)) {
       return res.status(422).json({ error: "BET_OUT_OF_RANGE", minBet: liveCfg.min_bet, maxBet: liveCfg.max_bet });
@@ -483,14 +490,17 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
       return res.status(503).json({ error: "ENGINE_UNAVAILABLE" });
     }
     try {
+      const forwardedPayload = gameId === "dice-classic"
+        ? { bet: payload?.bet, target: payload?.target, direction: payload?.direction, rtpBps: liveCfg?.rtp_bps }
+        : gameId === "phantom-touchman"
+          ? { bet: payload?.bet, hauntActive: Boolean(payload?.hauntActive), hauntSpins: Number(payload?.hauntSpins || 0), lockedRows: Array.isArray(payload?.lockedRows) ? payload.lockedRows : [], rtpBps: liveCfg?.rtp_bps }
+          : { bet: payload?.bet, rtpBps: liveCfg?.rtp_bps };
       const out = await callEngine("/internal/actions", {
         userId: req.user.id,
         gameId,
         action,
         idempotencyKey,
-        payload: gameId === "dice-classic"
-          ? { bet: payload?.bet, target: payload?.target, direction: payload?.direction, rtpBps: liveCfg?.rtp_bps }
-          : { bet: payload?.bet, rtpBps: liveCfg?.rtp_bps },
+        payload: forwardedPayload,
       });
       return res.status(out.status).json(out.result);
     } catch {
@@ -503,7 +513,8 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
   const devEnabled =
     (gameId === "sun-stone" && process.env.ENABLE_SUN_STONE !== "false") ||
     (gameId === "vault-777" && process.env.ENABLE_VAULT_777 !== "false") ||
-    (gameId === "dice-classic" && process.env.ENABLE_DICE_CLASSIC !== "false");
+    (gameId === "dice-classic" && process.env.ENABLE_DICE_CLASSIC !== "false") ||
+    (gameId === "phantom-touchman" && process.env.ENABLE_PHANTOM_TOUCHMAN !== "false");
   const resolved = devEnabled ? resolveGameAction(gameId, action) : null;
   if (!resolved) {
     return res.status(422).json({ error: "GAME_DISABLED" });
@@ -537,6 +548,10 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
         replayed: true,
         currentBalance: getDevBalance(req.user.id),
       });
+    }
+    if (devRounds.size >= 2000) {
+      const oldestKey = devRounds.keys().next().value;
+      if (oldestKey !== undefined) devRounds.delete(oldestKey);
     }
     const balanceBefore = getDevBalance(req.user.id);
     if (balanceBefore < bet) {
