@@ -124,7 +124,7 @@ export function createGameLoader({
               if (manifest.mode === 'authoritative' && typeof globalThis.fetch === 'function') {
                 splash?.update('Waking game engine...', 70);
                 try {
-                  await globalThis.fetch('/api/wallet/balance', { credentials: 'include' });
+                  await globalThis.fetch('/api/wallet', { credentials: 'include' });
                 } catch {}
               }
               splash?.update('Preparing table...', 90);
@@ -176,6 +176,41 @@ export function createGameLoader({
       if (!isValidGameInstance(instance)) {
         return createUnavailableCartridge(manifest, 'Cartridge missing mount/unmount', doc);
       }
+
+      // Normalize splash display for class-based/factory cartridges when running in a real DOM
+      if (typeof mod?.mount !== 'function' && typeof instance.mount === 'function') {
+        const originalMount = instance.mount.bind(instance);
+        instance.mount = async (container, ctx = {}) => {
+          const canShowSplash = Boolean(
+            container &&
+            doc &&
+            typeof doc.createElement === 'function' &&
+            typeof container.appendChild === 'function' &&
+            typeof container.querySelector === 'function'
+          );
+          const splash = canShowSplash
+            ? createGameSplash(container, {
+                title: manifest.title || manifest.id,
+                thumb: manifest.thumb || manifest.ui?.thumb || '',
+                mode: manifest.mode
+              })
+            : null;
+          splash?.show('Loading game cartridge...');
+          splash?.update('Preparing table...', 70);
+          try {
+            if (manifest.mode === 'authoritative' && typeof globalThis.fetch === 'function') {
+              splash?.update('Waking game engine...', 85);
+              try {
+                await globalThis.fetch('/api/wallet', { credentials: 'include' });
+              } catch {}
+            }
+            return await originalMount(container, ctx);
+          } finally {
+            splash?.hide();
+          }
+        };
+      }
+
       return instance;
     } catch {
       return createUnavailableCartridge(manifest, 'Unable to load cartridge module', doc);

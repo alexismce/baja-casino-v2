@@ -227,6 +227,7 @@ app.use(
 
 app.use(
   "/games",
+  authenticate,
   express.static("games", {
     dotfiles: "ignore",
     setHeaders: (res, filePath) => {
@@ -465,19 +466,29 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
         .json({ error: "ACTION_STATUS_UNKNOWN", retryWithSameKey: true });
     }
   }
-  // Dev fallback (no ENGINE_URL): sun-stone only, in memory.
-  if (gameId !== "sun-stone" || action !== "spin" || process.env.ENABLE_SUN_STONE === "false") {
+  // Dev fallback (no ENGINE_URL): supports all registered engine games in memory.
+  const devEnabled =
+    (gameId === "sun-stone" && process.env.ENABLE_SUN_STONE !== "false") ||
+    (gameId === "vault-777" && process.env.ENABLE_VAULT_777 !== "false") ||
+    (gameId === "dice-classic" && process.env.ENABLE_DICE_CLASSIC !== "false");
+  const resolved = devEnabled ? resolveGameAction(gameId, action) : null;
+  if (!resolved) {
     return res.status(422).json({ error: "GAME_DISABLED" });
   }
   {
     const key = typeof idempotencyKey === "string" ? idempotencyKey.trim() : "";
     if (!key || key.length > 128) return res.status(422).json({ error: "INVALID_IDEMPOTENCY_KEY" });
     const bet = payload?.bet;
-    if (!validateSunStoneBet(bet)) {
+    if (!resolved.validateBet(bet)) {
       return res.status(422).json({ error: "INVALID_BET" });
     }
+    const parsedOptions = resolved.parseOptions(payload);
+    if (!parsedOptions.ok) {
+      return res.status(422).json({ error: parsedOptions.error });
+    }
+    const options = parsedOptions.options;
     const requestHash = createHash("sha256")
-      .update(JSON.stringify({ gameId, action, payload: { bet } }))
+      .update(JSON.stringify({ gameId, action, payload: { bet, ...options } }))
       .digest("hex");
     const cacheKey = `${req.user.id}:${key}`;
     if (devRounds.has(cacheKey)) {
@@ -495,7 +506,7 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     if (balanceBefore < bet) {
       return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });
     }
-    const gameResult = sunStoneSpin(bet);
+    const gameResult = resolved.execute(bet, options, {});
     const deltaVC = gameResult.payout - bet;
     const balanceAfter = balanceBefore + deltaVC;
     devWallets.set(req.user.id, balanceAfter);
@@ -569,26 +580,32 @@ function requireAdmin(req, res, next) {
   return next();
 }
 
-app.use(
-  "/api/admin",
-  authenticate,
-  attachAccess(pgPool)
-);
+if (pgPool) {
+  app.use(
+    "/api/admin",
+    authenticate,
+    attachAccess(pgPool)
+  );
 
-app.use(
-  "/api/admin/users",
-  authenticate,
-  attachAccess(pgPool),
-  createAdminUsersRouter({ pgPool, redis })
-);
+  app.use(
+    "/api/admin/users",
+    authenticate,
+    attachAccess(pgPool),
+    createAdminUsersRouter({ pgPool, redis })
+  );
 
-app.use(
-  "/api/admin/games",
-  authenticate,
-  attachAccess(pgPool),
-  requireAdmin,
-  createAdminGamesRouter({ pgPool, redis, requireAdmin })
-);
+  app.use(
+    "/api/admin/games",
+    authenticate,
+    attachAccess(pgPool),
+    requireAdmin,
+    createAdminGamesRouter({ pgPool, redis, requireAdmin })
+  );
+} else {
+  app.use("/api/admin", authenticate, (_req, res) => {
+    res.status(503).json({ error: "DATABASE_UNAVAILABLE" });
+  });
+}
 const SUITE_PAGES = new Map([
   ["/profile", "profile.html"],
   ["/lobby", "lobby.html"],

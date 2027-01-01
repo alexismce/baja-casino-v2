@@ -3,6 +3,7 @@ export default class Cartridge {
     this.manifest = manifest;
     this.bet = manifest?.economy?.defaultBet || 10;
     this.balance = 1000;
+    this.gateway = null;
     this.running = false;
     this.multiplier = 1.0;
     this.crashAt = 1.0;
@@ -13,8 +14,18 @@ export default class Cartridge {
     this.unsubs = [];
   }
 
-  mount({ stage } = {}) {
-    this.stage = stage || null;
+  emitUI(eventName, payload) {
+    if (typeof this.gateway?.emitUI === 'function') this.gateway.emitUI(eventName, payload);
+    else if (typeof this.gateway?.emit === 'function') this.gateway.emit(eventName, payload);
+    else if (typeof window !== 'undefined' && window.eventBus?.emit) window.eventBus.emit(eventName, payload);
+  }
+
+  mount(container, ctx = {}) {
+    const stage = container && typeof container.replaceChildren === 'function' ? container : container?.stage || null;
+    const opts = container && typeof container.replaceChildren === 'function' ? (ctx || {}) : (container || {});
+    this.stage = stage;
+    this.gateway = opts.gateway || this.gateway || null;
+    if (typeof opts.balance === 'number' && Number.isFinite(opts.balance)) this.balance = opts.balance;
     if (!this.stage) return;
 
     const root = document.createElement('div');
@@ -86,6 +97,8 @@ export default class Cartridge {
     const payout = Math.round(this.stake * this.multiplier);
     this.balance += payout;
     this.renderBalance();
+    this.emitUI('wallet:sync', { balance: this.balance, gameId: this.manifest?.id || 'crash-baja' });
+    this.emitUI('vip:round', { gameId: this.manifest?.id || 'crash-baja', bet: this.stake, payout });
     this.statusEl.textContent = `Cashed out at ${this.multiplier.toFixed(2)}x (+${payout - this.stake} VC)`;
   }
 
@@ -101,6 +114,7 @@ export default class Cartridge {
     this.stake = Math.min(this.bet, this.balance);
     this.balance -= this.stake;
     this.renderBalance();
+    this.emitUI('wallet:sync', { balance: this.balance, gameId: this.manifest?.id || 'crash-baja' });
 
     const r = Math.max(0.0001, Math.random());
     this.crashAt = Math.min(15, Math.max(1.15, Number((0.99 / r).toFixed(2))));
@@ -118,9 +132,21 @@ export default class Cartridge {
         this.running = false;
         this.cashBtn.disabled = true;
         this.multEl.className = 'bc-pocket bc-pocket--red';
+        this.emitUI('vip:round', { gameId: this.manifest?.id || 'crash-baja', bet: this.stake, payout: 0 });
         this.statusEl.textContent = `Crashed at ${this.crashAt.toFixed(2)}x (-${this.stake} VC)`;
       }
     }, 90);
+  }
+
+  onEvent(name, payload = {}) {
+    if (name === 'game:action') {
+      const action = payload?.action || this.manifest?.ui?.primaryAction || 'launch';
+      this.onAction(action, payload?.payload || payload);
+    }
+  }
+
+  unmount() {
+    this.destroy();
   }
 
   destroy() {

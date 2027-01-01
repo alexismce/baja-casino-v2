@@ -23,7 +23,7 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/bg_lounge_ocean.jpg",
+  "thumb": "/assets/images_webp/slot_backdrop_neon_1797573715886.webp",
   "ui": {
     "category": "slots",
     "primaryAction": "spin",
@@ -31,7 +31,7 @@
     "description": "High-contrast neon showcase grid with cascading demo wins.",
     "icon": "N",
     "accentColor": "#22d3ee",
-    "thumb": "/assets/images_webp/bg_lounge_ocean.jpg"
+    "thumb": "/assets/images_webp/slot_backdrop_neon_1797573715886.webp"
   },
   "mode": "demoOnly"
 }

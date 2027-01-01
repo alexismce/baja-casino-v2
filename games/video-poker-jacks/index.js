@@ -41,6 +41,7 @@ export default class Cartridge {
     this.manifest = manifest;
     this.bet = manifest?.economy?.defaultBet || 10;
     this.balance = 1000;
+    this.gateway = null;
     this.deck = [];
     this.hand = [];
     this.held = [false, false, false, false, false];
@@ -50,8 +51,18 @@ export default class Cartridge {
     this.unsubs = [];
   }
 
-  mount({ stage } = {}) {
-    this.stage = stage || null;
+  emitUI(eventName, payload) {
+    if (typeof this.gateway?.emitUI === 'function') this.gateway.emitUI(eventName, payload);
+    else if (typeof this.gateway?.emit === 'function') this.gateway.emit(eventName, payload);
+    else if (typeof window !== 'undefined' && window.eventBus?.emit) window.eventBus.emit(eventName, payload);
+  }
+
+  mount(container, ctx = {}) {
+    const stage = container && typeof container.replaceChildren === 'function' ? container : container?.stage || null;
+    const opts = container && typeof container.replaceChildren === 'function' ? (ctx || {}) : (container || {});
+    this.stage = stage;
+    this.gateway = opts.gateway || this.gateway || null;
+    if (typeof opts.balance === 'number' && Number.isFinite(opts.balance)) this.balance = opts.balance;
     if (!this.stage) return;
 
     const root = document.createElement('div');
@@ -143,6 +154,7 @@ export default class Cartridge {
       this.held = [false, false, false, false, false];
       this.phase = 'drawn';
       this.renderBalance();
+      this.emitUI('wallet:sync', { balance: this.balance, gameId: this.manifest?.id || 'video-poker-jacks' });
       this.renderHand();
       this.statusEl.textContent = `Dealt for ${stake} VC — select HOLD cards and press DEAL.`;
       return;
@@ -157,7 +169,20 @@ export default class Cartridge {
     this.balance += payout;
     this.renderHand();
     this.renderBalance();
+    this.emitUI('wallet:sync', { balance: this.balance, gameId: this.manifest?.id || 'video-poker-jacks' });
+    this.emitUI('vip:round', { gameId: this.manifest?.id || 'video-poker-jacks', bet: this.lastStake, payout });
     this.statusEl.textContent = `${result.label} — Payout ${payout} VC (net ${payout - this.lastStake >= 0 ? '+' : ''}${payout - this.lastStake} VC)`;
+  }
+
+  onEvent(name, payload = {}) {
+    if (name === 'game:action') {
+      const action = payload?.action || this.manifest?.ui?.primaryAction || 'deal';
+      this.onAction(action, payload?.payload || payload);
+    }
+  }
+
+  unmount() {
+    this.destroy();
   }
 
   destroy() {

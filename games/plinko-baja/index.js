@@ -10,6 +10,7 @@ export default class Cartridge {
     this.risk = 'medium';
     this.bet = manifest?.economy?.defaultBet || 10;
     this.balance = 1000;
+    this.gateway = null;
     this.dropping = false;
     this.stage = null;
     this.root = null;
@@ -17,8 +18,18 @@ export default class Cartridge {
     this.unsubs = [];
   }
 
-  mount({ stage } = {}) {
-    this.stage = stage || null;
+  emitUI(eventName, payload) {
+    if (typeof this.gateway?.emitUI === 'function') this.gateway.emitUI(eventName, payload);
+    else if (typeof this.gateway?.emit === 'function') this.gateway.emit(eventName, payload);
+    else if (typeof window !== 'undefined' && window.eventBus?.emit) window.eventBus.emit(eventName, payload);
+  }
+
+  mount(container, ctx = {}) {
+    const stage = container && typeof container.replaceChildren === 'function' ? container : container?.stage || null;
+    const opts = container && typeof container.replaceChildren === 'function' ? (ctx || {}) : (container || {});
+    this.stage = stage;
+    this.gateway = opts.gateway || this.gateway || null;
+    if (typeof opts.balance === 'number' && Number.isFinite(opts.balance)) this.balance = opts.balance;
     if (!this.stage) return;
 
     const root = document.createElement('div');
@@ -166,10 +177,23 @@ export default class Cartridge {
       this.dropping = false;
       this.renderBuckets(slot);
       this.renderBalance();
+      this.emitUI('wallet:sync', { balance: this.balance, gameId: this.manifest?.id || 'plinko-baja' });
+      this.emitUI('vip:round', { gameId: this.manifest?.id || 'plinko-baja', bet: stake, payout });
       this.statusEl.textContent = `Bucket ${mult}x — Returned ${payout} VC (net ${payout - stake >= 0 ? '+' : ''}${payout - stake} VC)`;
     };
 
     stepDrop();
+  }
+
+  onEvent(name, payload = {}) {
+    if (name === 'game:action') {
+      const action = payload?.action || this.manifest?.ui?.primaryAction || 'drop';
+      this.onAction(action, payload?.payload || payload);
+    }
+  }
+
+  unmount() {
+    this.destroy();
   }
 
   destroy() {

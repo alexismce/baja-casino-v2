@@ -23,7 +23,7 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/bg_lounge_ocean.jpg",
+  "thumb": "/assets/images_webp/slot_backdrop_western_1797573712324.webp",
   "ui": {
     "category": "tables",
     "primaryAction": "deal",
@@ -31,7 +31,7 @@
     "description": "Predict higher or lower cards with escalating demo multipliers.",
     "icon": "HL",
     "accentColor": "#38bdf8",
-    "thumb": "/assets/images_webp/bg_lounge_ocean.jpg"
+    "thumb": "/assets/images_webp/slot_backdrop_western_1797573712324.webp"
   },
   "mode": "demoOnly"
 }

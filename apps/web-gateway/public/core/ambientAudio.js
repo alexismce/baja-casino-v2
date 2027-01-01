@@ -83,7 +83,7 @@ function ensureController() {
   audio.id = "bc-ambient-audio";
   audio.src = AMBIENT_TRACK_SRC;
   audio.loop = true;
-  audio.preload = "metadata";
+  audio.preload = "auto";
   audio.volume = 0;
 
   let enabled = readStoredEnabled();
@@ -91,7 +91,7 @@ function ensureController() {
   let waitingForGesture = false;
   let fadeRaf = 0;
   let saveTimer = 0;
-  let buttonEl = null;
+  const buttons = new Set();
 
   const savedTime = readStoredTime();
   if (savedTime > 0) {
@@ -133,26 +133,31 @@ function ensureController() {
   }
 
   function updateButton() {
-    if (!buttonEl) return;
     const isPlaying = !audio.paused && !audio.muted && enabled && !gameMuted;
-    buttonEl.classList.toggle("is-playing", isPlaying);
-    buttonEl.setAttribute("aria-pressed", String(isPlaying));
-    buttonEl.setAttribute(
-      "aria-label",
-      isPlaying
-        ? "Pause ambient soundtrack (Velvet Stakes)"
-        : "Play ambient soundtrack (Velvet Stakes)",
-    );
-    buttonEl.title = isPlaying
-      ? "Velvet Stakes — Ambient Music On (click to mute)"
-      : waitingForGesture && enabled && !gameMuted
-        ? "Click anywhere or here to start Velvet Stakes ambient music"
-        : "Velvet Stakes — Ambient Music Off (click to play)";
+    for (const buttonEl of buttons) {
+      if (!buttonEl || !buttonEl.isConnected && buttons.size > 1) {
+        if (buttonEl && !buttonEl.isConnected) buttons.delete(buttonEl);
+        continue;
+      }
+      buttonEl.classList.toggle("is-playing", isPlaying);
+      buttonEl.setAttribute("aria-pressed", String(isPlaying));
+      buttonEl.setAttribute(
+        "aria-label",
+        isPlaying
+          ? "Pause ambient soundtrack (Velvet Stakes)"
+          : "Play ambient soundtrack (Velvet Stakes)",
+      );
+      buttonEl.title = isPlaying
+        ? "Velvet Stakes — Ambient Music On (click to mute)"
+        : waitingForGesture && enabled && !gameMuted
+          ? "Click anywhere or here to start Velvet Stakes ambient music"
+          : "Velvet Stakes — Ambient Music Off (click to play)";
 
-    const label = document.createElement("span");
-    label.className = "ambient-audio-label";
-    label.textContent = isPlaying ? "Music On" : "Music";
-    buttonEl.replaceChildren(createSvgIcon(isPlaying), label);
+      const label = document.createElement("span");
+      label.className = "ambient-audio-label";
+      label.textContent = isPlaying ? "Music On" : "Music";
+      buttonEl.replaceChildren(createSvgIcon(isPlaying), label);
+    }
   }
 
   function removeGestureListeners() {
@@ -161,7 +166,7 @@ function ensureController() {
   }
 
   function onFirstGesture(event) {
-    if (event.target instanceof Element && event.target.closest("#btn-ambient-audio")) {
+    if (event.target instanceof Element && event.target.closest(".btn-ambient-audio")) {
       return;
     }
     if (!enabled || gameMuted) {
@@ -186,6 +191,9 @@ function ensureController() {
       return;
     }
     audio.muted = false;
+    if (audio.volume < 0.15) {
+      audio.volume = 0.15;
+    }
     try {
       await audio.play().catch((err) => { console.warn('[ambientAudio play blocked]', err); throw err; });
       waitingForGesture = false;
@@ -251,11 +259,19 @@ function ensureController() {
     }
   });
 
+  window.addEventListener("bc:auth-unlocked", () => {
+    if (enabled && !gameMuted && audio.paused) {
+      void tryPlay();
+    } else {
+      updateButton();
+    }
+  });
+
   document.body.append(audio);
 
   controller = {
     bindButton(el) {
-      buttonEl = el;
+      if (el) buttons.add(el);
       updateButton();
     },
     toggle,
@@ -287,7 +303,7 @@ export function createAmbientAudioButton() {
   const ctrl = ensureController();
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.id = "btn-ambient-audio";
+  btn.id = document.getElementById("btn-ambient-audio") ? "btn-ambient-audio-gate" : "btn-ambient-audio";
   btn.className = "btn btn-secondary btn-sm btn-ambient-audio";
   btn.addEventListener("click", () => ctrl.toggle());
   ctrl.bindButton(btn);

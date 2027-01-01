@@ -23,7 +23,7 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp",
+  "thumb": "/assets/images_webp/slot_backdrop_roaring_1796861337531.webp",
   "ui": {
     "category": "instant",
     "primaryAction": "roll",
@@ -31,7 +31,7 @@
     "description": "Over/under target slider with instant demo odds.",
     "icon": "D6",
     "accentColor": "#eab308",
-    "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp"
+    "thumb": "/assets/images_webp/slot_backdrop_roaring_1796861337531.webp"
   },
   "mode": "demoOnly"
 }

@@ -23,7 +23,7 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/bg_lounge_ocean.jpg",
+  "thumb": "/assets/images_webp/emerald_vip_table_1796670831843.webp",
   "ui": {
     "category": "tables",
     "primaryAction": "deal",
@@ -31,7 +31,7 @@
     "description": "Player, Banker, and Tie demo rounds with third-card rules.",
     "icon": "B",
     "accentColor": "#10b981",
-    "thumb": "/assets/images_webp/bg_lounge_ocean.jpg"
+    "thumb": "/assets/images_webp/emerald_vip_table_1796670831843.webp"
   },
   "mode": "demoOnly"
 }

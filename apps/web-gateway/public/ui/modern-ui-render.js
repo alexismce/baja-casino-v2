@@ -7,11 +7,12 @@ export class ModernUIRender {
     if (!this.el.gameGrid) return;
 
     const filtered = this.games.filter((g) => {
-      const cat = String(g.category || 'slots').toLowerCase();
+      const cat = String(g.category || g.ui?.category || 'slots').toLowerCase();
       const matchesCat =
         this.activeFilter === 'all' ||
         (this.activeFilter === 'slots' && cat.includes('slot')) ||
-        (this.activeFilter === 'tables' && (cat.includes('table') || g.id === 'poker'));
+        (this.activeFilter === 'tables' && (cat.includes('table') || g.id === 'poker')) ||
+        (this.activeFilter === 'instant' && (cat.includes('instant') || cat.includes('match3') || cat.includes('arcade')));
       const title = String(g.title || g.id).toLowerCase();
       const matchesSearch = !this.searchTerm || title.includes(this.searchTerm) || g.id.toLowerCase().includes(this.searchTerm);
       return matchesCat && matchesSearch;

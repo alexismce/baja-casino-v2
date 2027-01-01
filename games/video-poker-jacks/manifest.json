@@ -23,7 +23,7 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp",
+  "thumb": "/assets/images_webp/art_poker_hand_1796376654691.webp",
   "ui": {
     "category": "tables",
     "primaryAction": "deal",
@@ -31,7 +31,7 @@
     "description": "Five-card draw demo table with hold toggles and classic payouts.",
     "icon": "J",
     "accentColor": "#d4af37",
-    "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp"
+    "thumb": "/assets/images_webp/art_poker_hand_1796376654691.webp"
   },
   "mode": "demoOnly"
 }

@@ -23,7 +23,7 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/bg_lounge_ocean.jpg",
+  "thumb": "/assets/images_webp/slot_cabinet_lucky_1796861336324.webp",
   "ui": {
     "category": "instant",
     "primaryAction": "drop",
@@ -31,7 +31,7 @@
     "description": "Pegboard drop with selectable risk tiers and demo multipliers.",
     "icon": "P",
     "accentColor": "#f59e0b",
-    "thumb": "/assets/images_webp/bg_lounge_ocean.jpg"
+    "thumb": "/assets/images_webp/slot_cabinet_lucky_1796861336324.webp"
   },
   "mode": "demoOnly"
 }

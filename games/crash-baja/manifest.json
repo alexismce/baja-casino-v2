@@ -23,7 +23,7 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/bg_lounge_ocean.jpg",
+  "thumb": "/assets/images_webp/slot_machine_cosmic_1796377263400.webp",
   "ui": {
     "category": "instant",
     "primaryAction": "launch",
@@ -31,7 +31,7 @@
     "description": "Rising multiplier curve with manual demo cash-out timing.",
     "icon": "x",
     "accentColor": "#f97316",
-    "thumb": "/assets/images_webp/bg_lounge_ocean.jpg"
+    "thumb": "/assets/images_webp/slot_machine_cosmic_1796377263400.webp"
   },
   "mode": "demoOnly"
 }

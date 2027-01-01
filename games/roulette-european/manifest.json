@@ -23,7 +23,7 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp",
+  "thumb": "/assets/images_webp/art_roulette_wheel_1796376655135.webp",
   "ui": {
     "category": "tables",
     "primaryAction": "spin",
@@ -31,7 +31,7 @@
     "description": "Single-zero European wheel with inside and outside demo bets.",
     "icon": "0",
     "accentColor": "#10b981",
-    "thumb": "/assets/images_webp/art_blackjack_felt_1796376654523.webp"
+    "thumb": "/assets/images_webp/art_roulette_wheel_1796376655135.webp"
   },
   "mode": "demoOnly"
 }
