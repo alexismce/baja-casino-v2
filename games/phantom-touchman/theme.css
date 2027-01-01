@@ -863,3 +863,39 @@
     width: 100%;
   }
 }
+
+/* PHANTOM_TOUCHMAN_ALIGN_FIX */
+.pt-cell,
+.reel-cell,
+.symbol-cell,
+[class*="cell"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.pt-cell img,
+.reel-cell img,
+.symbol-cell img,
+[class*="cell"] img {
+  width: 100%;
+  height: 100%;
+  max-width: 88%;
+  max-height: 88%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+}
+
+.paytable-item img,
+.legend-item img,
+[class*="paytable"] img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  object-position: center center;
+  flex: 0 0 auto;
+}
