@@ -2,7 +2,7 @@
 .bc-roulette {
   position: relative;
   width: 100%;
-  max-width: min(98vw, 1780px);
+  max-width: 1560px;
   min-height: max(660px, calc(100vh - 175px));
   margin: 0 auto;
   padding: 16px 20px 20px;
@@ -528,61 +528,20 @@
   .bc-btn--primary { width: 100%; }
 }
 
-/* BC_ROULETTE_WIDE_2COL */
-@media (min-width: 1280px) {
-  .bc-roulette:not(.is-inspecting) {
-    display: grid;
-    grid-template-columns: minmax(420px, 0.92fr) minmax(680px, 1.28fr);
-    grid-template-rows: auto 1fr auto auto;
-    grid-template-areas:
-      "topbar   topbar"
-      "wheel    table"
-      "wheel    status"
-      "wheel    dock";
-    gap: 16px 24px;
-    align-items: center;
-  }
+/* BC_ROULETTE_SAFE_WIDE */
+.bc-roulette {
+  width: min(98vw, 1560px);
+}
 
-  .bc-roulette:not(.is-inspecting) .rl-topbar {
-    grid-area: topbar;
-  }
+.bc-roulette .rl-bg-stage,
+.bc-roulette .rl-wheel-4d,
+.bc-roulette .rl-wheel-svg,
+.bc-roulette .rl-ball-canvas {
+  max-width: none;
+}
 
-  .bc-roulette:not(.is-inspecting) .rl-bg-stage {
-    grid-area: wheel;
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 100%;
-    min-height: 460px;
-    display: grid;
-    place-items: center;
-  }
-
-  .bc-roulette:not(.is-inspecting) .rl-wheel-4d {
-    width: min(100%, 540px);
-    height: auto;
-    aspect-ratio: 1 / 1;
-  }
-
-  .bc-roulette:not(.is-inspecting) .rl-table-wrap {
-    grid-area: table;
-    width: 100%;
-    max-width: none;
-  }
-
-  .bc-roulette:not(.is-inspecting) .game-status {
-    grid-area: status;
-    margin: 0;
-  }
-
-  .bc-roulette:not(.is-inspecting) .rl-dock {
-    grid-area: dock;
-    width: 100%;
-  }
-
-  .bc-roulette:not(.is-inspecting) .rl-result-banner {
-    grid-area: table;
-    align-self: start;
-    z-index: 5;
+@media (min-width: 1360px) {
+  .bc-roulette:not(.is-spinning):not(.is-inspecting) .rl-wheel-4d {
+    transform: translate(-50%, -50%) scale(1.08);
   }
 }
