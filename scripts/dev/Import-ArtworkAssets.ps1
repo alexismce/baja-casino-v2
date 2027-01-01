@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-  [string]$SourceDir = "C:\Users\Alexis Felix\Desktop\assets artwork",
+  [string]$SourceDir,
   [switch]$Apply
 )
 
@@ -8,6 +8,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+if (-not $SourceDir) {
+  $SourceDir = Join-Path $repoRoot "docs\art-direction\source-archive\desktop-assets"
+}
 $toolsPath = Join-Path $repoRoot "scripts\dev\BajaTools.ps1"
 if (Test-Path -LiteralPath $toolsPath) {
   . $toolsPath
@@ -46,13 +49,16 @@ $inventory = foreach ($f in $files) {
   if ($nameLower -match '(sun[-_]?stone|tenochtitlan|aztec|temple|solar)') {
     $bucket = "sun-stone"
     $targetRel = "games/sun-stone/assets/$($f.Name)"
-  } elseif ($nameLower -match '(candy|cluster|sweet|gem)') {
+  }
+  elseif ($nameLower -match '(candy|cluster|sweet|gem)') {
     $bucket = "candy-cluster"
     $targetRel = "games/candy-cluster/assets/$($f.Name)"
-  } elseif ($nameLower -match '(poker|blackjack|felt|card|chip|table)') {
+  }
+  elseif ($nameLower -match '(poker|blackjack|felt|card|chip|table)') {
     $bucket = "tables-lounge"
     $targetRel = "apps/web-gateway/public/assets/lounge-kit/tables/$($f.Name)"
-  } elseif ($nameLower -match '(vault|777|lounge|bg_|font|spectral|spacemono|bgm|sfx)') {
+  }
+  elseif ($nameLower -match '(vault|777|lounge|bg_|font|spectral|spacemono|bgm|sfx)') {
     $bucket = "lounge-kit"
     $targetRel = "apps/web-gateway/public/assets/lounge-kit/$rel"
   }

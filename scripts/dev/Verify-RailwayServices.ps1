@@ -1,9 +1,13 @@
 param(
   [string]$GatewayUrl = "https://web-gateway-production-897b7734.up.railway.app",
-  [string]$RepoRoot = "C:\Projects\baja-casino-v2"
+  [string]$RepoRoot
 )
 
 $ErrorActionPreference = "Stop"
+
+if (-not $RepoRoot) {
+  $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
 
 Write-Host "== Checking repo files ==" -ForegroundColor Cyan
 foreach ($f in @("package.json", "railway.gateway.json", "railway.engine.json", "railway.worker.json")) {
