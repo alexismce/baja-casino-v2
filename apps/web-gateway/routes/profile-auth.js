@@ -245,12 +245,16 @@ export function createProfileAuthRouter({
         emailVerified: false,
         twoFactorEnabled: false,
       };
-      await issueSession(res, sessionPayload);
-
       return res.status(201).json({
+
         ok: true,
+
         requiresEmailVerification: true,
+
+        message: "Account created. Please confirm your email before signing in.",
+
         user: sessionPayload,
+
       });
     } catch (err) {
       console.error("register error:", err);
@@ -397,6 +401,15 @@ export function createProfileAuthRouter({
 
       if (!record || !verifyPassword(password, record.passwordHash)) {
         return res.status(401).json({ ok: false, error: "INVALID_CREDENTIALS" });
+      }
+
+      if (!record.emailVerified) {
+        return res.status(403).json({
+          ok: false,
+          error: "EMAIL_NOT_VERIFIED",
+          message: "Please confirm your email address before signing in.",
+          email: record.email,
+        });
       }
 
       if (record.twoFactorEnabled && record.email) {

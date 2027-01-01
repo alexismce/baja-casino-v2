@@ -8,6 +8,9 @@ import fs from "node:fs";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { createClient } from "redis";
+import { createAdminGamesRouter } from "./routes/adminGames.js";
+import { attachAccess } from "./lib/rbac.js";
+import { createAdminUsersRouter } from "./routes/adminUsers.js";
 import { callEngine } from "./engine-client.js";
 import { createRateLimit } from "./middleware/rate-limit.js";
 import { saveLoungeMessage } from "./lib/socialRedis.js";
@@ -236,6 +239,7 @@ app.use(
 );
 app.use("/game-sdk", authenticate, express.static("packages/game-sdk", { dotfiles: "ignore" }));
 
+
 function normalizeSessionUser(rawSession) {
   if (!rawSession || typeof rawSession !== "object") {
     return null;
@@ -403,9 +407,8 @@ const vipLimiter = createRateLimit(redis, {
   seconds: 10,
 });
 
-const hasExternalEngine = Boolean(
-  process.env.ENGINE_URL && process.env.INTERNAL_ENGINE_SECRET,
-);
+// ENGINE_URL alone decides: once set, the dev fallback is never used.
+const hasExternalEngine = Boolean(process.env.ENGINE_URL);
 const devWallets = new Map();
 const devRounds = new Map();
 const MAX_DEV_ROUNDS = 5000;
@@ -437,21 +440,55 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     return res.status(415).json({ error: "JSON_REQUIRED" });
   }
   const { gameId, action, idempotencyKey, payload } = req.body ?? {};
-  const sunStoneEnabled = hasExternalEngine
-    ? process.env.ENABLE_SUN_STONE === "true"
-    : process.env.ENABLE_SUN_STONE !== "false";
-  if (gameId !== "sun-stone" || action !== "spin" || !sunStoneEnabled) {
+  if (hasExternalEngine) {
+    const enabled =
+      (gameId === "sun-stone" && action === "spin" && process.env.ENABLE_SUN_STONE === "true") ||
+      (gameId === "vault-777" && action === "spin" && process.env.ENABLE_VAULT_777 === "true") ||
+      (gameId === "dice-classic" && action === "roll" && process.env.ENABLE_DICE_CLASSIC === "true");
+    if (!enabled) return res.status(422).json({ error: "GAME_DISABLED" });
+    if (!process.env.INTERNAL_ENGINE_SECRET) {
+      return res.status(503).json({ error: "ENGINE_UNAVAILABLE" });
+    }
+    try {
+      const out = await callEngine("/internal/actions", {
+        userId: req.user.id,
+        gameId,
+        action,
+        idempotencyKey,
+        payload: gameId === "dice-classic"
+          ? { bet: payload?.bet, target: payload?.target, direction: payload?.direction }
+          : { bet: payload?.bet },
+      });
+      return res.status(out.status).json(out.result);
+    } catch {
+      return res
+        .status(503)
+        .json({ error: "ACTION_STATUS_UNKNOWN", retryWithSameKey: true });
+    }
+  }
+  // Dev fallback (no ENGINE_URL): supports all registered engine games in memory.
+  const devEnabled =
+    (gameId === "sun-stone" && process.env.ENABLE_SUN_STONE !== "false") ||
+    (gameId === "vault-777" && process.env.ENABLE_VAULT_777 !== "false") ||
+    (gameId === "dice-classic" && process.env.ENABLE_DICE_CLASSIC !== "false");
+  const resolved = devEnabled ? resolveGameAction(gameId, action) : null;
+  if (!resolved) {
     return res.status(422).json({ error: "GAME_DISABLED" });
   }
-  if (!hasExternalEngine) {
+  {
     const key = typeof idempotencyKey === "string" ? idempotencyKey.trim() : "";
     if (!key || key.length > 128) return res.status(422).json({ error: "INVALID_IDEMPOTENCY_KEY" });
     const bet = payload?.bet;
-    if (!validateSunStoneBet(bet)) {
+    if (!resolved.validateBet(bet)) {
       return res.status(422).json({ error: "INVALID_BET" });
     }
+    const parsedOptions = resolved.parseOptions(payload);
+    if (!parsedOptions.ok) {
+      return res.status(422).json({ error: parsedOptions.error });
+    }
+    const options = parsedOptions.options;
     const requestHash = createHash("sha256")
-      .update(JSON.stringify({ gameId, action, payload: { bet } }))
+      .update(JSON.stringify({ gameId, action, payload: { bet, ...options } }))
       .digest("hex");
     const cacheKey = `${req.user.id}:${key}`;
     if (devRounds.has(cacheKey)) {
@@ -469,7 +506,7 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     if (balanceBefore < bet) {
       return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });
     }
-    const gameResult = sunStoneSpin(bet);
+    const gameResult = resolved.execute(bet, options, {});
     const deltaVC = gameResult.payout - bet;
     const balanceAfter = balanceBefore + deltaVC;
     devWallets.set(req.user.id, balanceAfter);
@@ -488,20 +525,6 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     }
     devRounds.set(cacheKey, { requestHash, response });
     return res.json(response);
-  }
-  try {
-    const out = await callEngine("/internal/actions", {
-      userId: req.user.id,
-      gameId,
-      action,
-      idempotencyKey,
-      payload: { bet: payload?.bet },
-    });
-    res.status(out.status).json(out.result);
-  } catch {
-    res
-      .status(503)
-      .json({ error: "ACTION_STATUS_UNKNOWN", retryWithSameKey: true });
   }
 });
 
@@ -543,6 +566,46 @@ app.use(
     profileLimiter,
   }),
 );
+
+function requireAdmin(req, res, next) {
+  const user = req.authUser || req.user || req.sessionUser || null;
+  if (!user) return res.status(401).json({ error: "LOGIN_REQUIRED" });
+  const allowlist = String(process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const email = String(user.email || "").toLowerCase();
+  const isAdmin = user.role === "admin" || user.isAdmin === true || (email && allowlist.includes(email));
+  if (!isAdmin) return res.status(403).json({ error: "ADMIN_REQUIRED" });
+  return next();
+}
+
+if (pgPool) {
+  app.use(
+    "/api/admin",
+    authenticate,
+    attachAccess(pgPool)
+  );
+
+  app.use(
+    "/api/admin/users",
+    authenticate,
+    attachAccess(pgPool),
+    createAdminUsersRouter({ pgPool, redis })
+  );
+
+  app.use(
+    "/api/admin/games",
+    authenticate,
+    attachAccess(pgPool),
+    requireAdmin,
+    createAdminGamesRouter({ pgPool, redis, requireAdmin })
+  );
+} else {
+  app.use("/api/admin", authenticate, (_req, res) => {
+    res.status(503).json({ error: "DATABASE_UNAVAILABLE" });
+  });
+}
 const SUITE_PAGES = new Map([
   ["/profile", "profile.html"],
   ["/lobby", "lobby.html"],

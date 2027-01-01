@@ -331,7 +331,7 @@ test('GameCatalog validates actual repository manifests and entries', async () =
     JSON.parse(rawCatalog)
   );
 
-  assert.equal(records.length, 4);
+  assert.equal(records.length, 13);
 
   for (const record of records) {
     const rawManifest = await readFile(
@@ -365,3 +365,4 @@ test('GameCatalog validates actual repository manifests and entries', async () =
     assert.ok(entry.length > 0);
   }
 });
+

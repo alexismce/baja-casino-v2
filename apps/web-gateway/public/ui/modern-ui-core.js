@@ -34,6 +34,17 @@ export class ModernUICore {
     this.setupWalletSync();
     this.setupGameHost();
     this.initSocialDrawer();
+    const rawUrlFilter = (new URLSearchParams(window.location.search).get('filter') || '').toLowerCase();
+    if (rawUrlFilter === 'tables' || rawUrlFilter === 'mesas') {
+      this.activeFilter = 'tables';
+    } else if (rawUrlFilter === 'slots' || rawUrlFilter === 'instant') {
+      this.activeFilter = rawUrlFilter;
+    }
+    if (this.el.categoryPills) {
+      for (const el of this.el.categoryPills.querySelectorAll('[data-cat]')) {
+        el.classList.toggle('active', el.dataset.cat === this.activeFilter);
+      }
+    }
     this.renderGames();
 
     const requestedGame = new URLSearchParams(window.location.search).get('game');

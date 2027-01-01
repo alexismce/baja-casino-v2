@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Games Console — Baja Casino</title>
+  <link rel="stylesheet" href="/assets/home-modern.css" />
+  <style>
+    .admin-shell { max-width: 1200px; margin: 24px auto; padding: 0 16px; display: grid; gap: 20px; }
+    .admin-card { background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; padding: 18px; color: #f8fafc; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .admin-table th, .admin-table td { padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); text-align: left; }
+    .admin-table tr { cursor: pointer; }
+    .admin-table tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill-on { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .pill-off { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .console-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
+    .console-grid label { display: grid; gap: 6px; font-size: 13px; color: #cbd5e1; }
+    .console-grid input, .console-grid select { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.3); background: #0b1220; color: #f8fafc; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn { padding: 9px 14px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(14, 165, 233, 0.18); color: #e0f2fe; cursor: pointer; font-weight: 600; }
+    .btn-save { background: rgba(16, 185, 129, 0.25); border-color: rgba(16, 185, 129, 0.6); color: #d1fae5; }
+    pre.sim-out { margin-top: 12px; padding: 12px; border-radius: 10px; background: #060a12; color: #7dd3fc; overflow-x: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div id="shared-topbar"></div>
+  <main class="admin-shell">
+    <section class="admin-card">
+      <h1>Admin &rarr; Games Submenu</h1>
+      <p id="admin-status">Click any cartridge row to open its RTP, power switch, and CSPRNG simulator console.</p>
+      <div style="overflow-x:auto;">
+        <table class="admin-table" id="games-table">
+          <thead>
+            <tr>
+              <th>Game</th>
+              <th>Power</th>
+              <th>Mode</th>
+              <th>RTP</th>
+              <th>Edge</th>
+              <th>Bets</th>
+              <th>Engine</th>
+            </tr>
+          </thead>
+          <tbody id="games-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-card" id="game-console" hidden>
+      <h2 id="console-title">Game Console</h2>
+      <div class="console-grid">
+        <label>
+          <span>Power Switch</span>
+          <select id="cfg-enabled">
+            <option value="true">ON (Enabled)</option>
+            <option value="false">OFF (Shutdown)</option>
+          </select>
+        </label>
+        <label>
+          <span>Settlement Mode</span>
+          <select id="cfg-demo">
+            <option value="true">demoOnly (Virtual Credits)</option>
+            <option value="false">authoritative</option>
+          </select>
+        </label>
+        <label>
+          <span>Target RTP (bps, 7500–9950)</span>
+          <input type="number" id="cfg-rtp" min="7500" max="9950" step="10" />
+        </label>
+        <label>
+          <span>Min Bet</span>
+          <input type="number" id="cfg-min" min="1" step="1" />
+        </label>
+        <label>
+          <span>Max Bet</span>
+          <input type="number" id="cfg-max" min="1" step="1" />
+        </label>
+        <label>
+          <span>Maintenance Message</span>
+          <input type="text" id="cfg-msg" maxlength="240" placeholder="Optional downtime note" />
+        </label>
+      </div>
+      <div class="actions">
+        <button class="btn btn-save" id="btn-save" type="button">Save Config</button>
+        <button class="btn" id="btn-sim" type="button">Simulate 10,000 Rounds</button>
+      </div>
+      <pre class="sim-out" id="sim-output" hidden></pre>
+    </section>
+  </main>
+
+  <script type="module">
+    const statusEl = document.getElementById("admin-status");
+    const tbody = document.getElementById("games-tbody");
+    const consoleEl = document.getElementById("game-console");
+    const titleEl = document.getElementById("console-title");
+    const simOut = document.getElementById("sim-output");
+    let games = [];
+    let selectedId = null;
+
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = String(text);
+      return node;
+    }
+
+    function selectGame(gameId) {
+      const g = games.find((item) => item.game_id === gameId);
+      if (!g) return;
+      selectedId = g.game_id;
+      consoleEl.hidden = false;
+      titleEl.textContent = `Console — ${g.game_id}`;
+      document.getElementById("cfg-enabled").value = String(Boolean(g.enabled));
+      document.getElementById("cfg-demo").value = String(Boolean(g.demo_only));
+      document.getElementById("cfg-rtp").value = String(g.rtp_bps);
+      document.getElementById("cfg-min").value = String(g.min_bet);
+      document.getElementById("cfg-max").value = String(g.max_bet);
+      document.getElementById("cfg-msg").value = g.maintenance_msg || "";
+      simOut.hidden = true;
+    }
+
+    function renderTable() {
+      tbody.replaceChildren();
+      for (const g of games) {
+        const tr = document.createElement("tr");
+        tr.addEventListener("click", () => selectGame(g.game_id));
+
+        tr.appendChild(el("td", g.game_id));
+        const powerTd = el("td");
+        powerTd.appendChild(el("span", g.enabled ? "ON" : "OFF", g.enabled ? "pill pill-on" : "pill pill-off"));
+        tr.appendChild(powerTd);
+        tr.appendChild(el("td", g.demo_only ? "demoOnly" : "authoritative"));
+        tr.appendChild(el("td", `${(g.rtp_bps / 100).toFixed(2)}%`));
+        tr.appendChild(el("td", `${(g.house_edge_bps / 100).toFixed(2)}%`));
+        tr.appendChild(el("td", `${g.min_bet}–${g.max_bet}`));
+        tr.appendChild(el("td", g.authoritativeRegistered ? "registered" : "client-only"));
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function loadGames() {
+      const res = await fetch("/api/admin/games", { credentials: "include" });
+      if (!res.ok) {
+        statusEl.textContent = `Admin API returned ${res.status}. Sign in as an admin first.`;
+        return;
+      }
+      const data = await res.json();
+      games = data.games || [];
+      renderTable();
+      if (selectedId) selectGame(selectedId);
+    }
+
+    document.getElementById("btn-save").addEventListener("click", async () => {
+      if (!selectedId) return;
+      const payload = {
+        enabled: document.getElementById("cfg-enabled").value === "true",
+        demo_only: document.getElementById("cfg-demo").value === "true",
+        rtp_bps: Number(document.getElementById("cfg-rtp").value),
+        min_bet: Number(document.getElementById("cfg-min").value),
+        max_bet: Number(document.getElementById("cfg-max").value),
+        maintenance_msg: document.getElementById("cfg-msg").value.trim() || null
+      };
+      const res = await fetch(`/api/admin/games/${encodeURIComponent(selectedId)}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      statusEl.textContent = res.ok ? `Saved ${selectedId}` : `Save failed: ${data.error || res.status}`;
+      if (res.ok) await loadGames();
+    });
+
+    document.getElementById("btn-sim").addEventListener("click", async () => {
+      if (!selectedId) return;
+      const rtp_bps = Number(document.getElementById("cfg-rtp").value);
+      const res = await fetch(`/api/admin/games/${encodeURIComponent(selectedId)}/simulate`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rounds: 10000, rtp_bps })
+      });
+      const data = await res.json();
+      simOut.hidden = false;
+      simOut.textContent = JSON.stringify(data, null, 2);
+    });
+
+    loadGames();
+  </script>
+</body>
+</html>

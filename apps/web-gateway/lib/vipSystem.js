@@ -131,6 +131,15 @@ export const ALLOWED_VIP_GAMES = new Set([
   "candy-cluster",
   "vault-777",
   "blackjack-classic",
+  "roulette-european",
+  "baccarat-lounge",
+  "video-poker-jacks",
+  "hilo-cards",
+  "plinko-baja",
+  "crash-baja",
+  "dice-classic",
+  "mariachi-slots",
+  "neon-drift",
 ]);
 
 export function createDefaultVipState() {

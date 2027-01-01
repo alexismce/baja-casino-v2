@@ -73,7 +73,7 @@ export async function initSuiteShell() {
   let activeFilter =
     rawUrlFilter === 'mesas' || rawUrlFilter === 'tables'
       ? 'tables'
-      : rawUrlFilter === 'slots' || rawUrlFilter === 'demo'
+      : rawUrlFilter === 'slots' || rawUrlFilter === 'demo' || rawUrlFilter === 'instant'
         ? rawUrlFilter
         : 'all';
   filterButtons.forEach((btn) => {
@@ -118,6 +118,7 @@ export async function initSuiteShell() {
         activeFilter === 'all' ||
         (activeFilter === 'slots' && cat.includes('slot')) ||
         (activeFilter === 'tables' && (cat.includes('table') || g.id === 'poker')) ||
+        (activeFilter === 'instant' && (cat.includes('instant') || cat.includes('match3') || cat.includes('arcade'))) ||
         (activeFilter === 'demo' && Boolean(g.demoOnly));
       const haystack = `${g.id || ''} ${g.title || ''} ${g.ui?.tag || ''} ${cat}`.toLowerCase();
       return matchesFilter && (!q || haystack.includes(q));

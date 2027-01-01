@@ -1,11 +1,17 @@
 function moveSoundToggleToSidebarFooter() {
-  const soundBtn = document.getElementById("btn-ambient-audio");
-  const sidebarFooter = document.querySelector(
-    ".bc-sidebar-footer, .sidebar-footer, nav.sidebar footer, .bc-nav-footer"
-  );
-  if (soundBtn && sidebarFooter && !sidebarFooter.contains(soundBtn)) {
-    sidebarFooter.appendChild(soundBtn);
-  }
+  // Keep #btn-ambient-audio inside #shared-topbar so it stays visible and accessible
+  // across every route (home, lobby, catalog, vip, legal, profile) and never gets clipped.
+  return;
+}
+
+function isOver18Iso(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return false;
+  const [y, m, d] = iso.split("-").map(Number);
+  const now = new Date();
+  let age = now.getFullYear() - y;
+  const md = (now.getMonth() + 1) - m;
+  if (md < 0 || (md === 0 && now.getDate() < d)) age--;
+  return age >= 18;
 }
 
 function ensurePromoCloseButtons() {
@@ -72,15 +78,6 @@ function buildExtraRegFields() {
     ["NM", "New Mexico"], ["FL", "Florida"], ["NY", "New York"], ["IL", "Illinois"],
     ["WA", "Washington"], ["OR", "Oregon"], ["CO", "Colorado"]
   ];
-  function isOver18Iso(iso) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return false;
-    const [y, m, d] = iso.split("-").map(Number);
-    const now = new Date();
-    let age = now.getFullYear() - y;
-    const md = (now.getMonth() + 1) - m;
-    if (md < 0 || (md === 0 && now.getDate() < d)) age--;
-    return age >= 18;
-  }
   function maxDob18Iso() {
     const d = new Date();
     d.setFullYear(d.getFullYear() - 18);
@@ -576,16 +573,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 60);
   }, true);
 
+  let authSyncScheduled = false;
   const authObserver = new MutationObserver(() => {
-    syncAuthFormFields();
-    document.querySelectorAll("form").forEach((f) => syncConfirmValidity(f, false));
+    if (authSyncScheduled) return;
+    authSyncScheduled = true;
+    requestAnimationFrame(() => {
+      authSyncScheduled = false;
+      syncAuthFormFields();
+      document.querySelectorAll("form").forEach((f) => syncConfirmValidity(f, false));
+    });
   });
   if (document.body) {
     authObserver.observe(document.body, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["class", "aria-selected", "aria-hidden", "hidden", "style", "data-mode", "data-auth-mode", "data-active"]
+      attributeFilter: ["aria-selected", "aria-hidden", "hidden", "data-mode", "data-auth-mode", "data-active"]
     });
     syncAuthFormFields();
   }

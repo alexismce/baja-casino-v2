@@ -14,6 +14,86 @@ function getOrCreateAuthDeferred() {
   return window.__bcAuthDeferred;
 }
 
+
+function mountVerificationBanner(user) {
+  if (!user || user.emailVerified || !user.email) return;
+  if (document.getElementById("gate-verify-banner")) return;
+
+  const banner = document.createElement("div");
+  banner.id = "gate-verify-banner";
+  banner.className = "auth-verify-banner";
+  banner.setAttribute("role", "status");
+
+  const msg = document.createElement("span");
+  msg.textContent = `Verify your email (${user.email}) to unlock full account access.`;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn btn-secondary auth-resend-btn";
+  btn.textContent = "Resend verification";
+
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    msg.textContent = "Sending verification email...";
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email: user.email }),
+      });
+      msg.textContent = res.ok
+        ? `Verification link sent to ${user.email}.`
+        : "Could not resend verification email. Try again.";
+    } catch {
+      msg.textContent = "Network error while resending verification.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  banner.append(msg, btn);
+  document.body?.prepend(banner);
+}
+
+function mountVerifiedQueryNotice() {
+  const params = new URLSearchParams(window.location.search);
+  const status = params.get("verified");
+  if (!status) return;
+
+  let notice = document.getElementById("gate-verify-status");
+  if (!notice) {
+    notice = document.createElement("div");
+    notice.id = "gate-verify-status";
+    notice.className = "auth-verify-banner is-floating";
+    notice.setAttribute("role", "status");
+    notice.style.cssText =
+      "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;" +
+      "padding:10px 16px;border-radius:8px;background:#152238;color:#f8fafc;" +
+      "border:1px solid rgba(250,204,21,0.55);box-shadow:0 10px 30px rgba(0,0,0,0.45);" +
+      "font-size:14px;max-width:92vw;text-align:center;";
+  }
+
+  notice.textContent =
+    status === "ok"
+      ? "Email verified successfully."
+      : "Verification link expired or invalid. Request a new one.";
+
+  const card = document.querySelector(`#${GATE_ID} .auth-gate-card`);
+  if (card) {
+    notice.classList.remove("is-floating");
+    notice.style.cssText =
+      "margin-bottom:12px;padding:10px 14px;border-radius:8px;" +
+      "background:rgba(21,34,56,0.95);color:#f8fafc;border:1px solid rgba(250,204,21,0.55);" +
+      "font-size:13px;text-align:center;";
+    card.prepend(notice);
+  } else if (!notice.isConnected) {
+    document.body?.prepend(notice);
+  }
+}
+
+mountVerifiedQueryNotice();
+
 function resolveAuth(user) {
   window.__bcAuthenticatedUser = user;
   const deferred = getOrCreateAuthDeferred();
@@ -184,6 +264,7 @@ function mountAuthGate(initialMode = "login") {
   card.append(brand, tabs, form, footerNote);
   overlay.append(backdrop, audioCorner, card);
   document.body.append(overlay);
+  mountVerifiedQueryNotice();
 
   function syncMode(nextMode) {
     mode = nextMode === "register" ? "register" : "login";
@@ -299,6 +380,13 @@ function mountAuthGate(initialMode = "login") {
         return;
       }
 
+      if (mode === "register" && data.requiresEmailVerification) {
+        mountVerificationBanner(data.user);
+        syncMode("login");
+        errorEl.textContent = data.message || "Check your email to confirm your account before signing in.";
+        return;
+      }
+      mountVerificationBanner(data.user);
       resolveAuth(data.user);
     } catch {
       errorEl.textContent = "Network error. Please try again.";
@@ -326,7 +414,8 @@ export function waitForAuthenticatedUser() {
         if (res.ok) {
           const data = await res.json().catch(() => ({}));
           if (data?.ok && data.user) {
-            resolveAuth(data.user);
+            mountVerificationBanner(data.user);
+      resolveAuth(data.user);
             return;
           }
         }

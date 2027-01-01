@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "neon-drift",
+  "title": "Phantom Duchess",
+  "entry": "./index.js",
+  "stylesheet": "./theme.css",
+  "category": "match3",
+  "enabled": true,
+  "demoOnly": true,
+  "primaryAction": "play",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false,
+    "defaultBet": 25,
+    "minBet": 10,
+    "maxBet": 500,
+    "availableBets": [
+      10,
+      25,
+      50,
+      100,
+      250,
+      500
+    ]
+  },
+  "thumb": "/assets/phantom-duchess/hero.jpg",
+  "ui": {
+    "category": "match3",
+    "primaryAction": "play",
+    "tag": "Story Puzzle",
+    "description": "Original Victorian masquerade cascade quest across three haunted manor chambers, power-ups, and Midnight Waltz fever rounds.",
+    "icon": "P",
+    "accentColor": "#d8b36a",
+    "thumb": "/assets/phantom-duchess/hero.jpg"
+  },
+  "mode": "demoOnly"
+}

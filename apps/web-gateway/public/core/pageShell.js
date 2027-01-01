@@ -824,7 +824,14 @@ function applyFilterInPlace(target) {
     chip.click();
     return true;
   }
-  const labelMatch = normalized === "tables" ? "board tables" : normalized === "slots" ? "slots" : "all games";
+  const labelMatch =
+    normalized === "tables"
+      ? "board tables"
+      : normalized === "slots"
+        ? "slots"
+        : normalized === "instant"
+          ? "instant & arcade"
+          : "all games";
   const btn = Array.from(document.querySelectorAll("button")).find(
     (b) => b.textContent.trim().toLowerCase() === labelMatch
   );
@@ -868,7 +875,7 @@ function interceptFilterNav() {
 export function applyUrlFilter() {
   const f = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
   if (!f) return;
-  const target = (f === "mesas" || f === "tables") ? "tables" : (f === "slots" || f === "demo") ? f : "all";
+  const target = (f === "mesas" || f === "tables") ? "tables" : (f === "slots" || f === "demo" || f === "instant") ? f : "all";
   let attempts = 0;
   const trySelect = () => {
     const chip = document.querySelector(`.filter-chip[data-filter="${target}"]`);

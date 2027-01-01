@@ -129,6 +129,10 @@ export class ModernUIGame {
     if (this.el.gameStageOverlay) {
       this.el.gameStageOverlay.classList.remove('hidden');
     }
+    const stageContainer = document.getElementById('game-stage-container');
+    if (stageContainer && payload?.gameId) {
+      stageContainer.dataset.activeGame = payload.gameId;
+    }
     const manifest = payload?.gameId ? this.registry.get(payload.gameId) : null;
     if (this.el.currentGameTitle) {
       this.el.currentGameTitle.textContent = manifest?.title || payload?.gameId || 'Game';
@@ -140,6 +144,10 @@ export class ModernUIGame {
   hideGameStage() {
     if (this.el.gameStageOverlay) {
       this.el.gameStageOverlay.classList.add('hidden');
+    }
+    const stageContainer = document.getElementById('game-stage-container');
+    if (stageContainer) {
+      delete stageContainer.dataset.activeGame;
     }
     this.isGameStageOpen = false;
   }

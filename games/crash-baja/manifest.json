@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "crash-baja",
+  "title": "Crash Multiplier",
+  "entry": "./index.js",
+  "stylesheet": "./theme.css",
+  "category": "instant",
+  "enabled": true,
+  "demoOnly": true,
+  "primaryAction": "launch",
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false,
+    "defaultBet": 10,
+    "minBet": 10,
+    "maxBet": 500,
+    "availableBets": [
+      10,
+      25,
+      50,
+      100,
+      250,
+      500
+    ]
+  },
+  "thumb": "/assets/images_webp/slot_machine_cosmic_1796377263400.webp",
+  "ui": {
+    "category": "instant",
+    "primaryAction": "launch",
+    "tag": "Crash",
+    "description": "Rising multiplier curve with manual demo cash-out timing.",
+    "icon": "x",
+    "accentColor": "#f97316",
+    "thumb": "/assets/images_webp/slot_machine_cosmic_1796377263400.webp"
+  },
+  "mode": "demoOnly"
+}

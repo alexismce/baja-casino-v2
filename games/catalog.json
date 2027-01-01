@@ -17,6 +17,42 @@
     {
       "id": "blackjack-classic",
       "manifest": "/games/blackjack-classic/manifest.json"
+    },
+    {
+      "id": "roulette-european",
+      "manifest": "/games/roulette-european/manifest.json"
+    },
+    {
+      "id": "baccarat-lounge",
+      "manifest": "/games/baccarat-lounge/manifest.json"
+    },
+    {
+      "id": "video-poker-jacks",
+      "manifest": "/games/video-poker-jacks/manifest.json"
+    },
+    {
+      "id": "hilo-cards",
+      "manifest": "/games/hilo-cards/manifest.json"
+    },
+    {
+      "id": "plinko-baja",
+      "manifest": "/games/plinko-baja/manifest.json"
+    },
+    {
+      "id": "crash-baja",
+      "manifest": "/games/crash-baja/manifest.json"
+    },
+    {
+      "id": "dice-classic",
+      "manifest": "/games/dice-classic/manifest.json"
+    },
+    {
+      "id": "mariachi-slots",
+      "manifest": "/games/mariachi-slots/manifest.json"
+    },
+    {
+      "id": "neon-drift",
+      "manifest": "/games/neon-drift/manifest.json"
     }
   ]
 }

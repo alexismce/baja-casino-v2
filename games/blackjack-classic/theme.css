@@ -4,7 +4,7 @@
 
 .bj-root {
   width: 100%;
-  max-width: 820px;
+  max-width: min(1280px, 94vw);
   margin: 0 auto;
   padding: 18px 20px 20px;
   border-radius: 20px;
@@ -65,13 +65,13 @@
 
 .bj-table {
   position: relative;
-  min-height: 360px;
+  min-height: clamp(440px, 58vh, 620px);
   padding: 20px 22px;
   border-radius: 18px;
   border: 3px solid rgba(200, 145, 46, 0.72);
   background:
-    radial-gradient(ellipse at center, rgba(16, 120, 78, 0.56) 0%, rgba(7, 56, 38, 0.9) 70%, rgba(4, 30, 22, 0.98) 100%),
-    url('/assets/images_webp/art_blackjack_felt_1796376654523.webp');
+    radial-gradient(ellipse at center, rgba(16, 120, 78, 0.10) 0%, rgba(7, 56, 38, 0.25) 75%, rgba(4, 30, 22, 0.55) 100%),
+    url('/assets/lounge-kit/backgrounds/bg_blackjack_felt.webp');
   background-size: cover;
   background-position: center;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) inset, 0 12px 30px rgba(0, 0, 0, 0.45);
@@ -372,4 +372,42 @@
   .bj-card-center { font-size: 22px; }
   .bj-controls { flex-direction: column; align-items: stretch; }
   .bj-actions { justify-content: space-between; }
+}
+
+/* === Widescreen Lounge Backdrop & Visual Extras === */
+body:has(.bj-root) {
+  background:
+    linear-gradient(180deg, rgba(6, 10, 18, 0.58) 0%, rgba(6, 10, 18, 0.78) 100%),
+    url('/assets/images_webp/bg_lounge_ocean.jpg') center / cover no-repeat fixed !important;
+}
+
+.bj-root {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(8, 16, 14, 0.88), rgba(6, 12, 11, 0.94));
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(245, 196, 81, 0.18) inset;
+}
+
+.bj-table {
+  border-width: 3px;
+  border-color: rgba(212, 160, 56, 0.82);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.62) inset,
+    0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+.bj-card {
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.bj-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Hide duplicate outer host bet dock when Blackjack Classic is mounted */
+body:has(.bj-root) .stage-dock,
+body:has(.bj-root) .game-dock,
+body:has(.bj-root) #game-dock,
+body:has(.bj-root) .bet-dock {
+  display: none !important;
 }
