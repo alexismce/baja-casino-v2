@@ -283,7 +283,7 @@ export default class PhantomTouchmanCartridge {
   }
 
   symbolUrl(name) {
-    return this.manifest?.assets?.symbols?.[name] || `/assets/phantom-touchman/symbols/${name}.jpg`;
+    return this.manifest?.assets?.symbols?.[name] || `/games/phantom-touchman/assets/symbols/${name}.png`;
   }
 
   mount(container, ctx = {}) {
@@ -331,7 +331,7 @@ export default class PhantomTouchmanCartridge {
     brand.className = 'pt-brand';
     const brandArt = document.createElement('img');
     brandArt.className = 'pt-brand-art';
-    brandArt.src = this.manifest?.assets?.splash || '/assets/phantom-touchman/fx/splash-cover.jpg';
+    brandArt.src = this.manifest?.assets?.splash || '/games/phantom-touchman/assets/splash-cover.webp';
     brandArt.alt = 'Phantom Touchman';
     const brandText = document.createElement('div');
     const title = document.createElement('h2');

@@ -4,6 +4,7 @@
   "title": "Lounge Vault 777",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
+  "assetVersion": "2027-01-01c",
   "category": "slots",
   "enabled": true,
   "demoOnly": true,
@@ -16,15 +17,29 @@
     "maxBet": 500,
     "availableBets": [10, 25, 50, 100, 250, 500]
   },
-  "thumb": "/assets/images_webp/slot_machine_cyber_1796377270648.webp",
+  "thumb": "/games/vault-777/assets/splash-cover.webp",
+  "assets": {
+    "splash": "/games/vault-777/assets/splash-cover.webp",
+    "stageBg": "/games/vault-777/assets/stage-bg.webp",
+    "cabinetFrame": "/games/vault-777/assets/cabinet-frame.png",
+    "streak": "/games/vault-777/assets/streak.png",
+    "symbols": {
+      "777": "/games/vault-777/assets/symbols/777.png",
+      "wild": "/games/vault-777/assets/symbols/wild.png",
+      "vault": "/games/vault-777/assets/symbols/vault.png",
+      "crown": "/games/vault-777/assets/symbols/crown.png",
+      "dice": "/games/vault-777/assets/symbols/dice.png",
+      "cocktail": "/games/vault-777/assets/symbols/cocktail.png"
+    }
+  },
   "ui": {
     "category": "slots",
     "primaryAction": "spin",
     "tag": "Classic 3-Reel",
-    "description": "Animated 3-reel neon cyber-vault slot with wild substitution, paytable, and auto-spin.",
+    "description": "Animated 3-reel gunmetal & royal-gold vault slot with wild substitution, chrome divider bars, and auto-spin.",
     "icon": "777",
-    "accentColor": "#f59e0b",
-    "thumb": "/assets/images_webp/slot_machine_cyber_1796377270648.webp"
+    "accentColor": "#eab308",
+    "thumb": "/games/vault-777/assets/splash-cover.webp"
   },
   "mode": "demoOnly"
 }

@@ -4,7 +4,7 @@
   "title": "Phantom Touchman",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
-  "assetVersion": "2027-01-01b",
+  "assetVersion": "2027-01-01c",
   "category": "slots",
   "enabled": true,
   "demoOnly": true,
@@ -31,18 +31,19 @@
       250
     ]
   },
-  "thumb": "/assets/phantom-touchman/fx/splash-cover.jpg",
+  "thumb": "/games/phantom-touchman/assets/splash-cover.webp",
   "assets": {
-    "splash": "/assets/phantom-touchman/fx/splash-cover.jpg",
-    "stageBg": "/assets/phantom-touchman/fx/stage-bg.jpg",
-    "rowStreak": "/assets/phantom-touchman/fx/row-streak.jpg",
+    "splash": "/games/phantom-touchman/assets/splash-cover.webp",
+    "stageBg": "/games/phantom-touchman/assets/stage-bg.webp",
+    "cabinetFrame": "/games/phantom-touchman/assets/cabinet-frame.png",
+    "rowStreak": "/games/phantom-touchman/assets/streak.png",
     "symbols": {
-      "phantom-wild": "/assets/phantom-touchman/symbols/phantom-wild.jpg",
-      "ectoplasm-scatter": "/assets/phantom-touchman/symbols/ectoplasm-scatter.jpg",
-      "lantern-777": "/assets/phantom-touchman/symbols/lantern-777.jpg",
-      "glove-token": "/assets/phantom-touchman/symbols/glove-token.jpg",
-      "key-relic": "/assets/phantom-touchman/symbols/key-relic.jpg",
-      "coin-wisp": "/assets/phantom-touchman/symbols/coin-wisp.jpg"
+      "phantom-wild": "/games/phantom-touchman/assets/symbols/phantom-wild.png",
+      "ectoplasm-scatter": "/games/phantom-touchman/assets/symbols/ectoplasm-scatter.png",
+      "lantern-777": "/games/phantom-touchman/assets/symbols/lantern-777.png",
+      "glove-token": "/games/phantom-touchman/assets/symbols/glove-token.png",
+      "key-relic": "/games/phantom-touchman/assets/symbols/key-relic.png",
+      "coin-wisp": "/games/phantom-touchman/assets/symbols/coin-wisp.png"
     }
   },
   "ui": {
@@ -52,6 +53,6 @@
     "description": "Horizontal 3x5 neon-haunted row-spin slot with cyan-violet afterimages and Free Spin Haunt locked wild rows.",
     "icon": "T",
     "accentColor": "#38bdf8",
-    "thumb": "/assets/phantom-touchman/fx/splash-cover.jpg"
+    "thumb": "/games/phantom-touchman/assets/splash-cover.webp"
   }
 }

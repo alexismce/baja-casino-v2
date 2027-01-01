@@ -1,22 +1,22 @@
 /* Golden Mariachi 5x3 Slots — Sunset Terracotta & Fiesta Gold Theme */
 .bc-slots {
   width: 100%;
-  max-width: 1040px;
-  min-height: 560px;
+  max-width: 1160px;
+  min-height: clamp(540px, 74vh, 740px);
   margin: 0 auto;
-  padding: 24px 28px;
-  border-radius: 18px;
+  padding: 24px 32px 22px;
+  border-radius: 22px;
   display: grid;
-  gap: 20px;
-  align-content: start;
+  gap: 18px;
+  align-content: space-between;
   justify-items: center;
   color: #fef3c7;
   background:
-    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.28), transparent 52%),
-    radial-gradient(circle at 18% 85%, rgba(234, 88, 12, 0.2), transparent 44%),
-    linear-gradient(180deg, #27120c 0%, #110705 100%);
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.7);
+    radial-gradient(circle at 50% 0%, rgba(234, 179, 8, 0.2), transparent 52%),
+    linear-gradient(180deg, rgba(22, 8, 10, 0.68) 0%, rgba(12, 4, 5, 0.88) 100%),
+    url("/games/mariachi-slots/assets/stage-bg.webp") center / cover no-repeat;
+  border: 1px solid rgba(234, 179, 8, 0.5);
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78);
   box-sizing: border-box;
   font-variant-numeric: tabular-nums;
 }

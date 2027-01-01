@@ -1,0 +1,359 @@
+/* ==========================================================================
+   Baja Casino — Unified Physical Slot Cabinet Shell Spec
+   Shared responsive frame (1200×760 ratio), 16:9 dark lounge stage (1280×720),
+   top marquee bar, transparent center reel window, and 22% bottom control deck.
+   Each slot skins accents, bezels, bonus UI, win readout, and primary button
+   via CSS custom properties (--slot-*).
+   ========================================================================== */
+
+.bc-slot-stage {
+  --slot-bg-image: none;
+  --slot-frame-image: none;
+  --slot-streak-image: none;
+  --slot-accent: #38bdf8;
+  --slot-accent-2: #a855f7;
+  --slot-border: rgba(148, 163, 184, 0.34);
+  --slot-surface: rgba(8, 12, 22, 0.9);
+  --slot-deck-bg: rgba(5, 9, 17, 0.94);
+  --slot-text: #f8fafc;
+  --slot-muted: #94a3b8;
+  --slot-btn-bg: linear-gradient(135deg, var(--slot-accent), var(--slot-accent-2));
+  --slot-btn-color: #0b0e14;
+  --slot-btn-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  --slot-win-glow: rgba(251, 191, 36, 0.45);
+
+  position: relative;
+  width: 100%;
+  max-width: 1280px;
+  min-height: clamp(540px, 78vh, 760px);
+  margin: 0 auto;
+  padding: clamp(10px, 1.8vw, 20px);
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--slot-text);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.12), rgba(4, 7, 14, 0.72)),
+    var(--slot-bg-image) center / cover no-repeat,
+    #070b14;
+  border: 1px solid var(--slot-border);
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78);
+  overflow: hidden;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+
+.bc-slot-stage [hidden] { display: none !important; }
+
+/* Subtle atmospheric dark scrim preserving edge art while locking center readability */
+.bc-slot-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(4, 7, 14, 0.46) 0%, rgba(4, 7, 14, 0.62) 100%);
+}
+
+/* Unified 1200×760 physical cabinet shell with 22% bottom safe zone */
+.bc-slot-cabinet {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1160px);
+  aspect-ratio: 1200 / 760;
+  min-height: 500px;
+  max-height: calc(100vh - 150px);
+  display: grid;
+  grid-template-rows: 66px minmax(0, 1fr) 22%;
+  padding: 0 38px 18px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  background: var(--slot-surface);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+}
+
+/* Transparent-center PNG cabinet frame overlay sitting cleanly around the reel cutout */
+.bc-slot-frame-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--slot-frame-image) center / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ---- TOP MARQUEE BAR (66px standard) ---- */
+.bc-slot-marquee {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+  min-width: 0;
+}
+.bc-slot-marquee-left,
+.bc-slot-marquee-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bc-slot-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--slot-border);
+  flex-shrink: 0;
+}
+.bc-slot-title {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.5vw, 1.28rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--slot-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bc-slot-subtitle {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--slot-accent);
+  white-space: nowrap;
+}
+.bc-slot-badge {
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid var(--slot-border);
+  color: var(--slot-text);
+  white-space: nowrap;
+}
+.bc-slot-icon-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--slot-text);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+  white-space: nowrap;
+}
+.bc-slot-icon-btn:hover { border-color: var(--slot-accent); }
+
+/* ---- CENTER RECESSED WINDOW (supports 5x3, 3-reel, or 3x5 row-spin) ---- */
+.bc-slot-window {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  border-radius: 15px;
+  background: rgba(3, 6, 13, 0.88);
+  box-shadow:
+    inset 0 10px 28px rgba(0, 0, 0, 0.85),
+    inset 0 -10px 28px rgba(0, 0, 0, 0.85);
+  display: grid;
+  align-items: stretch;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Horizontal translucent streak overlay fading cleanly at left & right edges (1200×240) */
+.bc-slot-streak {
+  position: absolute;
+  inset: 0;
+  background: var(--slot-streak-image) center / cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.bc-slot-stage.is-spinning .bc-slot-streak {
+  opacity: 0.72;
+  animation: bcSlotStreakSweep 0.48s linear infinite;
+}
+
+/* ---- BOTTOM CONTROL DECK (EXACT 22% SAFE ZONE) ---- */
+.bc-slot-deck {
+  position: relative;
+  z-index: 6;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 16px 8px;
+  margin-top: 14px;
+  border-radius: 14px;
+  background: var(--slot-deck-bg);
+  border: 1px solid var(--slot-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+.bc-slot-readouts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bc-slot-meter {
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.bc-slot-meter-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--slot-muted);
+}
+.bc-slot-meter-value {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--slot-text);
+}
+.bc-slot-meter--win .bc-slot-meter-value { color: var(--slot-accent); }
+
+.bc-slot-bets {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.bc-slot-bet-chip {
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.bc-slot-bet-chip:hover:not(:disabled) { border-color: var(--slot-accent); }
+.bc-slot-bet-chip.is-active {
+  border-color: var(--slot-accent);
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}
+
+.bc-slot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bc-slot-spin-btn {
+  padding: 12px 28px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: var(--slot-btn-bg);
+  color: var(--slot-btn-color);
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: var(--slot-btn-shadow);
+  transition: transform 120ms ease, filter 140ms ease;
+}
+.bc-slot-spin-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+.bc-slot-spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.bc-slot-status {
+  width: 100%;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--slot-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- PER-GAME DIFFERENTIATION THEMES ---- */
+.bc-slot-stage--phantom {
+  --slot-bg-image: url("/games/phantom-touchman/assets/stage-bg.webp");
+  --slot-frame-image: url("/games/phantom-touchman/assets/cabinet-frame.png");
+  --slot-streak-image: url("/games/phantom-touchman/assets/streak.png");
+  --slot-accent: #38bdf8;
+  --slot-accent-2: #a855f7;
+  --slot-border: rgba(56, 189, 248, 0.45);
+  --slot-btn-color: #f8fafc;
+}
+
+.bc-slot-stage--sun-stone {
+  --slot-bg-image: url("/games/sun-stone/assets/stage-bg.webp");
+  --slot-frame-image: url("/games/sun-stone/assets/cabinet-frame.png");
+  --slot-streak-image: url("/games/sun-stone/assets/streak.png");
+  --slot-accent: #f59e0b;
+  --slot-accent-2: #b45309;
+  --slot-border: rgba(245, 158, 11, 0.48);
+  --slot-surface: rgba(22, 14, 8, 0.88);
+  --slot-deck-bg: rgba(16, 10, 6, 0.94);
+  --slot-btn-color: #140b04;
+}
+
+.bc-slot-stage--vault-777 {
+  --slot-bg-image: url("/games/vault-777/assets/stage-bg.webp");
+  --slot-frame-image: url("/games/vault-777/assets/cabinet-frame.png");
+  --slot-streak-image: url("/games/vault-777/assets/streak.png");
+  --slot-accent: #eab308;
+  --slot-accent-2: #dc2626;
+  --slot-border: rgba(234, 179, 8, 0.48);
+  --slot-surface: rgba(15, 18, 24, 0.9);
+  --slot-deck-bg: rgba(10, 12, 17, 0.95);
+  --slot-btn-bg: linear-gradient(135deg, #fde047 0%, #d97706 100%);
+  --slot-btn-color: #0b0e14;
+}
+
+.bc-slot-stage--mariachi {
+  --slot-bg-image: url("/games/mariachi-slots/assets/stage-bg.webp");
+  --slot-frame-image: url("/games/mariachi-slots/assets/cabinet-frame.png");
+  --slot-streak-image: url("/games/mariachi-slots/assets/streak.png");
+  --slot-accent: #fbbf24;
+  --slot-accent-2: #dc2626;
+  --slot-border: rgba(234, 179, 8, 0.46);
+  --slot-surface: rgba(24, 10, 12, 0.9);
+  --slot-deck-bg: rgba(16, 7, 9, 0.94);
+  --slot-btn-bg: linear-gradient(135deg, #ef4444 0%, #eab308 100%);
+  --slot-btn-color: #140804;
+}
+
+@keyframes bcSlotStreakSweep {
+  from { transform: translateX(-30%); }
+  to { transform: translateX(30%); }
+}
+
+@media (max-width: 900px) {
+  .bc-slot-cabinet {
+    aspect-ratio: auto;
+    min-height: 540px;
+    max-height: none;
+    grid-template-rows: auto minmax(260px, 1fr) auto;
+    padding: 8px 14px 12px;
+  }
+  .bc-slot-frame-overlay { display: none; }
+  .bc-slot-deck { margin-top: 10px; justify-content: center; }
+  .bc-slot-spin-btn { width: 100%; }
+}

@@ -14,14 +14,15 @@
   "primaryAction": "spin",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
-  "thumb": "/assets/images_webp/slot_backdrop_aztec_1796861336716.webp",
+  "assetVersion": "2027-01-01c",
+  "thumb": "/games/sun-stone/assets/splash-cover.webp",
   "ui": {
     "themeClass": "stage--temple",
     "dockMode": "slot",
     "primaryAction": "spin",
     "supportsMultiplayer": false,
     "tag": "Featured",
-    "thumb": "/assets/images_webp/slot_backdrop_aztec_1796861336716.webp"
+    "thumb": "/games/sun-stone/assets/splash-cover.webp"
   },
   "display": {
     "columns": 5,

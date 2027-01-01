@@ -4,12 +4,12 @@
    ========================================================================== */
 
 const SYMBOLS = [
-  { id: '777', label: 'Triple 7', src: '/assets/aistudio/lv/sym-777.webp', weight: 2, pay3: 50 },
-  { id: 'wild', label: 'Wild', src: '/assets/aistudio/lv/sym-wild.webp', weight: 2, pay3: 30, wild: true },
-  { id: 'vault', label: 'Vault', src: '/assets/aistudio/lv/sym-vault.webp', weight: 3, pay3: 25 },
-  { id: 'crown', label: 'Crown', src: '/assets/aistudio/lv/sym-crown.webp', weight: 4, pay3: 15 },
-  { id: 'dice', label: 'Dice', src: '/assets/aistudio/lv/sym-dice.webp', weight: 5, pay3: 10 },
-  { id: 'cocktail', label: 'Cocktail', src: '/assets/aistudio/lv/sym-cocktail.webp', weight: 6, pay3: 6 },
+  { id: '777', label: 'Triple 7', src: '/games/vault-777/assets/symbols/777.png', weight: 2, pay3: 50 },
+  { id: 'wild', label: 'Wild', src: '/games/vault-777/assets/symbols/wild.png', weight: 2, pay3: 30, wild: true },
+  { id: 'vault', label: 'Vault', src: '/games/vault-777/assets/symbols/vault.png', weight: 3, pay3: 25 },
+  { id: 'crown', label: 'Crown', src: '/games/vault-777/assets/symbols/crown.png', weight: 4, pay3: 15 },
+  { id: 'dice', label: 'Dice', src: '/games/vault-777/assets/symbols/dice.png', weight: 5, pay3: 10 },
+  { id: 'cocktail', label: 'Cocktail', src: '/games/vault-777/assets/symbols/cocktail.png', weight: 6, pay3: 6 },
 ];
 
 const SYMBOL_MAP = new Map(SYMBOLS.map((s) => [s.id, s]));

@@ -11,9 +11,9 @@
   place-items: center;
   color: #f8fafc;
   background:
-    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.24), transparent 52%),
-    radial-gradient(circle at 85% 90%, rgba(168, 85, 247, 0.22), transparent 46%),
-    url("/assets/phantom-touchman/fx/stage-bg.jpg") center / cover no-repeat;
+    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), transparent 52%),
+    radial-gradient(circle at 85% 90%, rgba(168, 85, 247, 0.14), transparent 46%),
+    url("/games/phantom-touchman/assets/stage-bg.webp") center / cover no-repeat;
   border: 1px solid rgba(56, 189, 248, 0.42);
   box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78);
   overflow: hidden;
@@ -331,7 +331,7 @@
   z-index: 3;
   pointer-events: none;
   opacity: 0;
-  background: url("/assets/phantom-touchman/fx/row-streak.jpg") center / cover no-repeat;
+  background: url("/games/phantom-touchman/assets/streak.png") center / cover no-repeat;
   mix-blend-mode: screen;
 }
 

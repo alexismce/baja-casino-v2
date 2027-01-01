@@ -4,6 +4,7 @@
   "title": "Golden Mariachi",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
+  "assetVersion": "2027-01-01c",
   "category": "slots",
   "enabled": true,
   "demoOnly": true,
@@ -23,15 +24,21 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/slot_backdrop_dragon_1797573712175.webp",
+  "thumb": "/games/mariachi-slots/assets/splash-cover.webp",
+  "assets": {
+    "splash": "/games/mariachi-slots/assets/splash-cover.webp",
+    "stageBg": "/games/mariachi-slots/assets/stage-bg.webp",
+    "cabinetFrame": "/games/mariachi-slots/assets/cabinet-frame.png",
+    "streak": "/games/mariachi-slots/assets/streak.png"
+  },
   "ui": {
     "category": "slots",
     "primaryAction": "spin",
     "tag": "Slots",
-    "description": "Classic 5x3 lounge reels with wild guitars and free spins.",
+    "description": "Classic 5x3 crimson & royal-gold lounge reels with wild guitars and free spins.",
     "icon": "7",
-    "accentColor": "#d4af37",
-    "thumb": "/assets/images_webp/slot_backdrop_dragon_1797573712175.webp"
+    "accentColor": "#eab308",
+    "thumb": "/games/mariachi-slots/assets/splash-cover.webp"
   },
   "mode": "demoOnly"
 }
