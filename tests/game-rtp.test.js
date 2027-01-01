@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spin as sunStoneSpin } from '../services/game-engine/games/sun-stone/engine.js';
 import { spin as vaultSpin, SYMBOL_WEIGHTS as VAULT_WEIGHTS } from '../services/game-engine/games/vault-777/engine.js';
 import { roll as diceRoll, computeOdds } from '../services/game-engine/games/dice-classic/engine.js';
+import { spin as touchmanSpin, validateBet as validateTouchmanBet, parseOptions as parseTouchmanOptions } from '../services/game-engine/games/phantom-touchman/engine.js';
 
 // Deterministic PRNG (mulberry32). rng(n) returns an integer in [0, n).
 function seeded(seed) {
@@ -84,4 +85,49 @@ test('dice-classic roll reports the chosen target/direction and pays only on a w
     assert.equal(r.won, r.roll > 30);
     assert.equal(r.payout, r.won ? Math.floor(10 * r.multiplier) : 0);
   }
+});
+
+test('phantom-touchman base RTP and hit rate over 250k seeded spins stay inside calibrated bands', () => {
+  const rng = seeded(77);
+  const N = 250000;
+  let paid = 0;
+  let wagered = 0;
+  let hits = 0;
+  let hauntTriggers = 0;
+  for (let i = 0; i < N; i++) {
+    const r = touchmanSpin(100, { rng });
+    assert.equal(r.grid.length, 3);
+    assert.equal(r.grid[0].length, 5);
+    paid += r.payout;
+    wagered += 100;
+    if (r.payout > 0) hits++;
+    if (r.state.haunt.triggered) hauntTriggers++;
+  }
+  const rtp = paid / wagered;
+  const hitRate = hits / N;
+  const triggerRate = hauntTriggers / N;
+  assert.ok(rtp >= 0.92 && rtp <= 0.98, `phantom-touchman base RTP ${rtp} outside 0.92-0.98`);
+  assert.ok(hitRate >= 0.25 && hitRate <= 0.38, `phantom-touchman hit rate ${hitRate} outside 0.25-0.38`);
+  assert.ok(triggerRate >= 0.015 && triggerRate <= 0.05, `phantom-touchman haunt trigger ${triggerRate} outside 0.015-0.05`);
+});
+
+test('phantom-touchman validates bets, sanitizes lockedRows, and locks wild rows during Free Spin Haunt', () => {
+  assert.equal(validateTouchmanBet(25), true);
+  assert.equal(validateTouchmanBet(999), false);
+  assert.deepEqual(parseTouchmanOptions({ lockedRows: [2, 0, 99, 'bad'] }), { ok: true, options: { lockedRows: [2] } });
+
+  // Deterministic Haunt spin with locked wild row 1
+  const hauntRes = touchmanSpin(50, {
+    hauntActive: true,
+    hauntSpins: 3,
+    lockedRows: [1],
+    rng: () => 40 // coin-wisp
+  });
+  assert.deepEqual(hauntRes.grid[1], ['phantom-wild', 'phantom-wild', 'phantom-wild', 'phantom-wild', 'phantom-wild']);
+  assert.equal(hauntRes.state.haunt.active, true);
+  assert.equal(hauntRes.state.haunt.spinsRemaining, 2);
+  assert.equal(hauntRes.state.haunt.multiplier, 2);
+  assert.deepEqual(hauntRes.state.haunt.lockedRows, [1]);
+  assert.ok(hauntRes.winningRows.includes(1));
+  assert.ok(hauntRes.payout > 0);
 });

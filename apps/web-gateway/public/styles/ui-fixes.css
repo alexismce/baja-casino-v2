@@ -151,6 +151,11 @@ body.page-vip footer form {
   background: radial-gradient(circle at center, rgba(216, 179, 106, 0.16), rgba(13, 9, 18, 0.97)),
               url("/assets/phantom-duchess/hero.jpg") center/cover no-repeat;
 }
+#game-stage-container[data-active-game="phantom-touchman"],
+.bc-game-stage[data-active-game="phantom-touchman"] {
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.18), rgba(6, 10, 20, 0.97)),
+              url("/assets/phantom-touchman/fx/stage-bg.jpg") center/cover no-repeat;
+}
 #game-stage-container::before, .bc-game-stage::before {
   content: "BAJA CASINO";
   position: absolute;

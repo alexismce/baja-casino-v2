@@ -20,7 +20,8 @@ const ALLOWED_MODULE_PATHS = new Map([
   ['crash-baja', '/games/crash-baja/index.js'],
   ['dice-classic', '/games/dice-classic/index.js'],
   ['mariachi-slots', '/games/mariachi-slots/index.js'],
-  ['neon-drift', '/games/neon-drift/index.js']
+  ['neon-drift', '/games/neon-drift/index.js'],
+  ['phantom-touchman', '/games/phantom-touchman/index.js']
 ]);
 
 function isValidGameInstance(instance) {

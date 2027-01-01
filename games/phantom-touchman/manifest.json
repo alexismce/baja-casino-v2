@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "phantom-touchman",
+  "title": "Phantom Touchman",
+  "entry": "./index.js",
+  "stylesheet": "./theme.css",
+  "assetVersion": "2027-01-01a",
+  "category": "slots",
+  "enabled": true,
+  "demoOnly": true,
+  "mode": "demoOnly",
+  "primaryAction": "spin",
+  "bonus": {
+    "id": "free-spin-haunt",
+    "trigger": "ghost-scatter-3plus",
+    "lockedWildRows": true,
+    "awardSpins": 5,
+    "multiplier": 2
+  },
+  "economy": {
+    "currency": "VC",
+    "authoritativeSettlement": false,
+    "defaultBet": 25,
+    "minBet": 10,
+    "maxBet": 250,
+    "availableBets": [
+      10,
+      25,
+      50,
+      100,
+      250
+    ]
+  },
+  "thumb": "/assets/phantom-touchman/fx/splash-cover.jpg",
+  "assets": {
+    "splash": "/assets/phantom-touchman/fx/splash-cover.jpg",
+    "stageBg": "/assets/phantom-touchman/fx/stage-bg.jpg",
+    "rowStreak": "/assets/phantom-touchman/fx/row-streak.jpg",
+    "symbols": {
+      "phantom-wild": "/assets/phantom-touchman/symbols/phantom-wild.jpg",
+      "ectoplasm-scatter": "/assets/phantom-touchman/symbols/ectoplasm-scatter.jpg",
+      "lantern-777": "/assets/phantom-touchman/symbols/lantern-777.jpg",
+      "glove-token": "/assets/phantom-touchman/symbols/glove-token.jpg",
+      "key-relic": "/assets/phantom-touchman/symbols/key-relic.jpg",
+      "coin-wisp": "/assets/phantom-touchman/symbols/coin-wisp.jpg"
+    }
+  },
+  "ui": {
+    "category": "slots",
+    "primaryAction": "spin",
+    "tag": "Row-Spin Slot",
+    "description": "Horizontal 3x5 neon-haunted row-spin slot with cyan-violet afterimages and Free Spin Haunt locked wild rows.",
+    "icon": "T",
+    "accentColor": "#38bdf8",
+    "thumb": "/assets/phantom-touchman/fx/splash-cover.jpg"
+  }
+}

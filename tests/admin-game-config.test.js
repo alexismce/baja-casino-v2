@@ -8,18 +8,22 @@ import { createAdminGamesRouter } from '../apps/web-gateway/routes/adminGames.js
 const ROOT = process.cwd();
 
 describe('Admin console live game configuration bridge', () => {
-  it('loads all 13 catalog games with accurate defaults and engine flags', async () => {
+  it('loads all 14 catalog games with accurate defaults and engine flags', async () => {
     const store = createGameConfigStore({ pgPool: null });
     const games = await store.loadAll();
-    assert.equal(games.length, 13);
+    assert.equal(games.length, 14);
 
     const sunStone = games.find((g) => g.game_id === 'sun-stone');
     const phantom = games.find((g) => g.game_id === 'neon-drift');
+    const touchman = games.find((g) => g.game_id === 'phantom-touchman');
     assert.ok(sunStone);
     assert.equal(sunStone.authoritativeRegistered, true);
     assert.ok(phantom);
     assert.equal(phantom.title, 'Phantom Duchess');
     assert.equal(phantom.authoritativeRegistered, false);
+    assert.ok(touchman);
+    assert.equal(touchman.title, 'Phantom Touchman');
+    assert.equal(touchman.authoritativeRegistered, true);
   });
 
   it('persists overrides in memory mode, records audit history, projects onto manifests, and resets cleanly', async () => {
