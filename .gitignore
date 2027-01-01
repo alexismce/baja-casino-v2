@@ -16,7 +16,6 @@ node_modules/
 /migrations/
 
 # IDE files
-/.vscode/
 *.code-workspace
 
 # Antigravity local session state
