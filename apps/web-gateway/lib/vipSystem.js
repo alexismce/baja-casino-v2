@@ -140,6 +140,7 @@ export const ALLOWED_VIP_GAMES = new Set([
   "dice-classic",
   "mariachi-slots",
   "neon-drift",
+  "phantom-touchman",
 ]);
 
 export function createDefaultVipState() {

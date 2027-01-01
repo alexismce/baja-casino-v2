@@ -249,13 +249,17 @@ export function createAdminGamesRouter({
     if (!resolved.validateBet(bet)) {
       return res.status(400).json({ error: 'BET_NOT_ALLOWED_BY_ENGINE' });
     }
+    const parsedOptions = resolved.parseOptions(options);
+    if (!parsedOptions.ok) {
+      return res.status(400).json({ error: parsedOptions.error });
+    }
 
     let wagered = 0;
     let returned = 0;
     let wins = 0;
 
     for (let i = 0; i < rounds; i += 1) {
-      const outcome = resolved.execute(bet, options, { rtpBps: targetRtpBps });
+      const outcome = resolved.execute(bet, parsedOptions.options, { rtpBps: targetRtpBps });
       const payout = Number(outcome?.payout ?? outcome?.totalWin ?? 0);
       wagered += bet;
       returned += payout;

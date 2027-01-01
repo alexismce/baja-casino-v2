@@ -88,7 +88,11 @@ test("buildVipSnapshot returns all tiers and badges with bounded progress", () =
   assert.equal(snap.badgesTotalCount, 8);
 });
 
-test("applyRoundToVipState rejects invalid game IDs, bets, and payouts", () => {
+test("applyRoundToVipState accepts phantom-touchman and rejects invalid game IDs, bets, and payouts", () => {
+  const ptRes = applyRoundToVipState(createDefaultVipState(), { gameId: "phantom-touchman", bet: 25, payout: 0 });
+  assert.equal(ptRes.xpEarned, 2);
+  assert.ok(ptRes.state.gamesPlayed.includes("phantom-touchman"));
+
   assert.throws(() => applyRoundToVipState(createDefaultVipState(), { gameId: "poker", bet: 10, payout: 0 }));
   assert.throws(() => applyRoundToVipState(createDefaultVipState(), { gameId: "sun-stone", bet: -5, payout: 0 }));
   assert.throws(() => applyRoundToVipState(createDefaultVipState(), { gameId: "sun-stone", bet: 10, payout: -1 }));

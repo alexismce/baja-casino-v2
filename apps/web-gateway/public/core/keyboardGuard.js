@@ -20,7 +20,11 @@ export function installSpaceKeyGuard(getHost = () => window.GameHost) {
     }
 
     const hostView = document.getElementById('host-view');
-    if (e.code === 'Space' && hostView?.classList.contains('is-active')) {
+    const stageOverlay = document.getElementById('game-stage-overlay');
+    const isHostActive =
+      Boolean(hostView?.classList.contains('is-active')) ||
+      Boolean(stageOverlay && !stageOverlay.classList.contains('hidden'));
+    if (e.code === 'Space' && isHostActive) {
       e.preventDefault();
       getHost()?.primarySpace?.();
     }

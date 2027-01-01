@@ -626,6 +626,13 @@ export default class Vault777Slot {
 
   onAction(action, payload = {}) {
     if (this.destroyed) return { ok: false, code: 'DESTROYED' };
+    if (action === 'bet') {
+      const nextBet = payload?.payload?.bet ?? payload?.bet;
+      if (Number.isInteger(nextBet) && this.bets.includes(nextBet)) {
+        this.setBet(nextBet, false);
+      }
+      return { ok: true };
+    }
     if (action === 'spin' || action === 'primary' || action === 'primaryAction') {
       this.spin(payload?.payload || payload);
       return { ok: true };

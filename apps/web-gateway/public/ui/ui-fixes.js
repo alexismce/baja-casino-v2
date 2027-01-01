@@ -179,24 +179,49 @@ function buildExtraRegFields() {
   return extra;
 }
 
+function setExtraFieldsEnabled(container, enabled) {
+  if (!container) return;
+  const countryVal = container.querySelector("#bc-country-select")?.value || "MX";
+  const isOtherCountry = countryVal === "OTHER";
+  container.querySelectorAll("input, select, textarea").forEach((el) => {
+    if (!enabled) {
+      el.disabled = true;
+      return;
+    }
+    if (el.id === "bc-state-select") {
+      el.disabled = isOtherCountry;
+    } else if (el.id === "bc-state-other") {
+      el.disabled = !isOtherCountry;
+    } else {
+      el.disabled = false;
+    }
+  });
+}
+
 function enhanceRegistrationModal() {
   const forms = document.querySelectorAll("form");
   forms.forEach((form) => {
+    if (form.id === "auth-form" || form.id === "edit-profile-form") return;
     const submitBtn = form.querySelector('button[type="submit"], button:not([type="button"])');
     const isAuthGate = form.querySelector('input[placeholder*="solo_baja"]') || /Create Account & Enter|Sign In/i.test(submitBtn?.textContent || "");
     const isPageShellModal = form.matches("#bc-auth-form, .bc-auth-modal form");
     if (!isAuthGate && !isPageShellModal) return;
+    if (form.querySelector('input[type="email"]:not(#bc-email-input)')) return;
 
     const isRegisterMode = /Create Account|Register|Join/i.test(submitBtn?.textContent || "");
     let existing = form.querySelector("#bc-extra-reg-fields");
 
     if (!isRegisterMode) {
-      if (existing) existing.style.display = "none";
+      if (existing) {
+        existing.style.display = "none";
+        setExtraFieldsEnabled(existing, false);
+      }
       return;
     }
 
     if (existing) {
       existing.style.display = "grid";
+      setExtraFieldsEnabled(existing, true);
       return;
     }
 
@@ -382,16 +407,37 @@ function polishAuthModal(form) {
       const btn = form.querySelector('button[type="submit"]');
       if (!btn) return;
       const orig = btn.textContent;
+      const loadingText = /Create Account/i.test(orig)
+        ? "Creating Account..."
+        : /Verify/i.test(orig)
+          ? "Verifying..."
+          : "Signing In...";
       btn.dataset.origText = orig;
       btn.disabled = true;
       btn.classList.add("bc-btn-loading");
-      btn.textContent = /Create Account/i.test(orig) ? "Creating Account..." : "Signing In...";
-      setTimeout(() => {
-        if (btn.disabled) {
-          btn.disabled = false;
-          btn.classList.remove("bc-btn-loading");
+      btn.textContent = loadingText;
+
+      const restore = () => {
+        btn.classList.remove("bc-btn-loading");
+        if (btn.textContent === loadingText) {
           btn.textContent = btn.dataset.origText || orig;
         }
+      };
+
+      const attrObs = new MutationObserver(() => {
+        if (!btn.disabled) {
+          attrObs.disconnect();
+          restore();
+        }
+      });
+      attrObs.observe(btn, { attributes: true, attributeFilter: ["disabled"] });
+
+      setTimeout(() => {
+        attrObs.disconnect();
+        if (btn.disabled) {
+          btn.disabled = false;
+        }
+        restore();
       }, 6000);
     });
   }

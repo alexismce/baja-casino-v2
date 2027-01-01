@@ -3,6 +3,19 @@
   "name": "Fix the bugs you can find",
   "createdAt": "2027-01-01T12:21:53.429Z",
   "filename": "fd9c1ea3-bbe8-41fe-8608-563708a02bc6.json",
-  "geminiStarted": false,
-  "messages": []
+  "geminiStarted": true,
+  "messages": [
+    {
+      "id": "5a9f5037-27fa-45d8-8387-dc0375e5519c",
+      "role": "user",
+      "content": "Fix the bugs you can find",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2027-01-01T12:21:55.495Z",
+      "sender": "ios",
+      "is_cancelled": false
+    }
+  ]
 }

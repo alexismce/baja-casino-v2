@@ -119,14 +119,14 @@ export function evaluateRow(rowSymbols) {
 export function spin(bet, options = {}) {
   if (!validateBet(bet)) throw new Error('INVALID_BET');
   const rng = options.rng ?? ((n) => randomInt(n));
-  const incomingLocked = Array.isArray(options.lockedRows)
-    ? options.lockedRows.filter((r) => Number.isSafeInteger(r) && r >= 0 && r < ROWS).slice(0, 1)
-    : [];
-  const inHaunt = Boolean(options.hauntActive) || incomingLocked.length > 0;
   const spinsLeftBefore = Number.isSafeInteger(options.hauntSpins) && options.hauntSpins > 0
     ? Math.min(options.hauntSpins, 20)
     : 0;
-  const activeMult = inHaunt && spinsLeftBefore > 0 ? HAUNT_MULTIPLIER : 1;
+  const inHaunt = Boolean(options.hauntActive) && spinsLeftBefore > 0;
+  const incomingLocked = inHaunt && Array.isArray(options.lockedRows)
+    ? options.lockedRows.filter((r) => Number.isSafeInteger(r) && r >= 0 && r < ROWS).slice(0, 1)
+    : [];
+  const activeMult = inHaunt ? HAUNT_MULTIPLIER : 1;
 
   const grid = Array.from({ length: ROWS }, (_, r) => {
     if (inHaunt && incomingLocked.includes(r)) {

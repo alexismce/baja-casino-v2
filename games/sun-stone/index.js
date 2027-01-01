@@ -504,6 +504,14 @@ export default class SunStoneSlot {
 
   onAction(action, payload = {}) {
     if (this.destroyed) return { ok: false, code: 'DESTROYED' };
+    if (action === 'bet') {
+      const nextBet = payload?.payload?.bet ?? payload?.bet;
+      if (Number.isInteger(nextBet) && this.bets.includes(nextBet) && !this.state.spinning) {
+        this.state.bet = nextBet;
+        if (this.elements.betValue) this.elements.betValue.textContent = String(nextBet);
+      }
+      return { ok: true };
+    }
     if (action === 'spin' || action === 'primaryAction') {
       const nextBet = payload?.payload?.bet ?? payload?.bet;
       if (Number.isInteger(nextBet) && nextBet > 0) {

@@ -30,8 +30,8 @@ export class ModernUICore {
     this.bindElements();
     this.bindEvents();
     await waitForAuthenticatedUser();
-    await this.loadCatalog();
     this.setupWalletSync();
+    await this.loadCatalog();
     this.setupGameHost();
     this.initSocialDrawer();
     const rawUrlFilter = (new URLSearchParams(window.location.search).get('filter') || '').toLowerCase();

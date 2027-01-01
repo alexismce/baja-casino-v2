@@ -46,8 +46,9 @@ function hashPassword(password) {
 }
 
 function verifyPassword(password, storedHash) {
-  if (!storedHash || !storedHash.includes(":")) return false;
+  if (typeof storedHash !== "string" || !storedHash.includes(":")) return false;
   const [salt, keyHex] = storedHash.split(":");
+  if (!salt || !keyHex || !/^[0-9a-f]+$/i.test(keyHex)) return false;
   const derived = crypto.scryptSync(password, salt, 64);
   const keyBuf = Buffer.from(keyHex, "hex");
   if (derived.length !== keyBuf.length) return false;
@@ -211,6 +212,15 @@ export function createProfileAuthRouter({
         if (devUsers.has(username)) {
           return res.status(409).json({ ok: false, error: "USERNAME_TAKEN" });
         }
+        for (const existing of devUsers.values()) {
+          if (existing.email === email) {
+            return res.status(409).json({
+              ok: false,
+              error: "ACCOUNT_EXISTS",
+              message: "That username or email is already registered.",
+            });
+          }
+        }
         devUsers.set(username, {
           userId,
           username,
@@ -350,14 +360,6 @@ export function createProfileAuthRouter({
     try {
       const username = String(req.body?.username || "").trim().toLowerCase();
       const password = String(req.body?.password || "");
-      const countryCode = String(req.body?.countryCode || "MX").trim().toUpperCase().slice(0, 8) || "MX";
-      const allowedFunds = new Set(["salary", "business", "savings", "investments", "other"]);
-      const rawFunds = String(req.body?.sourceOfFunds || "other").trim().toLowerCase();
-      const sourceOfFunds = allowedFunds.has(rawFunds) ? rawFunds : "other";
-      const phone = String(req.body?.phone || "").trim().slice(0, 32) || null;
-      const promoCode = String(req.body?.promoCode || "").trim().toUpperCase().slice(0, 48) || null;
-      const city = String(req.body?.city || "").trim().slice(0, 80) || null;
-      const whatsapp = String(req.body?.whatsapp || "").trim().slice(0, 32) || phone;
 
       if (!username || !password || password.length > MAX_PASSWORD_LENGTH) {
         return res.status(400).json({ ok: false, error: "MISSING_CREDENTIALS" });

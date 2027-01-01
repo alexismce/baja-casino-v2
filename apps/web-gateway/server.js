@@ -549,10 +549,6 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
         currentBalance: getDevBalance(req.user.id),
       });
     }
-    if (devRounds.size >= 2000) {
-      const oldestKey = devRounds.keys().next().value;
-      if (oldestKey !== undefined) devRounds.delete(oldestKey);
-    }
     const balanceBefore = getDevBalance(req.user.id);
     if (balanceBefore < bet) {
       return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });

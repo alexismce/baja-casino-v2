@@ -601,6 +601,13 @@ export default class BlackjackClassicGame {
 
   onAction(action, payload = {}) {
     if (this.destroyed) return { ok: false, code: 'DESTROYED' };
+    if (action === 'bet') {
+      const nextBet = payload?.payload?.bet ?? payload?.bet;
+      if (Number.isInteger(nextBet) && this.bets.includes(nextBet)) {
+        this.setBet(nextBet);
+      }
+      return { ok: true };
+    }
     if (action === 'deal' || action === 'primary' || action === 'primaryAction') {
       if (this.state.phase === 'player') {
         this.hit();

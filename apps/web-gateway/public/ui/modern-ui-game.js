@@ -67,10 +67,18 @@ export class ModernUIGame {
   }
 
   setupWalletSync() {
+    if (this._walletSyncBound) return;
+    this._walletSyncBound = true;
+    const storedBal = this.walletStore?.getBalance?.();
+    if (typeof storedBal === 'number' && storedBal > 0) {
+      this.balance = storedBal;
+      this.updateWalletDisplay();
+    }
     this.eventBus.on('wallet:sync', (payload) => {
-      if (typeof payload.balance === 'number') {
+      if (typeof payload?.balance === 'number' && Number.isFinite(payload.balance)) {
         this.balance = payload.balance;
         this.updateWalletDisplay();
+        window.dispatchEvent(new CustomEvent('bc:wallet-refresh', { detail: { balance: payload.balance } }));
       }
     });
 

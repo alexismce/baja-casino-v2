@@ -130,4 +130,9 @@ test('phantom-touchman validates bets, sanitizes lockedRows, and locks wild rows
   assert.deepEqual(hauntRes.state.haunt.lockedRows, [1]);
   assert.ok(hauntRes.winningRows.includes(1));
   assert.ok(hauntRes.payout > 0);
+
+  // Client-supplied lockedRows without active hauntSpins must NOT force wild rows
+  const parsed = parseTouchmanOptions({ lockedRows: [0] });
+  const exploitAttempt = touchmanSpin(100, { ...parsed.options, rng: () => 40 });
+  assert.deepEqual(exploitAttempt.grid[0], ['coin-wisp', 'coin-wisp', 'coin-wisp', 'coin-wisp', 'coin-wisp']);
 });
