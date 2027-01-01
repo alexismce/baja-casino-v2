@@ -1,36 +1,139 @@
-.game-root {
-  min-height: 520px;
+/* Jacks or Better Video Poker — Midnight Sapphire & Brass Theme */
+.bc-vp {
+  width: 100%;
+  max-width: 1040px;
+  min-height: 560px;
+  margin: 0 auto;
+  padding: 24px 28px;
+  border-radius: 18px;
   display: grid;
-  gap: 16px;
+  gap: 22px;
   align-content: start;
-  padding: 24px;
   color: #f8fafc;
-  background: radial-gradient(circle at top, rgba(16, 185, 129, 0.16), rgba(10, 14, 22, 0.96));
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 54%),
+    radial-gradient(circle at 15% 85%, rgba(99, 102, 241, 0.16), transparent 46%),
+    linear-gradient(180deg, #0d1a33 0%, #060c1a 100%);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.68);
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
 }
-.bc-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.bc-pill { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); font-weight: 600; }
-.bc-picks, .bc-road, .bc-buckets { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.bc-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #f8fafc; cursor: pointer; }
-.bc-btn[data-active="true"] { border-color: #fbbf24; background: rgba(251, 191, 36, 0.2); }
-.bc-btn--primary { background: #eab308; color: #090d16; font-weight: 700; border: none; }
-.bc-table { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 16px; }
-.bc-cards { display: flex; gap: 8px; min-height: 76px; margin-top: 8px; }
-.bc-card { width: 54px; height: 76px; border-radius: 8px; background: #f8fafc; color: #0f172a; display: grid; place-content: center; font-weight: 700; }
-.bc-card--red { color: #dc2626; }
-.bc-wheel { display: grid; place-items: center; padding: 12px; }
-.bc-pocket { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: #fff; border: 3px solid #fbbf24; }
-.bc-pocket--green { background: #059669; }
-.bc-pocket--red { background: #dc2626; }
-.bc-pocket--black { background: #1e293b; }
-.bc-plinko-board { display: grid; gap: 10px; justify-items: center; padding: 12px; }
-.bc-plinko-row { display: flex; gap: 18px; }
-.bc-peg { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.35); }
-.bc-peg--hit { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
-.bc-bucket { flex: 1 1 64px; text-align: center; padding: 8px 4px; border-radius: 8px; background: rgba(255,255,255,0.08); font-size: 12px; font-weight: 700; }
-.bc-bucket[data-active="true"] { background: #10b981; color: #04130d; }
-.bc-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: #334155; }
-.bc-dot--red, .bc-dot--p { background: #dc2626; }
-.bc-dot--black, .bc-dot--b { background: #1e293b; }
-.bc-dot--green, .bc-dot--t { background: #059669; }
+.bc-vp [hidden] { display: none !important; }
+
+.bc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bc-header h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  letter-spacing: 0.03em;
+  color: #dbeafe;
+}
+.bc-pill {
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #bae6fd;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.bc-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  padding: 28px 20px;
+  min-height: 220px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(30, 64, 175, 0.26), transparent 72%),
+    linear-gradient(180deg, #0a162d 0%, #050a16 100%);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.55);
+  align-items: center;
+}
+
+.bc-hand-col {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.bc-card {
+  width: 100%;
+  max-width: 112px;
+  aspect-ratio: 5 / 7;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #ffffff 0%, #e2e8f0 100%);
+  color: #0f172a;
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  font-weight: 800;
+  border: 2px solid rgba(96, 165, 250, 0.45);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.52);
+  transition: transform 0.16s ease, box-shadow 0.18s ease;
+}
+.bc-card:hover { transform: translateY(-4px); }
+.bc-card--red { color: #b91c1c; }
+
+.bc-btn {
+  width: 100%;
+  max-width: 112px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.bc-btn:hover:not(:disabled) { border-color: #fbbf24; transform: translateY(-1px); }
+.bc-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.bc-btn[data-active="true"] {
+  border-color: #fbbf24;
+  background: linear-gradient(135deg, #d97706, #fbbf24);
+  color: #111827;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
+}
+
+.bc-btn--primary {
+  justify-self: center;
+  width: auto;
+  max-width: none;
+  min-width: 260px;
+  padding: 14px 36px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.02rem;
+  letter-spacing: 0.08em;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #082f49;
+  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.36);
+}
+
+.game-status {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(96, 165, 250, 0.18);
+  text-align: center;
+  font-size: 0.98rem;
+  color: #e2e8f0;
+}
+
+@media (max-width: 680px) {
+  .bc-vp { padding: 16px; }
+  .bc-cards { gap: 8px; padding: 16px 10px; }
+  .bc-btn { font-size: 0.72rem; padding: 7px 4px; }
+}

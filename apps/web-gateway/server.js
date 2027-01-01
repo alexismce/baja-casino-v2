@@ -9,6 +9,7 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { createClient } from "redis";
 import { createAdminGamesRouter } from "./routes/adminGames.js";
+import { createGameConfigStore } from "./lib/gameConfigStore.js";
 import { attachAccess } from "./lib/rbac.js";
 import { createAdminUsersRouter } from "./routes/adminUsers.js";
 import { callEngine } from "./engine-client.js";
@@ -225,6 +226,28 @@ app.use(
   }),
 );
 
+const GAMES_ROOT = path.resolve(process.cwd(), "games");
+
+app.get("/games/:gameId/manifest.json", authenticate, async (req, res) => {
+  const gameId = String(req.params.gameId || "").trim();
+  if (!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(gameId)) {
+    return res.status(404).json({ error: "GAME_NOT_FOUND" });
+  }
+  const manifestPath = path.resolve(GAMES_ROOT, gameId, "manifest.json");
+  if (!manifestPath.startsWith(GAMES_ROOT + path.sep)) {
+    return res.status(404).json({ error: "GAME_NOT_FOUND" });
+  }
+  try {
+    const raw = fs.readFileSync(manifestPath, "utf8");
+    const manifest = JSON.parse(raw);
+    const cfg = await gameConfigStore.get(gameId);
+    res.setHeader("Cache-Control", "no-store");
+    return res.json(cfg ? gameConfigStore.applyToManifest(manifest, cfg) : manifest);
+  } catch {
+    return res.status(404).json({ error: "GAME_NOT_FOUND" });
+  }
+});
+
 app.use(
   "/games",
   authenticate,
@@ -440,12 +463,22 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     return res.status(415).json({ error: "JSON_REQUIRED" });
   }
   const { gameId, action, idempotencyKey, payload } = req.body ?? {};
+  const liveCfg = await gameConfigStore.get(gameId);
+  if (liveCfg && liveCfg.enabled === false) {
+    return res.status(422).json({
+      error: "GAME_DISABLED",
+      maintenanceMsg: liveCfg.maintenance_msg || "This game is temporarily disabled by an administrator.",
+    });
+  }
   if (hasExternalEngine) {
     const enabled =
       (gameId === "sun-stone" && action === "spin" && process.env.ENABLE_SUN_STONE === "true") ||
       (gameId === "vault-777" && action === "spin" && process.env.ENABLE_VAULT_777 === "true") ||
       (gameId === "dice-classic" && action === "roll" && process.env.ENABLE_DICE_CLASSIC === "true");
     if (!enabled) return res.status(422).json({ error: "GAME_DISABLED" });
+    if (liveCfg && typeof payload?.bet === "number" && (payload.bet < liveCfg.min_bet || payload.bet > liveCfg.max_bet)) {
+      return res.status(422).json({ error: "BET_OUT_OF_RANGE", minBet: liveCfg.min_bet, maxBet: liveCfg.max_bet });
+    }
     if (!process.env.INTERNAL_ENGINE_SECRET) {
       return res.status(503).json({ error: "ENGINE_UNAVAILABLE" });
     }
@@ -456,8 +489,8 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
         action,
         idempotencyKey,
         payload: gameId === "dice-classic"
-          ? { bet: payload?.bet, target: payload?.target, direction: payload?.direction }
-          : { bet: payload?.bet },
+          ? { bet: payload?.bet, target: payload?.target, direction: payload?.direction, rtpBps: liveCfg?.rtp_bps }
+          : { bet: payload?.bet, rtpBps: liveCfg?.rtp_bps },
       });
       return res.status(out.status).json(out.result);
     } catch {
@@ -481,6 +514,9 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     const bet = payload?.bet;
     if (!resolved.validateBet(bet)) {
       return res.status(422).json({ error: "INVALID_BET" });
+    }
+    if (liveCfg && (bet < liveCfg.min_bet || bet > liveCfg.max_bet)) {
+      return res.status(422).json({ error: "BET_OUT_OF_RANGE", minBet: liveCfg.min_bet, maxBet: liveCfg.max_bet });
     }
     const parsedOptions = resolved.parseOptions(payload);
     if (!parsedOptions.ok) {
@@ -506,7 +542,7 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     if (balanceBefore < bet) {
       return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });
     }
-    const gameResult = resolved.execute(bet, options, {});
+    const gameResult = resolved.execute(bet, options, { rtpBps: liveCfg?.rtp_bps });
     const deltaVC = gameResult.payout - bet;
     const balanceAfter = balanceBefore + deltaVC;
     devWallets.set(req.user.id, balanceAfter);
@@ -536,12 +572,38 @@ if (pgPool) {
     console.error("Gateway Postgres pool error:", err.code || err.message);
   });
 }
+const CATALOG_FILE = path.resolve(process.cwd(), "games/catalog.json");
+const gameConfigStore = createGameConfigStore({ pgPool, redis, catalogFile: CATALOG_FILE });
+
 function creditDevWallet(userId, amountVC) {
   const safeAmount = Math.max(0, Math.floor(Number(amountVC) || 0));
   const next = getDevBalance(userId) + safeAmount;
   devWallets.set(userId, next);
   return next;
 }
+
+app.get("/api/games/status", authenticate, async (_req, res) => {
+  try {
+    const list = await gameConfigStore.loadAll();
+    const games = {};
+    for (const g of list) {
+      games[g.game_id] = {
+        enabled: g.enabled,
+        minBet: g.min_bet,
+        maxBet: g.max_bet,
+        rtpBps: g.rtp_bps,
+        demoOnly: g.demo_only,
+        maintenanceMsg: g.maintenance_msg,
+        title: g.title,
+        category: g.category,
+      };
+    }
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ games });
+  } catch {
+    return res.status(500).json({ error: "CONFIG_STATUS_ERROR" });
+  }
+});
 
 app.use(
   "/api",
@@ -574,38 +636,51 @@ function requireAdmin(req, res, next) {
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
+  const ownerlist = String(process.env.OWNER_EMAILS || "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
   const email = String(user.email || "").toLowerCase();
-  const isAdmin = user.role === "admin" || user.isAdmin === true || (email && allowlist.includes(email));
+  const perms = req.access?.permissions;
+  const isAdmin =
+    user.role === "admin" ||
+    user.isAdmin === true ||
+    Boolean(perms?.["games:read"]) ||
+    (email && (allowlist.includes(email) || ownerlist.includes(email)));
   if (!isAdmin) return res.status(403).json({ error: "ADMIN_REQUIRED" });
   return next();
 }
 
-if (pgPool) {
-  app.use(
-    "/api/admin",
-    authenticate,
-    attachAccess(pgPool)
-  );
+function requireAdminMutationOrigin(req, res, next) {
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method) && !isAllowedRequestOrigin(req)) {
+    return res.status(403).json({ error: "INVALID_ORIGIN" });
+  }
+  return next();
+}
 
+app.use(
+  "/api/admin/games",
+  authenticate,
+  requireAdminMutationOrigin,
+  pgPool ? attachAccess(pgPool) : (_req, _res, next) => next(),
+  requireAdmin,
+  createAdminGamesRouter({ pgPool, redis, configStore: gameConfigStore, requireAdmin })
+);
+
+if (pgPool) {
   app.use(
     "/api/admin/users",
     authenticate,
+    requireAdminMutationOrigin,
     attachAccess(pgPool),
     createAdminUsersRouter({ pgPool, redis })
   );
-
-  app.use(
-    "/api/admin/games",
-    authenticate,
-    attachAccess(pgPool),
-    requireAdmin,
-    createAdminGamesRouter({ pgPool, redis, requireAdmin })
-  );
 } else {
-  app.use("/api/admin", authenticate, (_req, res) => {
+  app.use("/api/admin/users", authenticate, requireAdmin, (_req, res) => {
     res.status(503).json({ error: "DATABASE_UNAVAILABLE" });
   });
 }
+
 const SUITE_PAGES = new Map([
   ["/profile", "profile.html"],
   ["/lobby", "lobby.html"],
@@ -613,6 +688,7 @@ const SUITE_PAGES = new Map([
   ["/tables", "tables.html"],
   ["/vip", "vip.html"],
   ["/legal", "legal.html"],
+  ["/admin", "admin.html"],
 ]);
 
 const SUITE_PAGES_DIR = path.resolve(
@@ -639,7 +715,7 @@ app.get(Array.from(SUITE_PAGES.keys()), (req, res, next) => {
   });
 });
 
-const CATALOG_FILE = path.resolve(process.cwd(), "games/catalog.json");
+// CATALOG_FILE defined above with gameConfigStore
 
 function getActiveCatalogGameIds() {
   try {

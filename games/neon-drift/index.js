@@ -262,6 +262,59 @@ function createStarSvg() {
   return svg;
 }
 
+const PHANTOM_NAMES = [
+  'Clockmaker Wraith',
+  'Velvet Waltz Ghost',
+  'Lantern Keeper',
+  'Silver Masquerade',
+  'Bell-Tower Shade',
+  'Weeping Rose Spirit'
+];
+
+function createPhantomSvg(variant = 0, extraClass = '') {
+  const svg = svgEl('svg', {
+    viewBox: '0 0 64 80',
+    'aria-hidden': 'true',
+    class: extraClass || undefined
+  });
+  const tint = variant % 3 === 0 ? '#99f6e4' : variant % 3 === 1 ? '#e9d5ff' : '#fde68a';
+  const body = variant % 3 === 0 ? '#1e3a42' : variant % 3 === 1 ? '#2e1d47' : '#2f293c';
+  // Translucent Victorian hooded/veiled phantom silhouette
+  svgEl('path', {
+    d: 'M32 6 C18 6 10 17 11 33 L8 68 Q17 61 23 70 Q32 60 40 70 Q47 61 56 68 L53 33 C54 17 46 6 32 6 Z',
+    fill: body, stroke: tint, 'stroke-width': 2.2, opacity: 0.9
+  }, svg);
+  svgEl('path', {
+    d: 'M20 26 Q32 18 44 26 Q40 34 32 31 Q24 34 20 26 Z',
+    fill: '#e2e8f0', opacity: 0.85
+  }, svg);
+  svgEl('ellipse', { cx: 26, cy: 27, rx: 2.6, ry: 3.1, fill: tint }, svg);
+  svgEl('ellipse', { cx: 38, cy: 27, rx: 2.6, ry: 3.1, fill: tint }, svg);
+  if (variant % 3 === 0) {
+    // Tiara veil accent
+    svgEl('path', { d: 'M21 15 L26 9 L32 14 L38 9 L43 15', fill: 'none', stroke: '#f3d796', 'stroke-width': 2 }, svg);
+  } else if (variant % 3 === 1) {
+    // Tiny glowing spirit lantern
+    svgEl('circle', { cx: 47, cy: 48, r: 6.5, fill: '#5eead4', opacity: 0.88 }, svg);
+    svgEl('circle', { cx: 47, cy: 48, r: 3, fill: '#ffffff' }, svg);
+  } else {
+    // Spectral rose brooch
+    svgEl('circle', { cx: 32, cy: 42, r: 4.5, fill: '#fb7185', stroke: '#fde68a', 'stroke-width': 1.2 }, svg);
+  }
+  return svg;
+}
+
+function createPhantomBadgeSvg() {
+  const svg = svgEl('svg', { viewBox: '0 0 28 28', 'aria-hidden': 'true', class: 'pd-phantom-badge' });
+  svgEl('path', {
+    d: 'M14 2 C7.5 2 4 7 4 14 L4 24 Q8 20 11 24 Q14 20 17 24 Q20 20 24 24 L24 14 C24 7 20.5 2 14 2 Z',
+    fill: '#0f172a', stroke: '#5eead4', 'stroke-width': 2
+  }, svg);
+  svgEl('circle', { cx: 10.5, cy: 12, r: 2.1, fill: '#99f6e4' }, svg);
+  svgEl('circle', { cx: 17.5, cy: 12, r: 2.1, fill: '#99f6e4' }, svg);
+  return svg;
+}
+
 class ManorAudio {
   constructor() {
     this.ctx = null;
@@ -562,6 +615,7 @@ export default class PhantomDuchessCartridge {
     this.waxBroken = 0;
     this.mirrorsBroken = 0;
     this.gearsBroken = 0;
+    this.phantomsBanished = 0;
     this.nextEncoreBonusAt = 2000;
 
     this.selected = null;
@@ -573,6 +627,8 @@ export default class PhantomDuchessCartridge {
     this.rafId = null;
     this.particles = [];
     this.beams = [];
+    this.rings = [];
+    this.wisps = [];
     this.nextPieceId = 1;
     this.reducedMotion = Boolean(
       typeof window !== 'undefined' &&
@@ -758,11 +814,19 @@ export default class PhantomDuchessCartridge {
     meterTrack.append(this.meterFillEl);
     meterWrap.append(meterTop, meterTrack);
 
+    this.phantomStatsEl = document.createElement('div');
+    this.phantomStatsEl.className = 'pd-phantom-stats';
+    const phLbl = document.createElement('span');
+    phLbl.textContent = 'Phantoms Banished';
+    this.phantomCountEl = document.createElement('strong');
+    this.phantomCountEl.textContent = '0';
+    this.phantomStatsEl.append(phLbl, this.phantomCountEl);
+
     this.chimeBoxEl = document.createElement('div');
     this.chimeBoxEl.className = 'pd-chime-note';
     this.chimeBoxEl.hidden = true;
 
-    leftPanel.append(duchessCard, movesBox, goalsHeading, this.goalsEl, meterWrap, this.chimeBoxEl);
+    leftPanel.append(duchessCard, movesBox, this.phantomStatsEl, goalsHeading, this.goalsEl, meterWrap, this.chimeBoxEl);
 
     // Center Board Stage
     const boardStage = document.createElement('div');
@@ -851,10 +915,26 @@ export default class PhantomDuchessCartridge {
     this.overlayEl = document.createElement('div');
     this.overlayEl.className = 'pd-overlay';
     this.overlayEl.hidden = true;
+    this.overlayEl.style.display = 'none';
 
-    root.append(this.backdropEl, scrim, shell, this.overlayEl);
+    const phantomLayer = document.createElement('div');
+    phantomLayer.className = 'pd-phantom-layer';
+    phantomLayer.setAttribute('aria-hidden', 'true');
+    for (let i = 1; i <= 6; i++) {
+      const ghost = createPhantomSvg(i - 1, `pd-apparition pd-apparition--${i}`);
+      phantomLayer.append(ghost);
+    }
+
+    root.append(this.backdropEl, scrim, phantomLayer, shell, this.overlayEl);
     this.stage.replaceChildren(root);
     this.root = root;
+  }
+
+  setOverlayVisible(visible) {
+    if (!this.overlayEl) return;
+    this.overlayEl.hidden = !visible;
+    this.overlayEl.classList.toggle('is-open', visible);
+    this.overlayEl.style.display = visible ? 'flex' : 'none';
   }
 
   makeButton(label, className, onClick) {
@@ -1014,7 +1094,7 @@ export default class PhantomDuchessCartridge {
     this.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
     this.initLevelState(this.levelIdx, true);
     this.screen = 'PLAYING';
-    if (this.overlayEl) this.overlayEl.hidden = true;
+    this.setOverlayVisible(false);
     this.setBackdrop(this.level.chamber);
     this.renderBoard();
     this.renderHud();
@@ -1022,7 +1102,7 @@ export default class PhantomDuchessCartridge {
     this.resetIdleHint();
     this.audio.chime();
     this.setWhisper(this.level.intro, 'neutral');
-    this.setStatus(`${this.level.subtitle}: ${this.level.name} — match 3 or more relics!`);
+    this.setStatus(`${this.level.subtitle}: ${this.level.name} — match glowing Phantom relics for +180 bonus!`);
     this.emitUI('wallet:sync', { balance: this.balance, gameId: this.manifest?.id || 'neon-drift' });
   }
 
@@ -1040,12 +1120,23 @@ export default class PhantomDuchessCartridge {
     this.waxBroken = 0;
     this.mirrorsBroken = 0;
     this.gearsBroken = 0;
+    this.phantomsBanished = 0;
     this.nextEncoreBonusAt = 2000;
     this.selected = null;
     this.hintPair = null;
     this.busy = false;
     this.particles = [];
     this.beams = [];
+    this.rings = [];
+    this.wisps = Array.from({ length: 18 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vy: 0.03 + Math.random() * 0.055,
+      vx: (Math.random() - 0.5) * 0.018,
+      r: 1.5 + Math.random() * 3,
+      alpha: 0.14 + Math.random() * 0.28,
+      color: Math.random() > 0.45 ? '#5eead4' : '#e9d5ff'
+    }));
     if (this.root) this.root.classList.remove('is-fever');
 
     if (chargeStake) {
@@ -1066,6 +1157,33 @@ export default class PhantomDuchessCartridge {
     for (const [r, c] of this.level.mirrorCoords) this.obstacles[r][c].mirror = 2;
 
     this.buildInitialBoard();
+    this.spawnPhantoms(2);
+  }
+
+  countActivePhantoms() {
+    let n = 0;
+    for (let r = 0; r < BOARD_SIZE; r++) {
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        if (this.grid[r]?.[c]?.phantom) n++;
+      }
+    }
+    return n;
+  }
+
+  spawnPhantoms(count = 1) {
+    const candidates = [];
+    for (let r = 0; r < BOARD_SIZE; r++) {
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        const p = this.grid[r]?.[c];
+        if (p && !p.gear && !p.phantom && !p.frosted) candidates.push([r, c]);
+      }
+    }
+    for (let i = 0; i < count && candidates.length > 0 && this.countActivePhantoms() < 4; i++) {
+      const idx = Math.floor(Math.random() * candidates.length);
+      const [pr, pc] = candidates.splice(idx, 1)[0];
+      this.grid[pr][pc].phantom = true;
+      this.spawnRing(pr, pc, '#5eead4');
+    }
   }
 
   buildInitialBoard() {
@@ -1158,6 +1276,7 @@ export default class PhantomDuchessCartridge {
         if (hintSet.has(key)) cell.classList.add('is-hint');
         if (piece?.frosted) cell.classList.add('is-frosted');
         if (piece?.blessed) cell.classList.add('is-blessed');
+        if (piece?.phantom) cell.classList.add('is-haunted');
 
         if (piece?.gear) {
           cell.setAttribute('aria-label', `Brass gear lock, ${piece.hp} hits left`);
@@ -1172,7 +1291,7 @@ export default class PhantomDuchessCartridge {
         } else if (piece) {
           const relicName = piece.special === 'wild' ? 'Wild Rose' : (RELICS[piece.kind]?.label || 'Relic');
           const spLabel = piece.special === 'beamH' ? ' horizontal beam' : piece.special === 'beamV' ? ' vertical beam' : piece.special === 'bomb' ? ' bomb' : '';
-          cell.setAttribute('aria-label', `${relicName}${spLabel}${piece.frosted ? ', frosted' : ''}`);
+          cell.setAttribute('aria-label', `${relicName}${spLabel}${piece.phantom ? ', haunted by phantom' : ''}${piece.frosted ? ', frosted' : ''}`);
           const wrap = document.createElement('div');
           wrap.className = 'pd-piece';
           if (piece.special) wrap.classList.add(`sp-${piece.special}`);
@@ -1180,6 +1299,7 @@ export default class PhantomDuchessCartridge {
           if (poppingCoords.has(key)) wrap.classList.add('is-popping');
           wrap.append(createRelicSvg(piece.kind, piece.special));
           cell.append(wrap);
+          if (piece.phantom) cell.append(createPhantomBadgeSvg());
         }
 
         cell.addEventListener('pointerdown', (ev) => this.onCellPointerDown(ev, r, c));
@@ -1529,6 +1649,16 @@ export default class PhantomDuchessCartridge {
 
       if (piece.blessed) blessedBonus = 2;
       if (piece.kind === 3) this.keysCollected++;
+      if (piece.phantom) {
+        this.phantomsBanished++;
+        this.score += 180;
+        this.spirit = Math.min(100, this.spirit + 14);
+        const name = PHANTOM_NAMES[(this.phantomsBanished - 1) % PHANTOM_NAMES.length];
+        this.spawnRing(r, c, '#5eead4');
+        this.spawnRisingGhost(r, c, this.phantomsBanished);
+        this.spawnBurst(r, c, '#99f6e4', 16);
+        this.setWhisper(`${name} banished! +180 spirit bonus.`, 'ecstatic');
+      }
 
       const obs = this.obstacles[r][c];
       if (obs.wax > 0) {
@@ -1678,6 +1808,11 @@ export default class PhantomDuchessCartridge {
     // Midnight Chime modifier on Level 3 & Encore (every 5 moves)
     if (this.level.midnightChime && this.movesTaken > 0 && this.movesTaken % 5 === 0) {
       this.triggerMidnightChime();
+    }
+
+    // Wandering phantoms arrive every 3 moves (keeps board haunted & exciting!)
+    if (this.movesTaken > 0 && this.movesTaken % 3 === 0) {
+      this.spawnPhantoms(1);
     }
 
     this.busy = false;
@@ -1866,6 +2001,10 @@ export default class PhantomDuchessCartridge {
       }
     }
 
+    if (this.phantomCountEl) {
+      this.phantomCountEl.textContent = String(this.phantomsBanished);
+    }
+
     if (this.scoreValEl) this.scoreValEl.textContent = this.score.toLocaleString();
     if (this.bestScoreValEl) this.bestScoreValEl.textContent = (this.progress.bestScores[this.level.slug] || 0).toLocaleString();
     if (this.comboValEl) this.comboValEl.textContent = `${this.bestCombo}×`;
@@ -1879,7 +2018,7 @@ export default class PhantomDuchessCartridge {
 
   resumeGame() {
     this.screen = 'PLAYING';
-    if (this.overlayEl) this.overlayEl.hidden = true;
+    this.setOverlayVisible(false);
     this.resetIdleHint();
   }
 
@@ -2075,7 +2214,7 @@ export default class PhantomDuchessCartridge {
     }
 
     this.overlayEl.replaceChildren(card);
-    this.overlayEl.hidden = false;
+    this.setOverlayVisible(true);
   }
 
   triggerShake() {
@@ -2094,6 +2233,26 @@ export default class PhantomDuchessCartridge {
     el.style.top = `${((row + 0.5) / BOARD_SIZE) * 100}%`;
     this.floatLayerEl.append(el);
     setTimeout(() => el.remove(), 980);
+  }
+
+  spawnRisingGhost(row, col, variant = 0) {
+    if (!this.floatLayerEl || this.reducedMotion) return;
+    const ghost = createPhantomSvg(variant, 'pd-rising-ghost');
+    ghost.style.left = `${((col + 0.5) / BOARD_SIZE) * 100}%`;
+    ghost.style.top = `${((row + 0.5) / BOARD_SIZE) * 100}%`;
+    this.floatLayerEl.append(ghost);
+    setTimeout(() => ghost.remove(), 1180);
+  }
+
+  spawnRing(row, col, color = '#5eead4') {
+    if (this.reducedMotion || !this.fxCanvas) return;
+    this.rings.push({
+      x: (col + 0.5) / BOARD_SIZE,
+      y: (row + 0.5) / BOARD_SIZE,
+      r: 0.02,
+      life: 1,
+      color
+    });
   }
 
   spawnBurst(row, col, color, count = 10) {
@@ -2139,6 +2298,46 @@ export default class PhantomDuchessCartridge {
 
       const ctx = this.fxCtx;
       ctx.clearRect(0, 0, w, h);
+
+      // Ambient drifting spectral wisps
+      if (!this.reducedMotion && this.wisps) {
+        for (const ws of this.wisps) {
+          ws.y -= ws.vy * dt;
+          ws.x += ws.vx * dt;
+          if (ws.y < -0.05) {
+            ws.y = 1.05;
+            ws.x = Math.random();
+          }
+          if (ws.x < -0.04) ws.x = 1.04;
+          if (ws.x > 1.04) ws.x = -0.04;
+          ctx.save();
+          ctx.globalAlpha = ws.alpha;
+          ctx.fillStyle = ws.color;
+          ctx.beginPath();
+          ctx.arc(ws.x * w, ws.y * h, ws.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Expanding phantom shockwave rings
+      for (let i = this.rings.length - 1; i >= 0; i--) {
+        const rg = this.rings[i];
+        rg.life -= dt * 1.9;
+        rg.r += dt * 0.28;
+        if (rg.life <= 0) {
+          this.rings.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, rg.life * 0.85);
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = 3 * rg.life;
+        ctx.beginPath();
+        ctx.arc(rg.x * w, rg.y * h, rg.r * Math.min(w, h), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Draw spectral beams
       for (let i = this.beams.length - 1; i >= 0; i--) {

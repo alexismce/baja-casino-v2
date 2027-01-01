@@ -51,22 +51,34 @@ export class ModernUIRender {
     img.loading = 'lazy';
     thumbWrap.append(img);
 
+    const isDisabled = game.enabled === false;
+    if (isDisabled) {
+      card.classList.add('is-disabled');
+      card.setAttribute('aria-disabled', 'true');
+      if (game.maintenanceMsg) card.title = game.maintenanceMsg;
+    }
+
     const overlay = document.createElement('div');
     overlay.className = 'game-card-thumb-overlay';
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
-    playBtn.className = 'btn btn-primary btn-sm';
-    playBtn.textContent = 'Play';
+    playBtn.className = `btn ${isDisabled ? 'btn-secondary' : 'btn-primary'} btn-sm`;
+    playBtn.textContent = isDisabled ? 'Maintenance' : 'Play';
+    playBtn.disabled = isDisabled;
     playBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (isDisabled) {
+        this.showToast?.(game.maintenanceMsg || 'Temporarily offline for maintenance.', 'info');
+        return;
+      }
       this.mountGame(game.id);
     });
     overlay.append(playBtn);
     thumbWrap.append(overlay);
 
     const badge = document.createElement('span');
-    badge.className = `badge ${game.demoOnly ? 'badge-demo' : 'badge-live'}`;
-    badge.textContent = game.demoOnly ? 'VC Demo' : 'Live';
+    badge.className = `badge ${isDisabled ? 'badge-maintenance' : (game.demoOnly ? 'badge-demo' : 'badge-live')}`;
+    badge.textContent = isDisabled ? 'Maintenance' : (game.demoOnly ? 'VC Demo' : 'Live');
     thumbWrap.append(badge);
 
     const body = document.createElement('div');
@@ -81,14 +93,22 @@ export class ModernUIRender {
     const catLabel = document.createElement('span');
     catLabel.textContent = (game.category || game.ui?.category || 'slots').toUpperCase();
     const tagLabel = document.createElement('span');
-    tagLabel.textContent = game.ui?.tag || 'Virtual Credits';
+    tagLabel.textContent = isDisabled
+      ? (game.maintenanceMsg || 'Temporarily Unavailable')
+      : (game.ui?.tag || 'Virtual Credits');
     meta.append(catLabel, tagLabel);
 
     body.append(title, meta);
 
     card.append(thumbWrap, body);
 
-    card.addEventListener('click', () => this.mountGame(game.id));
+    card.addEventListener('click', () => {
+      if (isDisabled) {
+        this.showToast?.(game.maintenanceMsg || 'Temporarily offline for maintenance.', 'info');
+        return;
+      }
+      this.mountGame(game.id);
+    });
 
     return card;
   }

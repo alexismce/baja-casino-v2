@@ -1,8 +1,8 @@
+import { randomInt } from 'node:crypto';
 import { Router } from 'express';
 import { AUTHORITATIVE_GAMES, resolveGameAction } from '../../../services/game-engine/games/registry.js';
+import { MIN_RTP_BPS, MAX_RTP_BPS, createGameConfigStore } from '../lib/gameConfigStore.js';
 
-const MIN_RTP_BPS = 7500;
-const MAX_RTP_BPS = 9950;
 const MAX_SIM_ROUNDS = 50000;
 
 function isSafeInt(n) {
@@ -10,55 +10,114 @@ function isSafeInt(n) {
 }
 
 function defaultRequireAdmin(req, res, next) {
-  const user = req.sessionUser || req.user || null;
+  const user = req.authUser || req.sessionUser || req.user || null;
   if (!user) {
     return res.status(401).json({ error: 'LOGIN_REQUIRED' });
   }
-  if (user.role !== 'admin' && !user.isAdmin) {
+  const perms = req.access?.permissions;
+  if (user.role !== 'admin' && !user.isAdmin && !perms?.['games:read']) {
     return res.status(403).json({ error: 'ADMIN_REQUIRED' });
   }
   return next();
 }
 
 function getActor(req) {
-  const user = req.sessionUser || req.user || {};
+  const user = req.authUser || req.sessionUser || req.user || {};
   return String(user.email || user.username || user.id || 'admin');
 }
 
-export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = defaultRequireAdmin }) {
-  if (!pgPool || typeof pgPool.query !== 'function') {
-    throw new Error('pgPool with query() is required');
+function checkPermission(req, res, perm) {
+  const user = req.authUser || req.sessionUser || req.user || {};
+  if (user.role === 'admin' || user.isAdmin === true) return true;
+  if (!req.access) return true; // Checked by requireAdmin upstream when RBAC middleware not mounted
+  if (req.access.permissions?.[perm]) return true;
+  res.status(403).json({ error: 'FORBIDDEN', required: perm });
+  return false;
+}
+
+function runDemoRtpEstimate(gameId, bet, rounds, targetRtpBps) {
+  const rtp = Number.isFinite(targetRtpBps) ? targetRtpBps / 10000 : 0.96;
+  const hitChance = gameId === 'neon-drift' ? 0.44 : 0.34;
+  const avgWinMult = rtp / hitChance;
+  let wagered = 0;
+  let returned = 0;
+  let wins = 0;
+
+  for (let i = 0; i < rounds; i += 1) {
+    wagered += bet;
+    const roll = randomInt(0, 10000) / 10000;
+    if (roll < hitChance) {
+      wins += 1;
+      const tier = randomInt(0, 100);
+      let mult = avgWinMult * 0.55;
+      if (tier >= 96) mult = avgWinMult * 4.2;
+      else if (tier >= 80) mult = avgWinMult * 1.65;
+      else if (tier >= 45) mult = avgWinMult * 0.95;
+      const payout = Math.round(bet * mult);
+      returned += payout;
+    }
   }
 
+  return {
+    gameId,
+    action: 'demo_model',
+    mode: 'estimated-demo-model',
+    rounds,
+    bet,
+    targetRtpBps,
+    wagered,
+    returned,
+    winRatePct: Number(((wins / rounds) * 100).toFixed(2)),
+    observedRtpPct: Number(((returned / wagered) * 100).toFixed(2)),
+    note: 'Client-side demo game: estimated CSPRNG math preview using target RTP. Zero wallet balance or ledger was modified.'
+  };
+}
+
+export function createAdminGamesRouter({
+  pgPool = null,
+  redis = null,
+  configStore = null,
+  requireAdmin = defaultRequireAdmin
+} = {}) {
+  const store = configStore || createGameConfigStore({ pgPool, redis });
   const router = Router();
   router.use(requireAdmin);
 
-  // GET /api/admin/games — list all configured games + engine capability flags
-  router.get('/', async (_req, res) => {
+  // GET /api/admin/games — list all 13 catalog games merged with live admin config
+  router.get('/', async (req, res) => {
+    if (!checkPermission(req, res, 'games:read')) return;
     try {
-      const { rows } = await pgPool.query(
-        `SELECT game_id, enabled, demo_only, rtp_bps, house_edge_bps,
-                min_bet, max_bet, maintenance_msg, updated_by, updated_at
-         FROM game_configs
-         ORDER BY game_id ASC`
-      );
-
-      const games = rows.map((row) => ({
-        ...row,
-        authoritativeRegistered: Object.prototype.hasOwnProperty.call(AUTHORITATIVE_GAMES, row.game_id)
-      }));
-
-      return res.json({ games });
+      const games = await store.loadAll();
+      const audit = await store.getAudit(10);
+      return res.json({
+        games,
+        storageMode: store.getStorageMode(),
+        recentAuditCount: audit.length,
+        actor: getActor(req)
+      });
     } catch (err) {
       console.error('[admin/games] GET failed:', err);
-      return res.status(500).json({ error: 'DB_ERROR' });
+      return res.status(500).json({ error: 'STORE_ERROR' });
+    }
+  });
+
+  // GET /api/admin/games/audit — recent game configuration change log
+  router.get('/audit', async (req, res) => {
+    if (!checkPermission(req, res, 'audit:read')) return;
+    try {
+      const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 30));
+      const entries = await store.getAudit(limit);
+      return res.json({ entries, storageMode: store.getStorageMode() });
+    } catch (err) {
+      console.error('[admin/games] GET audit failed:', err);
+      return res.status(500).json({ error: 'STORE_ERROR' });
     }
   });
 
   // PATCH /api/admin/games/:gameId — update enabled, demo_only, rtp_bps, bet limits, maintenance_msg
   router.patch('/:gameId', async (req, res) => {
     const gameId = String(req.params.gameId || '').trim();
-    if (!/^[a-z0-9-]+$/.test(gameId)) {
+    if (!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(gameId)) {
       return res.status(400).json({ error: 'INVALID_GAME_ID' });
     }
 
@@ -66,6 +125,7 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
     const updates = {};
 
     if (Object.prototype.hasOwnProperty.call(body, 'enabled')) {
+      if (!checkPermission(req, res, 'games:toggle')) return;
       if (typeof body.enabled !== 'boolean') {
         return res.status(400).json({ error: 'INVALID_ENABLED' });
       }
@@ -73,6 +133,7 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
     }
 
     if (Object.prototype.hasOwnProperty.call(body, 'demo_only')) {
+      if (!checkPermission(req, res, 'games:toggle')) return;
       if (typeof body.demo_only !== 'boolean') {
         return res.status(400).json({ error: 'INVALID_DEMO_ONLY' });
       }
@@ -80,6 +141,7 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
     }
 
     if (Object.prototype.hasOwnProperty.call(body, 'rtp_bps')) {
+      if (!checkPermission(req, res, 'games:rtp')) return;
       if (!isSafeInt(body.rtp_bps) || body.rtp_bps < MIN_RTP_BPS || body.rtp_bps > MAX_RTP_BPS) {
         return res.status(400).json({
           error: 'INVALID_RTP_BPS',
@@ -91,6 +153,7 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
     }
 
     if (Object.prototype.hasOwnProperty.call(body, 'min_bet')) {
+      if (!checkPermission(req, res, 'games:limits')) return;
       if (!isSafeInt(body.min_bet) || body.min_bet <= 0) {
         return res.status(400).json({ error: 'INVALID_MIN_BET' });
       }
@@ -98,6 +161,7 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
     }
 
     if (Object.prototype.hasOwnProperty.call(body, 'max_bet')) {
+      if (!checkPermission(req, res, 'games:limits')) return;
       if (!isSafeInt(body.max_bet) || body.max_bet <= 0) {
         return res.status(400).json({ error: 'INVALID_MAX_BET' });
       }
@@ -105,88 +169,41 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
     }
 
     if (Object.prototype.hasOwnProperty.call(body, 'maintenance_msg')) {
+      if (!checkPermission(req, res, 'games:toggle')) return;
       if (body.maintenance_msg !== null && typeof body.maintenance_msg !== 'string') {
         return res.status(400).json({ error: 'INVALID_MAINTENANCE_MSG' });
       }
-      updates.maintenance_msg = body.maintenance_msg ? body.maintenance_msg.slice(0, 240) : null;
+      updates.maintenance_msg = body.maintenance_msg ? body.maintenance_msg.trim().slice(0, 240) || null : null;
     }
 
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ error: 'NO_VALID_FIELDS' });
     }
 
-    const actor = getActor(req);
-    const client = await pgPool.connect();
-
-    try {
-      await client.query('BEGIN');
-
-      const existingRes = await client.query(
-        `SELECT game_id, enabled, demo_only, rtp_bps, house_edge_bps,
-                min_bet, max_bet, maintenance_msg, updated_by, updated_at
-         FROM game_configs
-         WHERE game_id = $1
-         FOR UPDATE`,
-        [gameId]
-      );
-
-      if (existingRes.rowCount === 0) {
-        await client.query('ROLLBACK');
-        return res.status(404).json({ error: 'GAME_NOT_FOUND' });
-      }
-
-      const before = existingRes.rows[0];
-      const nextMin = updates.min_bet ?? before.min_bet;
-      const nextMax = updates.max_bet ?? before.max_bet;
-      if (nextMin > nextMax) {
-        await client.query('ROLLBACK');
-        return res.status(400).json({ error: 'MIN_BET_EXCEEDS_MAX_BET' });
-      }
-
-      const setClauses = [];
-      const params = [gameId];
-      for (const [key, val] of Object.entries(updates)) {
-        params.push(val);
-        setClauses.push(`${key} = $${params.length}`);
-      }
-      params.push(actor);
-      setClauses.push(`updated_by = $${params.length}`);
-      setClauses.push('updated_at = now()');
-
-      const updatedRes = await client.query(
-        `UPDATE game_configs
-         SET ${setClauses.join(', ')}
-         WHERE game_id = $1
-         RETURNING game_id, enabled, demo_only, rtp_bps, house_edge_bps,
-                   min_bet, max_bet, maintenance_msg, updated_by, updated_at`,
-        params
-      );
-      const after = updatedRes.rows[0];
-
-      await client.query(
-        `INSERT INTO game_config_audit (game_id, action, before_json, after_json, changed_by)
-         VALUES ($1, 'PATCH_CONFIG', $2::jsonb, $3::jsonb, $4)`,
-        [gameId, JSON.stringify(before), JSON.stringify(after), actor]
-      );
-
-      await client.query('COMMIT');
-
-      if (redis && typeof redis.del === 'function') {
-        await redis.del(`game_config:${gameId}`).catch(() => {});
-      }
-
-      return res.json({ game: after });
-    } catch (err) {
-      await client.query('ROLLBACK').catch(() => {});
-      console.error('[admin/games] PATCH failed:', err);
-      return res.status(500).json({ error: 'DB_ERROR' });
-    } finally {
-      client.release();
+    const result = await store.update(gameId, updates, getActor(req));
+    if (result.error) {
+      return res.status(result.status || 400).json({ error: result.error });
     }
+    return res.json(result);
+  });
+
+  // POST /api/admin/games/:gameId/reset — restore catalog manifest defaults
+  router.post('/:gameId/reset', async (req, res) => {
+    if (!checkPermission(req, res, 'games:rtp')) return;
+    const gameId = String(req.params.gameId || '').trim();
+    if (!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(gameId)) {
+      return res.status(400).json({ error: 'INVALID_GAME_ID' });
+    }
+    const result = await store.reset(gameId, getActor(req));
+    if (result.error) {
+      return res.status(result.status || 400).json({ error: result.error });
+    }
+    return res.json(result);
   });
 
   // POST /api/admin/games/:gameId/simulate — CSPRNG dry-run simulation (no wallet/DB settlement)
   router.post('/:gameId/simulate', async (req, res) => {
+    if (!checkPermission(req, res, 'games:simulate')) return;
     const gameId = String(req.params.gameId || '').trim();
     const {
       action: requestedAction,
@@ -203,11 +220,25 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
       return res.status(400).json({ error: 'INVALID_ROUNDS', min: 100, max: MAX_SIM_ROUNDS });
     }
 
+    const cfg = await store.get(gameId);
+    if (!cfg) {
+      return res.status(404).json({ error: 'GAME_NOT_FOUND' });
+    }
+
+    let targetRtpBps = cfg.rtp_bps;
+    if (overrideRtpBps !== undefined) {
+      if (!isSafeInt(overrideRtpBps) || overrideRtpBps < MIN_RTP_BPS || overrideRtpBps > MAX_RTP_BPS) {
+        return res.status(400).json({ error: 'INVALID_RTP_BPS', min: MIN_RTP_BPS, max: MAX_RTP_BPS });
+      }
+      targetRtpBps = overrideRtpBps;
+    }
+
     const gameEntry = Object.prototype.hasOwnProperty.call(AUTHORITATIVE_GAMES, gameId)
       ? AUTHORITATIVE_GAMES[gameId]
       : null;
+
     if (!gameEntry) {
-      return res.status(404).json({ error: 'ENGINE_NOT_REGISTERED' });
+      return res.json(runDemoRtpEstimate(gameId, bet, rounds, targetRtpBps));
     }
 
     const actionName = requestedAction || Object.keys(gameEntry.actions)[0];
@@ -217,24 +248,6 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
     }
     if (!resolved.validateBet(bet)) {
       return res.status(400).json({ error: 'BET_NOT_ALLOWED_BY_ENGINE' });
-    }
-
-    let targetRtpBps = null;
-    try {
-      const { rows } = await pgPool.query(
-        'SELECT rtp_bps FROM game_configs WHERE game_id = $1',
-        [gameId]
-      );
-      targetRtpBps = rows[0]?.rtp_bps ?? null;
-    } catch (err) {
-      console.error('[admin/games] simulate config lookup failed:', err);
-    }
-
-    if (overrideRtpBps !== undefined) {
-      if (!isSafeInt(overrideRtpBps) || overrideRtpBps < MIN_RTP_BPS || overrideRtpBps > MAX_RTP_BPS) {
-        return res.status(400).json({ error: 'INVALID_RTP_BPS' });
-      }
-      targetRtpBps = overrideRtpBps;
     }
 
     let wagered = 0;
@@ -252,6 +265,7 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
     return res.json({
       gameId,
       action: actionName,
+      mode: 'engine-csprng',
       rounds,
       bet,
       targetRtpBps,
@@ -259,7 +273,7 @@ export function createAdminGamesRouter({ pgPool, redis = null, requireAdmin = de
       returned,
       winRatePct: Number(((wins / rounds) * 100).toFixed(2)),
       observedRtpPct: Number(((returned / wagered) * 100).toFixed(2)),
-      note: 'Dry-run simulation only; no wallet balance or ledger was modified.'
+      note: 'Dry-run server engine simulation only; no wallet balance or ledger was modified.'
     });
   });
 

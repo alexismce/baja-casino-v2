@@ -33,10 +33,17 @@ function buildGameCard(game, onSelect) {
   img.loading = 'lazy';
   thumbWrap.append(img);
 
+  const isDisabled = game.enabled === false;
+  if (isDisabled) {
+    card.classList.add('is-disabled');
+    card.setAttribute('aria-disabled', 'true');
+    if (game.maintenanceMsg) card.title = game.maintenanceMsg;
+  }
+
   const badge = document.createElement('span');
-  const gated = Boolean(game.demoOnly) || game.enabled === false;
-  badge.className = gated ? 'badge badge-demo' : 'badge badge-live';
-  badge.textContent = gated ? 'VC Demo' : 'VC Live';
+  const isDemo = Boolean(game.demoOnly);
+  badge.className = isDisabled ? 'badge badge-maintenance' : (isDemo ? 'badge badge-demo' : 'badge badge-live');
+  badge.textContent = isDisabled ? 'Maintenance' : (isDemo ? 'VC Demo' : 'VC Live');
   thumbWrap.append(badge);
 
   const body = document.createElement('div');
@@ -47,15 +54,23 @@ function buildGameCard(game, onSelect) {
 
   const meta = document.createElement('span');
   meta.className = 'catalog-meta';
-  const category = String(game.category || game.ui?.category || (game.id === 'poker' ? 'tables' : 'slots'));
-  const tag = game.ui?.tag ? ` · ${game.ui.tag}` : '';
-  meta.textContent = `${category.toUpperCase()}${tag}`;
+  if (isDisabled) {
+    meta.textContent = game.maintenanceMsg || 'Temporarily offline for maintenance';
+  } else {
+    const category = String(game.category || game.ui?.category || (game.id === 'poker' ? 'tables' : 'slots'));
+    const tag = game.ui?.tag ? ` · ${game.ui.tag}` : '';
+    meta.textContent = `${category.toUpperCase()}${tag}`;
+  }
 
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'btn btn-secondary catalog-card-action';
-  btn.textContent = gated ? 'Play Demo' : 'Play';
-  btn.addEventListener('click', () => onSelect(game));
+  btn.textContent = isDisabled ? 'Maintenance' : (isDemo ? 'Play Demo' : 'Play');
+  btn.disabled = isDisabled;
+  btn.addEventListener('click', () => {
+    if (isDisabled) return;
+    onSelect(game);
+  });
 
   body.append(title, meta, btn);
   card.append(thumbWrap, body);

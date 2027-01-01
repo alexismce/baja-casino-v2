@@ -249,3 +249,17 @@ button[disabled].bc-btn-loading {
   opacity: 0.72;
   cursor: wait !important;
 }
+
+/* Admin-disabled maintenance game card state */
+.game-card.is-disabled {
+  opacity: 0.62;
+  filter: grayscale(0.45);
+}
+.game-card.is-disabled:hover {
+  transform: none;
+}
+.badge-maintenance {
+  background: rgba(190, 18, 60, 0.92) !important;
+  color: #fff1f2 !important;
+  border: 1px solid rgba(251, 113, 133, 0.65);
+}

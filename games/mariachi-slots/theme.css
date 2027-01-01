@@ -1,36 +1,131 @@
-.game-root {
-  min-height: 520px;
+/* Golden Mariachi 5x3 Slots — Sunset Terracotta & Fiesta Gold Theme */
+.bc-slots {
+  width: 100%;
+  max-width: 1040px;
+  min-height: 560px;
+  margin: 0 auto;
+  padding: 24px 28px;
+  border-radius: 18px;
   display: grid;
-  gap: 16px;
+  gap: 20px;
   align-content: start;
-  padding: 24px;
-  color: #f8fafc;
-  background: radial-gradient(circle at top, rgba(16, 185, 129, 0.16), rgba(10, 14, 22, 0.96));
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 14px;
+  justify-items: center;
+  color: #fef3c7;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.28), transparent 52%),
+    radial-gradient(circle at 18% 85%, rgba(234, 88, 12, 0.2), transparent 44%),
+    linear-gradient(180deg, #27120c 0%, #110705 100%);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.7);
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
 }
-.bc-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.bc-pill { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); font-weight: 600; }
-.bc-picks, .bc-road, .bc-buckets { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.bc-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #f8fafc; cursor: pointer; }
-.bc-btn[data-active="true"] { border-color: #fbbf24; background: rgba(251, 191, 36, 0.2); }
-.bc-btn--primary { background: #eab308; color: #090d16; font-weight: 700; border: none; }
-.bc-table { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 16px; }
-.bc-cards { display: flex; gap: 8px; min-height: 76px; margin-top: 8px; }
-.bc-card { width: 54px; height: 76px; border-radius: 8px; background: #f8fafc; color: #0f172a; display: grid; place-content: center; font-weight: 700; }
-.bc-card--red { color: #dc2626; }
-.bc-wheel { display: grid; place-items: center; padding: 12px; }
-.bc-pocket { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: #fff; border: 3px solid #fbbf24; }
-.bc-pocket--green { background: #059669; }
-.bc-pocket--red { background: #dc2626; }
-.bc-pocket--black { background: #1e293b; }
-.bc-plinko-board { display: grid; gap: 10px; justify-items: center; padding: 12px; }
-.bc-plinko-row { display: flex; gap: 18px; }
-.bc-peg { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.35); }
-.bc-peg--hit { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
-.bc-bucket { flex: 1 1 64px; text-align: center; padding: 8px 4px; border-radius: 8px; background: rgba(255,255,255,0.08); font-size: 12px; font-weight: 700; }
-.bc-bucket[data-active="true"] { background: #10b981; color: #04130d; }
-.bc-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: #334155; }
-.bc-dot--red, .bc-dot--p { background: #dc2626; }
-.bc-dot--black, .bc-dot--b { background: #1e293b; }
-.bc-dot--green, .bc-dot--t { background: #059669; }
+.bc-slots [hidden] { display: none !important; }
+
+.bc-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bc-header h2 {
+  margin: 0;
+  font-size: 1.48rem;
+  letter-spacing: 0.03em;
+  color: #fde68a;
+}
+.bc-pill {
+  padding: 8px 15px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.bc-plinko-board {
+  width: 100%;
+  max-width: 780px;
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(217, 119, 6, 0.16), transparent 72%),
+    linear-gradient(180deg, #1a0b07 0%, #0b0403 100%);
+  border: 2px solid #d97706;
+  box-shadow:
+    inset 0 0 36px rgba(0, 0, 0, 0.72),
+    0 14px 36px rgba(0, 0, 0, 0.55);
+  box-sizing: border-box;
+}
+
+.bc-plinko-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Highlight middle payline row subtly */
+.bc-plinko-row:nth-child(2) .bc-card {
+  border-color: rgba(251, 191, 36, 0.75);
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(251, 191, 36, 0.25);
+}
+
+.bc-card {
+  aspect-ratio: 1 / 0.88;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #fffbeb 0%, #fde68a 100%);
+  color: #7c2d12;
+  display: grid;
+  place-items: center;
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-weight: 900;
+  border: 2px solid rgba(217, 119, 6, 0.48);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease;
+}
+.bc-card:hover { transform: scale(1.03); }
+
+.bc-btn {
+  padding: 13px 34px;
+  border-radius: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.14s ease;
+}
+.bc-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+.bc-btn--primary {
+  min-width: 240px;
+  border: none;
+  font-size: 1.06rem;
+  letter-spacing: 0.08em;
+  background: linear-gradient(135deg, #ea580c, #fbbf24);
+  color: #1c0b05;
+  box-shadow: 0 12px 26px rgba(234, 88, 12, 0.4);
+}
+
+.game-status {
+  width: 100%;
+  max-width: 780px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  text-align: center;
+  font-size: 0.98rem;
+  color: #fef3c7;
+}
+
+@media (max-width: 680px) {
+  .bc-slots { padding: 16px; }
+  .bc-plinko-board { padding: 12px; gap: 8px; }
+  .bc-plinko-row { gap: 8px; }
+  .bc-card { font-size: 1.65rem; border-radius: 9px; }
+}

@@ -110,6 +110,20 @@ export class ModernUIGame {
         this.showToast(`Game unavailable: ${gameId}`, 'error');
         return;
       }
+      // Check live admin status so power-switch changes enforce immediately across open tabs
+      try {
+        const statusRes = await fetch('/api/games/status', { credentials: 'include', cache: 'no-store' });
+        if (statusRes.ok) {
+          const statusData = await statusRes.json();
+          const live = statusData?.games?.[gameId];
+          if (live && live.enabled === false) {
+            this.showToast(live.maintenanceMsg || `${live.title || gameId} is temporarily disabled by an administrator.`, 'info');
+            return;
+          }
+        }
+      } catch {
+        // Proceed with cached manifest when status check is unreachable
+      }
       const gateway = {
         emitUI: (eventName, payload) => {
           this.eventBus.emit(eventName, payload);

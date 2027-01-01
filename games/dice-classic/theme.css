@@ -1,36 +1,128 @@
-.game-root {
-  min-height: 520px;
+/* Classic Dice — Obsidian Precision & Neon Emerald Theme */
+.bc-dice {
+  width: 100%;
+  max-width: 1040px;
+  min-height: 560px;
+  margin: 0 auto;
+  padding: 24px 28px;
+  border-radius: 18px;
   display: grid;
-  gap: 16px;
+  gap: 24px;
   align-content: start;
-  padding: 24px;
+  justify-items: center;
   color: #f8fafc;
-  background: radial-gradient(circle at top, rgba(16, 185, 129, 0.16), rgba(10, 14, 22, 0.96));
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.22), transparent 55%),
+    linear-gradient(180deg, #0d161b 0%, #050a0d 100%);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.68);
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
 }
-.bc-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.bc-pill { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); font-weight: 600; }
-.bc-picks, .bc-road, .bc-buckets { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.bc-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #f8fafc; cursor: pointer; }
-.bc-btn[data-active="true"] { border-color: #fbbf24; background: rgba(251, 191, 36, 0.2); }
-.bc-btn--primary { background: #eab308; color: #090d16; font-weight: 700; border: none; }
-.bc-table { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 16px; }
-.bc-cards { display: flex; gap: 8px; min-height: 76px; margin-top: 8px; }
-.bc-card { width: 54px; height: 76px; border-radius: 8px; background: #f8fafc; color: #0f172a; display: grid; place-content: center; font-weight: 700; }
-.bc-card--red { color: #dc2626; }
-.bc-wheel { display: grid; place-items: center; padding: 12px; }
-.bc-pocket { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: #fff; border: 3px solid #fbbf24; }
-.bc-pocket--green { background: #059669; }
-.bc-pocket--red { background: #dc2626; }
-.bc-pocket--black { background: #1e293b; }
-.bc-plinko-board { display: grid; gap: 10px; justify-items: center; padding: 12px; }
-.bc-plinko-row { display: flex; gap: 18px; }
-.bc-peg { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.35); }
-.bc-peg--hit { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
-.bc-bucket { flex: 1 1 64px; text-align: center; padding: 8px 4px; border-radius: 8px; background: rgba(255,255,255,0.08); font-size: 12px; font-weight: 700; }
-.bc-bucket[data-active="true"] { background: #10b981; color: #04130d; }
-.bc-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: #334155; }
-.bc-dot--red, .bc-dot--p { background: #dc2626; }
-.bc-dot--black, .bc-dot--b { background: #1e293b; }
-.bc-dot--green, .bc-dot--t { background: #059669; }
+.bc-dice [hidden] { display: none !important; }
+
+.bc-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bc-header h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  letter-spacing: 0.03em;
+  color: #d1fae5;
+}
+.bc-pill {
+  padding: 8px 15px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.bc-pocket {
+  width: 180px;
+  height: 180px;
+  margin: 14px 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 4rem;
+  font-weight: 800;
+  color: #f8fafc;
+  border: 5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.bc-pocket--black {
+  background: radial-gradient(circle at 35% 30%, #334155, #0f172a);
+  border-color: rgba(148, 163, 184, 0.45);
+}
+.bc-pocket--green {
+  background: radial-gradient(circle at 35% 30%, #10b981, #065f46);
+  border-color: #6ee7b7;
+  box-shadow: 0 0 42px rgba(16, 185, 129, 0.48);
+}
+.bc-pocket--red {
+  background: radial-gradient(circle at 35% 30%, #ef4444, #991b1b);
+  border-color: #fca5a5;
+  box-shadow: 0 0 42px rgba(239, 68, 68, 0.45);
+}
+
+.bc-picks {
+  width: 100%;
+  max-width: 620px;
+  display: grid;
+  gap: 14px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  justify-items: center;
+}
+.bc-picks input[type="range"] {
+  width: 100%;
+  height: 10px;
+  cursor: pointer;
+  accent-color: #10b981;
+}
+
+.bc-btn {
+  padding: 12px 28px;
+  border-radius: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.14s ease;
+}
+.bc-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+.bc-btn--primary {
+  min-width: 240px;
+  border: none;
+  font-size: 1.04rem;
+  letter-spacing: 0.08em;
+  background: linear-gradient(135deg, #059669, #34d399);
+  color: #052e16;
+  box-shadow: 0 12px 26px rgba(16, 185, 129, 0.34);
+}
+
+.game-status {
+  width: 100%;
+  max-width: 620px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  text-align: center;
+  font-size: 0.98rem;
+  color: #e2e8f0;
+}
+
+@media (max-width: 640px) {
+  .bc-dice { padding: 16px; }
+  .bc-pocket { width: 144px; height: 144px; font-size: 3.1rem; }
+}

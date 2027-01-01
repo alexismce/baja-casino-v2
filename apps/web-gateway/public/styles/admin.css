@@ -1,0 +1,366 @@
+/* Admin Games Console — CSP-safe external stylesheet */
+
+.admin-shell {
+  max-width: 1280px;
+  margin: 24px auto 64px;
+  padding: 0 20px;
+  display: grid;
+  gap: 18px;
+}
+
+.admin-card {
+  background: rgba(14, 18, 28, 0.9);
+  border: 1px solid rgba(229, 184, 92, 0.24);
+  border-radius: 16px;
+  padding: 20px 22px;
+  color: #f8fafc;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+}
+
+.admin-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e5b85c;
+}
+
+.admin-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.admin-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.admin-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-kpi {
+  background: rgba(14, 18, 28, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-kpi-label {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.admin-kpi-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.admin-kpi-value.is-green { color: #34d399; }
+.admin-kpi-value.is-rose { color: #fb7185; }
+.admin-kpi-value.is-gold { color: #f3d796; }
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.admin-input {
+  min-width: 240px;
+  flex: 1 1 260px;
+  max-width: 380px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #0b111d;
+  color: #f8fafc;
+  font-size: 0.9rem;
+}
+
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-chip {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(15, 23, 42, 0.75);
+  color: #cbd5e1;
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-chip.is-active {
+  border-color: #e5b85c;
+  background: rgba(229, 184, 92, 0.18);
+  color: #fde68a;
+}
+
+.admin-storage-note {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-table th {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.admin-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.admin-table tbody tr:hover {
+  background: rgba(229, 184, 92, 0.07);
+}
+
+.admin-table tbody tr.is-selected {
+  background: rgba(229, 184, 92, 0.14);
+}
+
+.admin-game-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-game-title {
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.admin-game-id {
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+.admin-status-label {
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.admin-status-label.is-on { color: #34d399; }
+.admin-status-label.is-off { color: #fb7185; }
+
+.console-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.console-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #f8fafc;
+}
+
+.console-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}
+
+.admin-field--wide {
+  grid-column: span 2;
+}
+
+.admin-field input,
+.admin-field select {
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: #0b111d;
+  color: #f8fafc;
+  font-size: 0.9rem;
+}
+
+.admin-field select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-hint {
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btn-save {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(16, 185, 129, 0.58);
+  color: #d1fae5;
+  padding: 9px 15px;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-save:hover {
+  background: rgba(16, 185, 129, 0.34);
+}
+
+.btn-toggle {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-toggle.is-on {
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+.btn-toggle.is-off {
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+.sim-panel {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(9, 13, 21, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  display: grid;
+  gap: 12px;
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-box {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.sim-box span {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.sim-box strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.05rem;
+  color: #f8fafc;
+}
+
+.sim-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #93c5fd;
+}
+
+@media (max-width: 960px) {
+  .admin-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .console-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-field--wide {
+    grid-column: span 2;
+  }
+  .sim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .console-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-field--wide {
+    grid-column: span 1;
+  }
+}
