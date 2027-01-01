@@ -4,6 +4,7 @@
   "title": "Jacks or Better",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
+  "assetVersion": "2027-01-01d",
   "category": "tables",
   "enabled": true,
   "demoOnly": true,
@@ -23,15 +24,20 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/art_poker_hand_1796376654691.webp",
+  "thumb": "/games/video-poker-jacks/assets/splash-cover.webp",
+  "assets": {
+    "splash": "/games/video-poker-jacks/assets/splash-cover.webp",
+    "stageBg": "/games/video-poker-jacks/assets/stage-bg.webp",
+    "cardBack": "/games/video-poker-jacks/assets/card-back.webp"
+  },
   "ui": {
     "category": "tables",
     "primaryAction": "deal",
     "tag": "Video Poker",
-    "description": "Five-card draw demo table with hold toggles and classic payouts.",
+    "description": "Full 9/6 five-card draw table with 3D card flips, smart Hold hint, Double Up bonus, winning card highlights, and casino SFX.",
     "icon": "J",
     "accentColor": "#d4af37",
-    "thumb": "/assets/images_webp/art_poker_hand_1796376654691.webp"
+    "thumb": "/games/video-poker-jacks/assets/splash-cover.webp"
   },
   "mode": "demoOnly"
 }

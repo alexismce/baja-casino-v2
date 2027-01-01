@@ -4,6 +4,7 @@
   "title": "Hi-Lo Cards",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
+  "assetVersion": "2027-01-01d",
   "category": "tables",
   "enabled": true,
   "demoOnly": true,
@@ -23,15 +24,20 @@
       500
     ]
   },
-  "thumb": "/assets/images_webp/slot_backdrop_western_1797573712324.webp",
+  "thumb": "/games/hilo-cards/assets/splash-cover.webp",
+  "assets": {
+    "splash": "/games/hilo-cards/assets/splash-cover.webp",
+    "stageBg": "/games/hilo-cards/assets/stage-bg.webp",
+    "cardBack": "/games/hilo-cards/assets/card-back.webp"
+  },
   "ui": {
     "category": "tables",
     "primaryAction": "deal",
     "tag": "Card Game",
-    "description": "Predict higher or lower cards with escalating demo multipliers.",
+    "description": "Real 52-card shoe with live probability odds, Higher/Same/Lower streaks, Skip Card, Cash Out cascade, and crimson card art.",
     "icon": "HL",
-    "accentColor": "#38bdf8",
-    "thumb": "/assets/images_webp/slot_backdrop_western_1797573712324.webp"
+    "accentColor": "#e11d48",
+    "thumb": "/games/hilo-cards/assets/splash-cover.webp"
   },
   "mode": "demoOnly"
 }

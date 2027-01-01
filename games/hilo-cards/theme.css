@@ -1,119 +1,564 @@
-/* Hi-Lo Cards — Royal Burgundy & Ivory Gold Streak Lounge */
+/* Hi-Lo Cards — Royal Burgundy & Antique Gold 52-Card Streak Lounge */
 .bc-hilo {
+  --hl-bg: #14070d;
+  --hl-panel: rgba(26, 9, 17, 0.84);
+  --hl-border: rgba(212, 175, 55, 0.36);
+  --hl-gold: #d4af37;
+  --hl-gold-bright: #f5d36d;
+  --hl-crimson: #e11d48;
+  --hl-emerald: #10b981;
+  --hl-sky: #38bdf8;
+  --hl-text: #f8fafc;
+  --hl-muted: #cbd5e1;
+  --hl-red: #be123c;
+
+  position: relative;
   width: 100%;
-  max-width: 1040px;
-  min-height: 560px;
+  max-width: 1080px;
+  min-height: 620px;
   margin: 0 auto;
-  padding: 24px 28px;
-  border-radius: 18px;
+  padding: 20px 24px 22px;
+  border-radius: 20px;
+  overflow: hidden;
   display: grid;
-  gap: 20px;
-  align-content: start;
-  justify-items: center;
-  color: #f8fafc;
+  grid-template-rows: auto auto 1fr auto auto auto;
+  gap: 14px;
+  color: var(--hl-text);
   background:
-    radial-gradient(circle at 50% 10%, rgba(225, 29, 72, 0.24), transparent 52%),
-    radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.16), transparent 45%),
-    linear-gradient(180deg, #240f19 0%, #0e060b 100%);
-  border: 1px solid rgba(251, 191, 36, 0.34);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.68);
+    linear-gradient(180deg, rgba(16, 5, 10, 0.68) 0%, rgba(14, 4, 9, 0.8) 100%),
+    url('/games/hilo-cards/assets/stage-bg.webp') center / cover no-repeat,
+    var(--hl-bg);
+  border: 1px solid var(--hl-border);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.74), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   box-sizing: border-box;
   font-variant-numeric: tabular-nums;
+  user-select: none;
 }
+
 .bc-hilo [hidden] { display: none !important; }
 
-.bc-header {
+.bc-hilo.is-bust-shake {
+  animation: hl-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes hl-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+
+.hl-fx-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Header */
+.hl-header {
+  position: relative;
+  z-index: 2;
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hl-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hl-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffe4e6;
+}
+
+.hl-meta {
+  font-size: 0.78rem;
+  color: rgba(254, 205, 211, 0.72);
+}
+
+.hl-header-right {
+  display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
-.bc-header h2 {
-  margin: 0;
-  font-size: 1.45rem;
-  letter-spacing: 0.03em;
-  color: #ffe4e6;
-}
-.bc-pill {
-  padding: 7px 14px;
-  border-radius: 10px;
-  background: rgba(244, 63, 94, 0.16);
-  border: 1px solid rgba(251, 113, 133, 0.42);
-  color: #fecdd3;
+
+.hl-balance {
+  font-size: 0.96rem;
   font-weight: 700;
-  font-size: 0.92rem;
-}
-
-.bc-card {
-  width: 164px;
-  height: 228px;
-  margin: 12px 0;
-  border-radius: 16px;
-  background: linear-gradient(155deg, #fffdf9 0%, #f1ece1 100%);
-  color: #111827;
-  display: grid;
-  place-items: center;
-  font-size: 3.4rem;
-  font-weight: 800;
-  border: 3px solid #d4a648;
-  box-shadow:
-    0 22px 44px rgba(0, 0, 0, 0.62),
-    0 0 36px rgba(244, 63, 94, 0.22);
-  transition: transform 0.18s ease;
-}
-.bc-card:hover { transform: scale(1.03); }
-.bc-card--red { color: #be123c; }
-
-.bc-picks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-
-.bc-btn {
-  padding: 12px 22px;
-  border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.07);
-  color: #f8fafc;
-  font-weight: 800;
-  font-size: 0.92rem;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease;
-}
-.bc-btn:hover:not(:disabled) { border-color: #fbbf24; transform: translateY(-1px); }
-.bc-btn[data-active="true"] {
-  border-color: #fb7185;
-  background: rgba(225, 29, 72, 0.34);
-  color: #ffe4e6;
-  box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.45);
-}
-.bc-btn--primary {
-  min-width: 160px;
-  border: none;
-  background: linear-gradient(135deg, #d97706, #fbbf24);
-  color: #111827;
-  box-shadow: 0 10px 24px rgba(217, 119, 6, 0.36);
-}
-
-.game-status {
-  width: 100%;
-  max-width: 640px;
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.36);
-  border: 1px solid rgba(251, 191, 36, 0.2);
-  text-align: center;
-  font-size: 0.98rem;
   color: #f1f5f9;
 }
 
-@media (max-width: 640px) {
-  .bc-hilo { padding: 16px; }
-  .bc-card { width: 132px; height: 186px; font-size: 2.6rem; }
+.hl-balance strong {
+  color: var(--hl-gold-bright);
+  font-weight: 800;
+}
+
+.hl-mute-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(20, 7, 13, 0.72);
+  color: #fecdd3;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.hl-mute-btn:hover { border-color: var(--hl-gold); color: #fef3c7; }
+.hl-mute-btn[data-muted="true"] { opacity: 0.7; }
+
+/* Rank Ruler */
+.hl-ruler {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(14, 4, 9, 0.76);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.hl-ruler-cell {
+  text-align: center;
+  padding: 5px 2px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(248, 250, 252, 0.42);
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.hl-ruler-cell.is-lower {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.hl-ruler-cell.is-higher {
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.hl-ruler-cell.is-current {
+  background: linear-gradient(135deg, #b45309, #f5d36d);
+  color: #0f172a;
+  font-weight: 900;
+  transform: scale(1.08);
+  box-shadow: 0 0 12px rgba(245, 211, 109, 0.45);
+}
+
+/* Main Arena */
+.hl-arena {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(180px, 1.3fr) minmax(150px, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 48%, rgba(159, 18, 57, 0.22), rgba(10, 3, 6, 0.6) 74%);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.58);
+}
+
+/* Draw Shoe */
+.hl-shoe-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.hl-shoe-stack {
+  position: relative;
+  width: 96px;
+  height: 134px;
+}
+
+.hl-shoe-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background:
+    url('/games/hilo-cards/assets/card-back.webp') center / cover no-repeat,
+    linear-gradient(145deg, #4c0519, #1f040b);
+  border: 1.5px solid rgba(245, 211, 109, 0.5);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.58);
+}
+
+.hl-shoe-layer:nth-child(1) { transform: translate(0, 6px); opacity: 0.72; }
+.hl-shoe-layer:nth-child(2) { transform: translate(0, 3px); opacity: 0.86; }
+.hl-shoe-layer:nth-child(3) { transform: translate(0, 0); }
+
+.hl-shoe-stack.is-shuffling .hl-shoe-layer:nth-child(3) {
+  animation: hl-shuffle 420ms ease-in-out;
+}
+
+@keyframes hl-shuffle {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(18px, -10px) rotate(8deg); }
+  60% { transform: translate(-14px, -4px) rotate(-6deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.hl-shoe-count {
+  font-size: 0.78rem;
+  color: rgba(254, 205, 211, 0.82);
+  font-weight: 600;
+}
+
+/* Active Hero Card */
+.hl-card-stage {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  perspective: 1000px;
+}
+
+.hl-hero-card {
+  position: relative;
+  width: 158px;
+  height: 222px;
+  transform-style: preserve-3d;
+  border-radius: 14px;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hl-hero-card.is-flipping {
+  animation: hl-card-flip 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hl-card-flip {
+  0% { transform: translateX(-28px) translateY(-10px) rotateY(180deg) scale(0.9); opacity: 0.55; }
+  65% { transform: translateX(0) translateY(-4px) rotateY(-8deg) scale(1.03); opacity: 1; }
+  100% { transform: translateX(0) translateY(0) rotateY(0deg) scale(1); opacity: 1; }
+}
+
+.hl-hero-card.is-win .hl-card-front {
+  border-color: var(--hl-emerald);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.65), 0 0 32px rgba(16, 185, 129, 0.45), 0 20px 38px rgba(0, 0, 0, 0.6);
+}
+
+.hl-hero-card.is-bust .hl-card-front {
+  border-color: var(--hl-crimson);
+  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.72), 0 0 34px rgba(225, 29, 72, 0.55), 0 20px 38px rgba(0, 0, 0, 0.62);
+}
+
+.hl-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.hl-card-back {
+  transform: rotateY(180deg);
+  background:
+    url('/games/hilo-cards/assets/card-back.webp') center / cover no-repeat,
+    linear-gradient(145deg, #4c0519, #1f040b);
+  border: 2px solid rgba(245, 211, 109, 0.62);
+}
+
+.hl-card-front {
+  background: linear-gradient(160deg, #fffdf9 0%, #f1e9dc 100%);
+  border: 2.5px solid #d4af37;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.66);
+  color: #111827;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.hl-card-front.is-red { color: var(--hl-red); }
+
+.hl-card-front::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  pointer-events: none;
+}
+
+.hl-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.hl-corner--br {
+  justify-self: end;
+  transform: rotate(180deg);
+}
+
+.hl-corner-rank { font-size: 1.55rem; letter-spacing: -0.02em; }
+.hl-corner-suit { font-size: 1.25rem; margin-top: 2px; }
+
+.hl-center-emblem {
+  display: grid;
+  place-items: center;
+  font-size: 3.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hl-banner {
+  min-height: 24px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-align: center;
+  color: #f1f5f9;
+}
+
+.hl-banner.is-win { color: #6ee7b7; }
+.hl-banner.is-exact { color: var(--hl-gold-bright); }
+.hl-banner.is-bust { color: #fda4af; }
+
+/* Streak / Pot Readout */
+.hl-meter {
+  width: 100%;
+  max-width: 210px;
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(14, 4, 9, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+}
+
+.hl-stat-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: rgba(248, 250, 252, 0.7);
+}
+
+.hl-stat-row strong {
+  font-size: 1rem;
+  color: #f8fafc;
+  font-weight: 800;
+}
+
+.hl-stat-row.is-pot strong {
+  font-size: 1.25rem;
+  color: var(--hl-gold-bright);
+}
+
+.hl-cashout-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #b45309, #f5d36d);
+  color: #111827;
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(180, 83, 9, 0.34);
+  transition: transform 120ms ease, filter 140ms ease;
+}
+
+.hl-cashout-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+.hl-cashout-btn:disabled { opacity: 0.36; cursor: not-allowed; box-shadow: none; }
+
+/* Action Choices (Higher / Same / Lower) */
+.hl-choices {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hl-choice-btn {
+  min-height: 62px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 7, 13, 0.78);
+  color: #f8fafc;
+  cursor: pointer;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  transition: transform 130ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.hl-choice-btn:hover:not(:disabled) { transform: translateY(-2px); }
+.hl-choice-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+
+.hl-choice-btn--hi:hover:not(:disabled) {
+  border-color: var(--hl-emerald);
+  background: rgba(6, 78, 59, 0.62);
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.24);
+}
+.hl-choice-btn--eq:hover:not(:disabled) {
+  border-color: var(--hl-gold-bright);
+  background: rgba(120, 53, 15, 0.56);
+  box-shadow: 0 10px 24px rgba(245, 211, 109, 0.22);
+}
+.hl-choice-btn--lo:hover:not(:disabled) {
+  border-color: var(--hl-sky);
+  background: rgba(12, 74, 110, 0.62);
+  box-shadow: 0 10px 24px rgba(56, 189, 248, 0.24);
+}
+
+.hl-choice-label {
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.hl-choice-btn--hi .hl-choice-label { color: #6ee7b7; }
+.hl-choice-btn--eq .hl-choice-label { color: var(--hl-gold-bright); }
+.hl-choice-btn--lo .hl-choice-label { color: #7dd3fc; }
+
+.hl-choice-odds {
+  font-size: 0.78rem;
+  color: rgba(248, 250, 252, 0.76);
+  font-weight: 600;
+}
+
+/* Controls Row */
+.hl-controls {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hl-bet-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hl-chip-btn {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(20, 7, 13, 0.76);
+  color: #f1f5f9;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.hl-chip-btn:hover:not(:disabled) { border-color: var(--hl-gold); }
+.hl-chip-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.hl-chip-btn[data-active="true"] {
+  border-color: var(--hl-gold-bright);
+  background: rgba(212, 175, 55, 0.24);
+  color: #fef08a;
+}
+
+.hl-skip-btn {
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(254, 205, 211, 0.28);
+  background: rgba(40, 12, 24, 0.74);
+  color: #ffe4e6;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 140ms ease;
+}
+
+.hl-skip-btn:hover:not(:disabled) { border-color: var(--hl-gold); }
+.hl-skip-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+
+/* History Ribbon */
+.hl-history-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(212, 175, 55, 0.16);
+  min-height: 38px;
+}
+
+.hl-history-label {
+  font-size: 0.74rem;
+  color: rgba(254, 205, 211, 0.65);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hl-history-chip {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f8f3ea;
+  color: #111827;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border: 1.5px solid rgba(212, 175, 55, 0.45);
+}
+
+.hl-history-chip.is-red { color: var(--hl-red); }
+.hl-history-chip.is-win { border-color: var(--hl-emerald); }
+.hl-history-chip.is-bust { border-color: var(--hl-crimson); opacity: 0.75; }
+
+@media (max-width: 760px) {
+  .bc-hilo { padding: 14px 12px 16px; min-height: 540px; }
+  .hl-arena {
+    grid-template-columns: 1fr;
+    padding: 14px 12px;
+    gap: 14px;
+  }
+  .hl-shoe-stack { width: 72px; height: 100px; }
+  .hl-hero-card { width: 132px; height: 186px; }
+  .hl-meter { max-width: 100%; }
+  .hl-choices { grid-template-columns: 1fr; gap: 8px; }
+  .hl-ruler-cell { font-size: 0.68rem; padding: 4px 1px; }
+  .hl-controls { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-hero-card.is-flipping,
+  .hl-shoe-stack.is-shuffling .hl-shoe-layer:nth-child(3),
+  .bc-hilo.is-bust-shake {
+    animation: none !important;
+    transition: none !important;
+  }
 }

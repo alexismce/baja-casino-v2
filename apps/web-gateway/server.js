@@ -18,6 +18,12 @@ import { saveLoungeMessage } from "./lib/socialRedis.js";
 import { spin as sunStoneSpin, validateBet as validateSunStoneBet } from "../../services/game-engine/games/sun-stone/engine.js";
 
 import { resolveGameAction } from '../../services/game-engine/games/registry.js';
+import {
+  startHand as startBlackjackHand,
+  applyHandAction as applyBlackjackHandAction,
+  validateBet as validateBlackjackBet,
+  parseOptions as parseBlackjackOptions
+} from '../../services/game-engine/games/blackjack-classic/engine.js';
 const app = express();
 const httpServer = createServer(app);
 
@@ -434,7 +440,20 @@ const vipLimiter = createRateLimit(redis, {
 const hasExternalEngine = Boolean(process.env.ENGINE_URL);
 const devWallets = new Map();
 const devRounds = new Map();
-const MAX_DEV_ROUNDS = 5000;
+const devBlackjackHands = new Map();
+const MAX_DEV_ROUNDS = 2000;
+const MAX_DEV_BLACKJACK_HANDS = 2000;
+const GAME_ID_ALIASES = Object.freeze({
+  vault777: "vault-777",
+  sunstone: "sun-stone",
+  blackjack: "blackjack-classic",
+});
+
+function canonicalizeGameId(rawId) {
+  return Object.prototype.hasOwnProperty.call(GAME_ID_ALIASES, rawId)
+    ? GAME_ID_ALIASES[rawId]
+    : rawId;
+}
 
 function getDevBalance(userId) {
   if (!devWallets.has(userId)) {
@@ -462,10 +481,11 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
   if (!req.is("application/json")) {
     return res.status(415).json({ error: "JSON_REQUIRED" });
   }
-  const { gameId, action, idempotencyKey, payload } = req.body ?? {};
-  if (typeof gameId !== "string" || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(gameId)) {
+  const { gameId: rawGameId, action, idempotencyKey, payload } = req.body ?? {};
+  if (typeof rawGameId !== "string" || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(rawGameId)) {
     return res.status(400).json({ error: "INVALID_GAME_ID" });
   }
+  const gameId = canonicalizeGameId(rawGameId);
   if (typeof action !== "string" || !/^[a-z0-9_-]{1,40}$/.test(action)) {
     return res.status(400).json({ error: "INVALID_ACTION" });
   }
@@ -477,6 +497,7 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     });
   }
   if (hasExternalEngine) {
+    // Note: blackjack-classic is multi-step stateful; keep disabled on single-shot external engine until blackjack_hands DB table is deployed.
     const enabled =
       (gameId === "sun-stone" && action === "spin" && process.env.ENABLE_SUN_STONE === "true") ||
       (gameId === "vault-777" && action === "spin" && process.env.ENABLE_VAULT_777 === "true") ||
@@ -514,7 +535,8 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     (gameId === "sun-stone" && process.env.ENABLE_SUN_STONE !== "false") ||
     (gameId === "vault-777" && process.env.ENABLE_VAULT_777 !== "false") ||
     (gameId === "dice-classic" && process.env.ENABLE_DICE_CLASSIC !== "false") ||
-    (gameId === "phantom-touchman" && process.env.ENABLE_PHANTOM_TOUCHMAN !== "false");
+    (gameId === "phantom-touchman" && process.env.ENABLE_PHANTOM_TOUCHMAN !== "false") ||
+    (gameId === "blackjack-classic" && process.env.ENABLE_BLACKJACK_CLASSIC !== "false");
   const resolved = devEnabled ? resolveGameAction(gameId, action) : null;
   if (!resolved) {
     return res.status(422).json({ error: "GAME_DISABLED" });
@@ -522,6 +544,112 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
   {
     const key = typeof idempotencyKey === "string" ? idempotencyKey.trim() : "";
     if (!key || key.length > 128) return res.status(422).json({ error: "INVALID_IDEMPOTENCY_KEY" });
+
+    // Multi-step stateful Blackjack hand handling (server stores deck & hidden dealer hole card).
+    if (gameId === "blackjack-classic") {
+      const parsedOpts = parseBlackjackOptions(payload);
+      if (!parsedOpts.ok) {
+        return res.status(422).json({ error: parsedOpts.error });
+      }
+      const opts = parsedOpts.options;
+      const hashPayload = action === "deal" ? { bet: payload?.bet } : { handId: opts.handId || null };
+      const requestHash = createHash("sha256")
+        .update(JSON.stringify({ gameId, action, payload: hashPayload }))
+        .digest("hex");
+      const cacheKey = `${req.user.id}:${key}`;
+      if (devRounds.has(cacheKey)) {
+        const prev = devRounds.get(cacheKey);
+        if (prev.requestHash !== requestHash) {
+          return res.status(422).json({ error: "IDEMPOTENCY_CONFLICT" });
+        }
+        return res.json({
+          ...prev.response,
+          replayed: true,
+          currentBalance: getDevBalance(req.user.id),
+        });
+      }
+
+      const balanceBefore = getDevBalance(req.user.id);
+      let view;
+      let deltaVC = 0;
+      let roundBet = 0;
+
+      if (action === "deal") {
+        const bet = payload?.bet;
+        if (!validateBlackjackBet(bet)) {
+          return res.status(422).json({ error: "INVALID_BET" });
+        }
+        if (liveCfg && (bet < liveCfg.min_bet || bet > liveCfg.max_bet)) {
+          return res.status(422).json({ error: "BET_OUT_OF_RANGE", minBet: liveCfg.min_bet, maxBet: liveCfg.max_bet });
+        }
+        if (balanceBefore < bet) {
+          return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });
+        }
+        const started = startBlackjackHand(bet);
+        view = started.view;
+        roundBet = bet;
+        deltaVC = view.payout - bet;
+        if (view.phase === "player_turn") {
+          if (devBlackjackHands.size >= MAX_DEV_BLACKJACK_HANDS && !devBlackjackHands.has(req.user.id)) {
+            const oldestUser = devBlackjackHands.keys().next().value;
+            if (oldestUser !== undefined) devBlackjackHands.delete(oldestUser);
+          }
+          devBlackjackHands.set(req.user.id, started.hand);
+        } else {
+          devBlackjackHands.delete(req.user.id);
+        }
+      } else {
+        const activeHand = devBlackjackHands.get(req.user.id);
+        if (!activeHand || activeHand.phase !== "player_turn") {
+          return res.status(422).json({ error: "NO_ACTIVE_HAND" });
+        }
+        if (opts.handId && opts.handId !== activeHand.handId) {
+          return res.status(422).json({ error: "NO_ACTIVE_HAND" });
+        }
+        if (action === "double") {
+          if (activeHand.playerHand.length !== 2 || activeHand.doubled) {
+            return res.status(422).json({ error: "DOUBLE_NOT_ALLOWED" });
+          }
+          if (balanceBefore < activeHand.initialBet) {
+            return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });
+          }
+        }
+        let step;
+        try {
+          step = applyBlackjackHandAction(activeHand, action);
+        } catch (err) {
+          return res.status(422).json({ error: err.message || "INVALID_ACTION" });
+        }
+        view = step.view;
+        roundBet = step.extraDebit;
+        deltaVC = view.payout - step.extraDebit;
+        if (view.phase === "settled") {
+          devBlackjackHands.delete(req.user.id);
+        } else {
+          devBlackjackHands.set(req.user.id, step.hand);
+        }
+      }
+
+      const balanceAfter = balanceBefore + deltaVC;
+      devWallets.set(req.user.id, balanceAfter);
+      const response = {
+        roundId: randomUUID(),
+        gameId,
+        action,
+        bet: roundBet,
+        payout: view.payout,
+        deltaVC,
+        newBalance: balanceAfter,
+        state: view,
+      };
+      if (devRounds.size >= MAX_DEV_ROUNDS) {
+        const oldestKey = devRounds.keys().next().value;
+        if (oldestKey !== undefined) devRounds.delete(oldestKey);
+      }
+      devRounds.set(cacheKey, { requestHash, response });
+      return res.json(response);
+    }
+
     const bet = payload?.bet;
     if (!resolved.validateBet(bet)) {
       return res.status(422).json({ error: "INVALID_BET" });
