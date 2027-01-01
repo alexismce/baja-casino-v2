@@ -129,3 +129,26 @@
   .bc-plinko-row { gap: 8px; }
   .bc-card { font-size: 1.65rem; border-radius: 9px; }
 }
+
+/* PATCH_MARIACHI_SPIN_BONUS */
+@keyframes gm-reel-spin {
+  0%   { transform: translateY(-10px); filter: blur(2px); opacity: 0.85; }
+  50%  { transform: translateY(8px);   filter: blur(2px); opacity: 0.9;  }
+  100% { transform: translateY(0);     filter: blur(0);   opacity: 1;    }
+}
+
+@keyframes gm-bonus-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.0), inset 0 0 18px rgba(245, 158, 11, 0.25); }
+  50%      { box-shadow: 0 0 28px 6px rgba(245, 158, 11, 0.55), inset 0 0 28px rgba(251, 191, 36, 0.45); }
+}
+
+.is-spinning [class*="cell"],
+.is-spinning [class*="tile"],
+.is-spinning [class*="reel"] {
+  animation: gm-reel-spin 180ms linear infinite;
+}
+
+.is-bonus,
+.is-win {
+  animation: gm-bonus-pulse 900ms ease-in-out infinite;
+}
