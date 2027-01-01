@@ -2,34 +2,37 @@ export function createGameHost({
   registry,
   eventBus = null,
   rootEl = null,
-  loader
+  loader,
 }) {
-  if (!registry || typeof registry.get !== 'function') {
-    throw new Error('createGameHost requires a registry with get(gameId)');
+  if (!registry || typeof registry.get !== "function") {
+    throw new Error("createGameHost requires a registry with get(gameId)");
   }
 
-  if (typeof loader !== 'function') {
-    throw new Error('createGameHost requires a loader(manifest, ctx) function');
+  if (typeof loader !== "function") {
+    throw new Error("createGameHost requires a loader(manifest, ctx) function");
   }
 
   let mountToken = 0;
   let activeGameId = null;
   let activeInstance = null;
   let activeManifest = null;
+  let pendingDispose = null;
 
   function emit(name, payload) {
-    if (eventBus && typeof eventBus.emit === 'function') {
+    if (eventBus && typeof eventBus.emit === "function") {
       eventBus.emit(name, payload);
     }
   }
 
   async function dispose(instance) {
-    if (instance && typeof instance.unmount === 'function') {
+    if (instance && typeof instance.unmount === "function") {
       await instance.unmount();
     }
   }
 
   async function unmountCurrent() {
+    if (pendingDispose) await pendingDispose;
+
     const previous = activeInstance;
     const previousId = activeGameId;
     const previousManifest = activeManifest;
@@ -40,14 +43,23 @@ export function createGameHost({
 
     if (!previous) return;
 
+    const disposal = (async () => {
+      try {
+        await dispose(previous);
+      } finally {
+        emit("game:unmounted", {
+          gameId: previousId,
+          mode: previousManifest?.mode ?? null,
+          demoOnly: Boolean(previousManifest?.demoOnly),
+        });
+      }
+    })();
+
+    pendingDispose = disposal;
     try {
-      await dispose(previous);
+      await disposal;
     } finally {
-      emit('game:unmounted', {
-        gameId: previousId,
-        mode: previousManifest?.mode ?? null,
-        demoOnly: Boolean(previousManifest?.demoOnly)
-      });
+      if (pendingDispose === disposal) pendingDispose = null;
     }
   }
 
@@ -70,7 +82,7 @@ export function createGameHost({
 
     const stale = () => ({
       stale: true,
-      gameId
+      gameId,
     });
 
     async function cleanup() {
@@ -95,26 +107,22 @@ export function createGameHost({
 
       if (
         !instance ||
-        typeof instance.mount !== 'function' ||
-        typeof instance.unmount !== 'function'
+        typeof instance.mount !== "function" ||
+        typeof instance.unmount !== "function"
       ) {
-        throw new Error(
-          `Invalid cartridge lifecycle: ${manifest.id}`
-        );
+        throw new Error(`Invalid cartridge lifecycle: ${manifest.id}`);
       }
 
       const container = ctx.container ?? rootEl;
 
       if (!container) {
-        throw new Error(
-          `Missing game mount container: ${manifest.id}`
-        );
+        throw new Error(`Missing game mount container: ${manifest.id}`);
       }
 
       await instance.mount(container, {
         ...ctx,
         manifest,
-        demoOnly: manifest.demoOnly
+        demoOnly: manifest.demoOnly,
       });
 
       if (token !== mountToken) {
@@ -123,7 +131,7 @@ export function createGameHost({
       }
 
       // Activate staged DOM only after the mount token is current.
-      if (typeof instance.activate === 'function') {
+      if (typeof instance.activate === "function") {
         instance.activate();
       }
 
@@ -131,18 +139,17 @@ export function createGameHost({
       activeInstance = instance;
       activeManifest = manifest;
 
-      emit('game:mounted', {
+      emit("game:mounted", {
         gameId: manifest.id,
         mode: manifest.mode,
-        demoOnly: manifest.demoOnly
+        demoOnly: manifest.demoOnly,
       });
 
       return {
         stale: false,
         gameId: manifest.id,
-        demoOnly: manifest.demoOnly
+        demoOnly: manifest.demoOnly,
       };
-
     } catch (error) {
       if (instance === activeInstance) {
         activeInstance = null;
@@ -160,9 +167,9 @@ export function createGameHost({
         return stale();
       }
 
-      emit('game:error', {
+      emit("game:error", {
         gameId: manifest.id,
-        code: 'GAME_LOAD_FAILED'
+        code: "GAME_LOAD_FAILED",
       });
 
       throw error;
@@ -170,10 +177,7 @@ export function createGameHost({
   }
 
   function dispatchEvent(name, payload) {
-    if (
-      activeInstance &&
-      typeof activeInstance.onEvent === 'function'
-    ) {
+    if (activeInstance && typeof activeInstance.onEvent === "function") {
       return activeInstance.onEvent(name, payload);
     }
 
@@ -187,30 +191,26 @@ export function createGameHost({
 
     const action = activeManifest.ui?.primaryAction;
 
-    if (typeof action !== 'string' || !action.trim()) {
+    if (typeof action !== "string" || !action.trim()) {
       return undefined;
     }
 
-    if (typeof activeInstance.onAction === 'function') {
+    if (typeof activeInstance.onAction === "function") {
       return activeInstance.onAction(action);
     }
 
-    return dispatchEvent('game:action', {
+    return dispatchEvent("game:action", {
       action,
-      source: 'keyboard'
+      source: "keyboard",
     });
   }
 
   function getState() {
     return {
       activeGameId,
-      demoOnly: activeManifest
-        ? activeManifest.demoOnly
-        : false,
+      demoOnly: activeManifest ? activeManifest.demoOnly : false,
 
-      mode: activeManifest
-        ? activeManifest.mode
-        : null
+      mode: activeManifest ? activeManifest.mode : null,
     };
   }
 
@@ -219,6 +219,6 @@ export function createGameHost({
     unmount,
     dispatchEvent,
     primarySpace,
-    getState
+    getState,
   };
 }
