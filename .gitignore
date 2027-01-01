@@ -19,6 +19,10 @@ node_modules/
 /.vscode/
 *.code-workspace
 
+# Antigravity local session state
+/.antigravity/chats/
+/.antigravity/relay-state.json
+
 # Logs
 *.log
 logs/
