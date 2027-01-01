@@ -4,6 +4,7 @@
   "title": "European Roulette",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
+  "assetVersion": "2027-01-01b",
   "category": "tables",
   "enabled": true,
   "demoOnly": true,

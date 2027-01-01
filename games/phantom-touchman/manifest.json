@@ -4,7 +4,7 @@
   "title": "Phantom Touchman",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
-  "assetVersion": "2027-01-01a",
+  "assetVersion": "2027-01-01b",
   "category": "slots",
   "enabled": true,
   "demoOnly": true,
