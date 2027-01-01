@@ -247,7 +247,20 @@ function mountAuthGate(initialMode = "login") {
   termsBox.name = "acceptedTerms";
   termsWrap.append(termsBox, document.createTextNode(" I confirm I am 18+ and accept the Terms & Conditions."));
 
-  form.append(userField.wrap, displayField.wrap, passField.wrap, termsWrap, errorEl, submitBtn);
+  const otpField = buildInputField({
+    id: "gate-otp",
+    labelText: "6-digit code from your email",
+    type: "text",
+    placeholder: "123456",
+    autocomplete: "one-time-code",
+    minLength: 6,
+    maxLength: 6,
+    required: false,
+  });
+  otpField.wrap.classList.add("is-hidden");
+  otpField.input.inputMode = "numeric";
+
+  form.append(userField.wrap, displayField.wrap, passField.wrap, otpField.wrap, termsWrap, errorEl, submitBtn);
   card.append(brand, tabs, form, footerNote);
   overlay.append(backdrop, audioCorner, card);
   document.body.append(overlay);
@@ -262,6 +275,8 @@ function mountAuthGate(initialMode = "login") {
     tabRegister.setAttribute("aria-selected", String(isReg));
     displayField.wrap.classList.toggle("is-hidden", !isReg);
     termsWrap.classList.toggle("is-hidden", !isReg);
+    termsBox.required = isReg;
+    if (pendingOtpUserId) setOtpStep(false);
     passField.input.autocomplete = isReg ? "new-password" : "current-password";
     submitBtn.textContent = isReg ? "Create Account & Enter" : "Sign In & Enter";
     errorEl.textContent = "";
@@ -276,10 +291,53 @@ function mountAuthGate(initialMode = "login") {
     userField.input.focus();
   });
 
+  let pendingOtpUserId = null;
+
+  function setOtpStep(on) {
+    [userField.wrap, displayField.wrap, passField.wrap, termsWrap].forEach((el) => el.classList.toggle("is-hidden", on));
+    otpField.wrap.classList.toggle("is-hidden", !on);
+    form.noValidate = on;
+    submitBtn.textContent = on ? "Verify & Enter" : (mode === "register" ? "Create Account & Enter" : "Sign In & Enter");
+    if (!on) {
+      pendingOtpUserId = null;
+      otpField.input.value = "";
+    }
+  }
+
+  async function submitOtp() {
+    const code = otpField.input.value.trim();
+    if (!/^\d{6}$/.test(code)) {
+      errorEl.textContent = "Enter the 6-digit code from your email.";
+      return;
+    }
+    try {
+      const res = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ userId: pendingOtpUserId, code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok || !data.user) {
+        errorEl.textContent = data.message || "Invalid or expired 6-digit code.";
+        return;
+      }
+      pendingOtpUserId = null;
+      resolveAuth(data.user);
+    } catch {
+      errorEl.textContent = "Network error. Please try again.";
+    }
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     errorEl.textContent = "";
     submitBtn.disabled = true;
+    if (pendingOtpUserId) {
+      await submitOtp();
+      submitBtn.disabled = false;
+      return;
+    }
 
     const username = userField.input.value.trim();
     const password = passField.input.value;
@@ -304,6 +362,13 @@ function mountAuthGate(initialMode = "login") {
         body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.requires2FA) {
+        pendingOtpUserId = data.userId;
+        setOtpStep(true);
+        errorEl.textContent = "We emailed you a 6-digit code. Enter it to finish signing in.";
+        otpField.input.focus();
+        return;
+      }
       if (!res.ok || !data?.ok || !data.user) {
         errorEl.textContent =
           data.message ||
