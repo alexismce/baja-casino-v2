@@ -916,6 +916,12 @@ export default class PhantomDuchessCartridge {
     this.overlayEl.className = 'pd-overlay';
     this.overlayEl.hidden = true;
     this.overlayEl.style.display = 'none';
+    this.overlayEl.addEventListener('click', (ev) => {
+      if (ev.target !== this.overlayEl) return;
+      if (this.screen === 'PAUSED' || ((this.screen === 'HELP' || this.screen === 'LEVEL_SELECT') && this.movesTaken > 0 && this.movesLeft > 0)) {
+        this.resumeGame();
+      }
+    });
 
     const phantomLayer = document.createElement('div');
     phantomLayer.className = 'pd-phantom-layer';
@@ -925,16 +931,35 @@ export default class PhantomDuchessCartridge {
       phantomLayer.append(ghost);
     }
 
-    root.append(this.backdropEl, scrim, phantomLayer, shell, this.overlayEl);
+    root.append(this.backdropEl, scrim, phantomLayer, shell);
     this.stage.replaceChildren(root);
     this.root = root;
   }
 
   setOverlayVisible(visible) {
-    if (!this.overlayEl) return;
-    this.overlayEl.hidden = !visible;
-    this.overlayEl.classList.toggle('is-open', visible);
-    this.overlayEl.style.display = visible ? 'flex' : 'none';
+    if (!visible) {
+      if (this.overlayEl) {
+        this.overlayEl.hidden = true;
+        this.overlayEl.classList.remove('is-open');
+        this.overlayEl.style.display = 'none';
+        this.overlayEl.replaceChildren();
+        this.overlayEl.remove();
+      }
+      if (this.root && typeof this.root.querySelectorAll === 'function') {
+        this.root.querySelectorAll('.pd-overlay').forEach((el) => el.remove());
+      }
+      this.titleBetGrid = null;
+      this.titlePlayBtn = null;
+      this.titleBetLabelEl = null;
+      return;
+    }
+    if (!this.overlayEl || !this.root) return;
+    if (!this.overlayEl.isConnected && typeof this.root.append === 'function') {
+      this.root.append(this.overlayEl);
+    }
+    this.overlayEl.hidden = false;
+    this.overlayEl.classList.add('is-open');
+    this.overlayEl.style.display = 'flex';
   }
 
   makeButton(label, className, onClick) {
@@ -962,7 +987,20 @@ export default class PhantomDuchessCartridge {
     return val;
   }
 
+  syncBetUI(nextBet) {
+    if (typeof nextBet === 'number' && Number.isFinite(nextBet) && nextBet > 0) {
+      this.bet = nextBet;
+    }
+    if (this.sideBetGrid) this.renderBetButtons(this.sideBetGrid, true);
+    if (this.titleBetGrid) this.renderBetButtons(this.titleBetGrid, false);
+    if (this.titlePlayBtn) this.titlePlayBtn.textContent = `Play (${this.bet} VC)`;
+    if (this.titleBetLabelEl) {
+      this.titleBetLabelEl.textContent = `Choose Run Wager · Balance: ${this.balance.toLocaleString()} VC`;
+    }
+  }
+
   renderBetButtons(container, lockDuringPlay = false) {
+    if (!container) return;
     const buttons = this.availableBets.map((amount) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -970,9 +1008,12 @@ export default class PhantomDuchessCartridge {
       btn.textContent = String(amount);
       btn.disabled = Boolean(lockDuringPlay && this.screen === 'PLAYING' && this.movesTaken > 0);
       btn.addEventListener('click', () => {
-        this.bet = amount;
-        this.renderBetButtons(this.sideBetGrid, true);
-        if (this.titleBetGrid) this.renderBetButtons(this.titleBetGrid, false);
+        this.syncBetUI(amount);
+        try {
+          window.dispatchEvent(new CustomEvent('cartridge:bet', {
+            detail: { gameId: this.manifest?.id || 'neon-drift', bet: amount }
+          }));
+        } catch {}
       });
       return btn;
     });
@@ -982,15 +1023,17 @@ export default class PhantomDuchessCartridge {
   bindHostListeners() {
     const actionHandler = (ev) => {
       const action = ev?.detail?.action || ev?.detail?.type || ev?.type;
-      if (typeof ev?.detail?.bet === 'number' && ev.detail.bet > 0) {
-        this.bet = ev.detail.bet;
-        if (this.sideBetGrid) this.renderBetButtons(this.sideBetGrid, true);
+      const incomingBet = typeof ev?.detail?.bet === 'number'
+        ? ev.detail.bet
+        : ev?.detail?.payload?.bet;
+      if (typeof incomingBet === 'number' && incomingBet > 0) {
+        this.syncBetUI(incomingBet);
       }
       if (action === 'play' || action === 'spin' || action === 'primaryAction') {
         this.onAction('play', ev?.detail);
       }
     };
-    for (const evt of ['cartridge:action', 'game:action', 'dock:spin']) {
+    for (const evt of ['cartridge:action', 'game:action', 'dock:spin', 'cartridge:bet']) {
       window.addEventListener(evt, actionHandler);
       this.unsubs.push(() => window.removeEventListener(evt, actionHandler));
     }
@@ -1046,7 +1089,10 @@ export default class PhantomDuchessCartridge {
   }
 
   onAction(action, payload) {
-    if (typeof payload?.bet === 'number' && payload.bet > 0) this.bet = payload.bet;
+    if (typeof payload?.bet === 'number' && payload.bet > 0) {
+      this.syncBetUI(payload.bet);
+    }
+    if (action === 'bet') return;
     if (action === 'play' || action === 'spin' || action === 'primaryAction' || action === 'Space') {
       if (this.screen === 'TITLE_MENU' || this.screen === 'VICTORY' || this.screen === 'DEFEAT') {
         this.startLevel(this.levelIdx);
@@ -2050,19 +2096,20 @@ export default class PhantomDuchessCartridge {
 
       const betWrap = document.createElement('div');
       betWrap.className = 'pd-title-bet';
-      const betLbl = document.createElement('span');
-      betLbl.className = 'pd-title-bet-label';
-      betLbl.textContent = `Choose Run Wager · Balance: ${this.balance.toLocaleString()} VC`;
+      this.titleBetLabelEl = document.createElement('span');
+      this.titleBetLabelEl.className = 'pd-title-bet-label';
+      this.titleBetLabelEl.textContent = `Choose Run Wager · Balance: ${this.balance.toLocaleString()} VC`;
       this.titleBetGrid = document.createElement('div');
       this.titleBetGrid.className = 'pd-bet-grid';
       this.titleBetGrid.style.width = '100%';
       this.renderBetButtons(this.titleBetGrid, false);
-      betWrap.append(betLbl, this.titleBetGrid);
+      betWrap.append(this.titleBetLabelEl, this.titleBetGrid);
 
       const actions = document.createElement('div');
       actions.className = 'pd-overlay-actions';
+      this.titlePlayBtn = this.makeButton(`Play (${this.bet} VC)`, 'pd-btn pd-btn--primary', () => this.startLevel(this.progress.unlockedLevel));
       actions.append(
-        this.makeButton('Play', 'pd-btn pd-btn--primary', () => this.startLevel(this.progress.unlockedLevel)),
+        this.titlePlayBtn,
         this.makeButton('Levels', 'pd-btn', () => this.showOverlay('LEVEL_SELECT')),
         this.makeButton('How to Play', 'pd-btn pd-btn--ghost', () => this.showOverlay('HELP'))
       );

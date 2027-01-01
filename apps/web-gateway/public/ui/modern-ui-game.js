@@ -50,9 +50,15 @@ export class ModernUIGame {
 
   loadCartridgeStylesheet(manifest) {
     if (!manifest?.id || manifest.stylesheet !== './theme.css') return;
-    const href = `/games/${encodeURIComponent(manifest.id)}/theme.css`;
+    const version = typeof manifest.assetVersion === 'string' && manifest.assetVersion.trim()
+      ? `?v=${encodeURIComponent(manifest.assetVersion.trim())}`
+      : '';
+    const href = `/games/${encodeURIComponent(manifest.id)}/theme.css${version}`;
     const existing = document.querySelector(`link[data-cartridge-style="${manifest.id}"]`);
-    if (existing) return;
+    if (existing) {
+      if (existing.getAttribute('href') === href) return;
+      existing.remove();
+    }
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
@@ -171,6 +177,9 @@ export class ModernUIGame {
     if (this.gameHost && this.currentGameId) {
       await this.gameHost.unmount();
     }
+    if (this.el.gameContent) {
+      this.el.gameContent.replaceChildren();
+    }
   }
 
   updateDockForGame(manifest) {
@@ -178,31 +187,56 @@ export class ModernUIGame {
 
     this.el.betControl.replaceChildren();
     const bets = manifest.economy?.availableBets || [10, 25, 50, 100, 250];
+    const defaultBet = bets.includes(manifest.economy?.defaultBet) ? manifest.economy.defaultBet : bets[0];
+
+    const setActiveChip = (amount) => {
+      for (const c of this.el.betControl.querySelectorAll('.bet-chip')) {
+        c.classList.toggle('active', Number(c.dataset.bet) === amount);
+      }
+      this.selectedBet = amount;
+    };
 
     for (const bet of bets) {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = `bet-chip ${manifest.demoOnly ? 'demo' : ''}`;
+      chip.dataset.bet = String(bet);
       chip.textContent = String(bet);
       chip.addEventListener('click', () => {
-        for (const c of this.el.betControl.querySelectorAll('.bet-chip')) {
-          c.classList.remove('active');
-        }
-        chip.classList.add('active');
-        this.selectedBet = bet;
+        setActiveChip(bet);
+        this.gameHost.dispatchEvent('game:action', {
+          action: 'bet',
+          payload: { bet },
+          source: 'dock',
+        });
+        window.dispatchEvent(new CustomEvent('cartridge:bet', {
+          detail: { gameId: manifest.id, bet },
+        }));
       });
-      if (bet === bets[0]) {
+      if (bet === defaultBet) {
         chip.classList.add('active');
         this.selectedBet = bet;
       }
       this.el.betControl.appendChild(chip);
     }
 
+    if (this._dockBetSyncHandler) {
+      window.removeEventListener('cartridge:bet', this._dockBetSyncHandler);
+    }
+    this._dockBetSyncHandler = (ev) => {
+      if (ev?.detail?.gameId && ev.detail.gameId !== manifest.id) return;
+      const nextBet = Number(ev?.detail?.bet);
+      if (Number.isFinite(nextBet) && bets.includes(nextBet)) {
+        setActiveChip(nextBet);
+      }
+    };
+    window.addEventListener('cartridge:bet', this._dockBetSyncHandler);
+
     if (this.el.btnPrimaryAction) {
       const primaryAction = manifest.ui?.primaryAction || manifest.primaryAction || 'play';
       this.el.btnPrimaryAction.textContent = primaryAction.toUpperCase();
       this.el.btnPrimaryAction.onclick = () => {
-        if (!this.selectedBet) this.selectedBet = bets[0];
+        if (!this.selectedBet) this.selectedBet = defaultBet;
         this.gameHost.dispatchEvent('game:action', {
           action: primaryAction,
           payload: { bet: this.selectedBet },

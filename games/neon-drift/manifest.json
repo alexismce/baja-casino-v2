@@ -4,6 +4,7 @@
   "title": "Phantom Duchess",
   "entry": "./index.js",
   "stylesheet": "./theme.css",
+  "assetVersion": "2027-01-01b",
   "category": "match3",
   "enabled": true,
   "demoOnly": true,

@@ -93,7 +93,10 @@ export function createGameLoader({
     }
 
     try {
-      const mod = await importer(entryUrl);
+      const version = typeof manifest.assetVersion === 'string' && manifest.assetVersion.trim()
+        ? `?v=${encodeURIComponent(manifest.assetVersion.trim())}`
+        : '';
+      const mod = await importer(`${entryUrl}${version}`);
       const CartridgeClass = mod?.default;
       let instance = null;
 

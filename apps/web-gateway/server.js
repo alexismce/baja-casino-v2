@@ -255,7 +255,7 @@ app.use(
     dotfiles: "ignore",
     setHeaders: (res, filePath) => {
       if (filePath.endsWith(".json") || filePath.endsWith(".js") || filePath.endsWith(".css")) {
-        res.setHeader("Cache-Control", "max-age=0, must-revalidate");
+        res.setHeader("Cache-Control", "no-store");
       }
     },
   }),
