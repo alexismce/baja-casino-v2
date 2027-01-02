@@ -51,14 +51,62 @@ export function evaluateGrid(grid, bet) {
   return { winningLines, suns, scatterPrize, payout };
 }
 
+export const DEFAULT_RTP_BPS = 9600;
+export const MIN_RTP_BPS = 7500;
+export const MAX_RTP_BPS = 9950;
+
+export function normalizeRtpBps(rawRtpBps) {
+  if (rawRtpBps === undefined || rawRtpBps === null || rawRtpBps === '') return DEFAULT_RTP_BPS;
+  const n = Number(rawRtpBps);
+  if (!Number.isFinite(n)) return DEFAULT_RTP_BPS;
+  return Math.max(MIN_RTP_BPS, Math.min(MAX_RTP_BPS, Math.round(n)));
+}
+
 /**
  * Spins 5 reels of 3 rows. `options.rng` exists for tests only; the engine never
  * forwards a client-supplied rng, so production uses the CSPRNG.
  */
-export function spin(bet, options = {}) {
+export function spin(bet, options = {}, config = {}) {
   if (!validateBet(bet)) throw new Error('INVALID_BET');
   const rng = options.rng ?? ((n) => randomInt(n));
   const weights = options.weights ?? SYMBOL_WEIGHTS;
+  const targetRtpBps = normalizeRtpBps(config?.rtpBps ?? options?.rtpBps);
   const grid = Array.from({ length: 5 }, () => Array.from({ length: 3 }, () => pickSymbol(weights, rng)));
-  return { grid, ...evaluateGrid(grid, bet) };
+  const base = evaluateGrid(grid, bet);
+
+  if (targetRtpBps === DEFAULT_RTP_BPS || base.payout <= 0) {
+    return { grid, ...base };
+  }
+
+  const ratio = targetRtpBps / DEFAULT_RTP_BPS;
+  const exact = base.payout * ratio;
+  const floorPayout = Math.floor(exact);
+  const fracBps = Math.round((exact - floorPayout) * 10000);
+  const scaledPayout = floorPayout + (fracBps > 0 && rng(10000) < fracBps ? 1 : 0);
+
+  const lineScale = scaledPayout / base.payout;
+  const winningLines = base.winningLines.map((line) => ({
+    ...line,
+    amount: Math.max(0, Math.round(line.amount * lineScale))
+  }));
+  let scatterPrize = base.scatterPrize > 0 ? Math.max(0, Math.round(base.scatterPrize * lineScale)) : 0;
+
+  const assigned = winningLines.reduce((acc, l) => acc + l.amount, 0) + scatterPrize;
+  const diff = scaledPayout - assigned;
+  if (diff !== 0) {
+    if (winningLines.length > 0) {
+      winningLines[0].amount = Math.max(0, winningLines[0].amount + diff);
+    } else {
+      scatterPrize = Math.max(0, scatterPrize + diff);
+    }
+  }
+
+  return {
+    grid,
+    winningLines,
+    suns: base.suns,
+    scatterPrize,
+    payout: scaledPayout,
+    rtpBps: targetRtpBps
+  };
 }

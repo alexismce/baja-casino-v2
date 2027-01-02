@@ -585,7 +585,7 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
         if (balanceBefore < bet) {
           return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });
         }
-        const started = startBlackjackHand(bet);
+        const started = startBlackjackHand(bet, {}, { rtpBps: liveCfg?.rtp_bps });
         view = started.view;
         roundBet = bet;
         deltaVC = view.payout - bet;

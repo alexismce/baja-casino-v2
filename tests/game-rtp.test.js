@@ -136,3 +136,30 @@ test('phantom-touchman validates bets, sanitizes lockedRows, and locks wild rows
   const exploitAttempt = touchmanSpin(100, { ...parsed.options, rng: () => 40 });
   assert.deepEqual(exploitAttempt.grid[0], ['coin-wisp', 'coin-wisp', 'coin-wisp', 'coin-wisp', 'coin-wisp']);
 });
+
+test('configurable rtpBps scales observed RTP for sun-stone, vault-777, and phantom-touchman', () => {
+  const measure = (fn, bet, config, seedNum, rounds = 60000) => {
+    const rng = seeded(seedNum);
+    let paid = 0;
+    for (let i = 0; i < rounds; i += 1) {
+      paid += fn(bet, { rng }, config).payout;
+    }
+    return paid / (bet * rounds);
+  };
+
+  const sunLow = measure(sunStoneSpin, 100, { rtpBps: 8000 }, 101);
+  const sunHigh = measure(sunStoneSpin, 100, { rtpBps: 9850 }, 101);
+  assert.ok(sunLow >= 0.77 && sunLow <= 0.83, `sun-stone 8000 bps RTP ${sunLow} out of band`);
+  assert.ok(sunHigh >= 0.955 && sunHigh <= 1.015, `sun-stone 9850 bps RTP ${sunHigh} out of band`);
+  assert.ok(sunHigh - sunLow >= 0.14, `sun-stone RTP delta too small: ${sunHigh - sunLow}`);
+
+  const vaultLow = measure(vaultSpin, 100, { rtpBps: 8000 }, 202);
+  const vaultHigh = measure(vaultSpin, 100, { rtpBps: 9850 }, 202);
+  assert.ok(vaultLow >= 0.77 && vaultLow <= 0.83, `vault-777 8000 bps RTP ${vaultLow} out of band`);
+  assert.ok(vaultHigh >= 0.955 && vaultHigh <= 1.015, `vault-777 9850 bps RTP ${vaultHigh} out of band`);
+
+  const touchLow = measure(touchmanSpin, 100, { rtpBps: 8200 }, 303);
+  const touchHigh = measure(touchmanSpin, 100, { rtpBps: 9800 }, 303);
+  assert.ok(touchLow >= 0.78 && touchLow <= 0.86, `phantom-touchman 8200 bps RTP ${touchLow} out of band`);
+  assert.ok(touchHigh >= 0.94 && touchHigh <= 1.02, `phantom-touchman 9800 bps RTP ${touchHigh} out of band`);
+});

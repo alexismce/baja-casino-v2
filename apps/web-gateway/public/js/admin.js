@@ -1,5 +1,8 @@
 /* Admin Games Console — CSP-safe client controller (zero inline scripts/unsafe DOM sinks) */
 
+const MIN_RTP_BPS = 7500;
+const MAX_RTP_BPS = 9950;
+
 const statusEl = document.getElementById('admin-status');
 const kpisEl = document.getElementById('admin-kpis');
 const accessBannerEl = document.getElementById('admin-access-banner');
@@ -17,11 +20,18 @@ const simOut = document.getElementById('sim-output');
 const searchInput = document.getElementById('admin-search');
 const storageModeEl = document.getElementById('storage-mode');
 const rtpInput = document.getElementById('cfg-rtp');
+const rtpPctInput = document.getElementById('cfg-rtp-pct');
+const rtpSlider = document.getElementById('cfg-rtp-slider');
 const rtpPreview = document.getElementById('cfg-rtp-preview');
+const rtpPermNote = document.getElementById('cfg-rtp-perm-note');
+const applyRtpBtn = document.getElementById('btn-apply-rtp');
+const defaultRtpBtn = document.getElementById('btn-rtp-default');
+const consoleFeedbackEl = document.getElementById('console-feedback');
 
 let games = [];
 let selectedId = null;
 let statusFilter = 'all';
+let adminPermissions = null;
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -30,15 +40,87 @@ function el(tag, text, className) {
   return node;
 }
 
-function updateRtpPreview() {
-  const val = Number(rtpInput.value);
-  if (!Number.isFinite(val)) {
-    rtpPreview.textContent = '';
+function clampRtpBps(bps) {
+  const n = Math.round(Number(bps));
+  if (!Number.isFinite(n)) return null;
+  return Math.max(MIN_RTP_BPS, Math.min(MAX_RTP_BPS, n));
+}
+
+function getSelectedGame() {
+  return games.find((item) => item.game_id === selectedId) || null;
+}
+
+function setConsoleFeedback(message, isError = false) {
+  if (!message) {
+    consoleFeedbackEl.hidden = true;
+    consoleFeedbackEl.textContent = '';
+    consoleFeedbackEl.classList.remove('is-error');
     return;
   }
-  const rtpPct = (val / 100).toFixed(2);
-  const edgePct = ((10000 - val) / 100).toFixed(2);
-  rtpPreview.textContent = `RTP ${rtpPct}% · House Edge ${edgePct}%`;
+  consoleFeedbackEl.hidden = false;
+  consoleFeedbackEl.textContent = message;
+  consoleFeedbackEl.classList.toggle('is-error', Boolean(isError));
+}
+
+function syncRtpControls(bpsValue, source = 'programmatic') {
+  const rawNum = Number(bpsValue);
+  if (!Number.isFinite(rawNum)) {
+    rtpPreview.textContent = 'Enter an RTP between 75.00% and 99.50%.';
+    return;
+  }
+  const roundedBps = Math.round(rawNum);
+  const clampedBps = clampRtpBps(roundedBps);
+
+  if (source !== 'bps') {
+    rtpInput.value = String(clampedBps);
+  }
+  if (source !== 'pct') {
+    rtpPctInput.value = (clampedBps / 100).toFixed(2);
+  }
+  if (source !== 'slider') {
+    rtpSlider.value = String(clampedBps);
+  }
+
+  const displayBps = source === 'bps' ? roundedBps : clampedBps;
+  const rtpPct = (displayBps / 100).toFixed(2);
+  const edgePct = ((10000 - displayBps) / 100).toFixed(2);
+  const activeGame = getSelectedGame();
+  const defBps = activeGame?.default_rtp_bps ?? activeGame?.rtp_bps ?? displayBps;
+  const defPct = (defBps / 100).toFixed(2);
+  const isDirty = activeGame && displayBps !== activeGame.rtp_bps;
+
+  let summary = `RTP ${rtpPct}% (${displayBps} bps) · House Edge ${edgePct}% · Default ${defPct}%`;
+  if (displayBps < MIN_RTP_BPS || displayBps > MAX_RTP_BPS) {
+    summary += ' · Out of allowed range (75.00%–99.50%)';
+  } else if (isDirty) {
+    summary += ' · Unsaved change';
+  }
+  rtpPreview.textContent = summary;
+
+  for (const btn of document.querySelectorAll('.rtp-preset-btn[data-rtp-bps]')) {
+    const presetVal = Number(btn.dataset.rtpBps);
+    btn.classList.toggle('is-active', presetVal === displayBps);
+  }
+  defaultRtpBtn.classList.toggle('is-active', displayBps === defBps);
+}
+
+function applyPermissionLocks() {
+  const canRtp = adminPermissions ? Boolean(adminPermissions['games:rtp']) : true;
+  rtpInput.disabled = !canRtp;
+  rtpPctInput.disabled = !canRtp;
+  rtpSlider.disabled = !canRtp;
+  applyRtpBtn.disabled = !canRtp;
+  defaultRtpBtn.disabled = !canRtp;
+  for (const btn of document.querySelectorAll('.rtp-preset-btn')) {
+    btn.disabled = !canRtp;
+  }
+  if (!canRtp) {
+    rtpPermNote.hidden = false;
+    rtpPermNote.textContent = 'Read-only: your role lacks games:rtp permission.';
+  } else {
+    rtpPermNote.hidden = true;
+    rtpPermNote.textContent = '';
+  }
 }
 
 function updateKpis() {
@@ -52,15 +134,15 @@ function updateKpis() {
   document.getElementById('kpi-engine').textContent = String(engine);
 }
 
-function selectGame(gameId) {
+function selectGame(gameId, options = {}) {
   const g = games.find((item) => item.game_id === gameId);
   if (!g) return;
   selectedId = g.game_id;
   consoleEl.hidden = false;
   titleEl.textContent = `${g.title || g.game_id} (${g.game_id})`;
   subtitleEl.textContent = g.authoritativeRegistered
-    ? 'Server engine registered — changes apply live to manifests, bet validation, and round execution.'
-    : 'Client-side demo cartridge — power switch, bet limits, maintenance note, and target RTP apply live.';
+    ? 'Server engine registered — RTP, bet limits, and power state apply live to manifests and authoritative rounds.'
+    : 'Client-side demo cartridge — power switch, bet limits, maintenance note, and target RTP apply live to manifests.';
   openGameBtn.href = `/lobby?game=${encodeURIComponent(g.game_id)}`;
 
   document.getElementById('cfg-enabled').value = String(Boolean(g.enabled));
@@ -68,13 +150,25 @@ function selectGame(gameId) {
   demoSelect.value = String(Boolean(g.demo_only));
   demoSelect.disabled = !g.authoritativeRegistered;
 
-  rtpInput.value = String(g.rtp_bps);
-  updateRtpPreview();
+  defaultRtpBtn.dataset.defaultBps = String(g.default_rtp_bps ?? g.rtp_bps);
+  defaultRtpBtn.textContent = `Default (${((g.default_rtp_bps ?? g.rtp_bps) / 100).toFixed(2)}%)`;
+
+  syncRtpControls(g.rtp_bps, 'select');
   document.getElementById('cfg-min').value = String(g.min_bet);
   document.getElementById('cfg-max').value = String(g.max_bet);
   document.getElementById('cfg-msg').value = g.maintenance_msg || '';
   simOut.hidden = true;
+  if (!options.keepFeedback) {
+    setConsoleFeedback('');
+  }
+  applyPermissionLocks();
   renderTable();
+
+  if (options.focusRtp) {
+    consoleEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    rtpPctInput.focus();
+    rtpPctInput.select();
+  }
 }
 
 function getFilteredGames() {
@@ -138,19 +232,37 @@ function renderTable() {
     tr.appendChild(powerTd);
 
     tr.appendChild(el('td', g.demo_only ? 'demoOnly' : 'authoritative'));
-    tr.appendChild(el('td', `${(g.rtp_bps / 100).toFixed(2)}%`));
+
+    const rtpTd = document.createElement('td');
+    rtpTd.textContent = `${(g.rtp_bps / 100).toFixed(2)}%`;
+    if (g.default_rtp_bps && g.rtp_bps !== g.default_rtp_bps) {
+      rtpTd.appendChild(el('span', '(tuned)', 'rtp-custom-tag'));
+    }
+    tr.appendChild(rtpTd);
+
     tr.appendChild(el('td', `${(g.house_edge_bps / 100).toFixed(2)}%`));
     tr.appendChild(el('td', `${g.min_bet}–${g.max_bet} VC`));
     tr.appendChild(el('td', g.authoritativeRegistered ? 'Server Engine' : 'Client Demo'));
 
     const actTd = document.createElement('td');
+    const actWrap = el('div', undefined, 'admin-row-actions');
+
+    const tuneBtn = el('button', 'Tune RTP', 'btn-tune');
+    tuneBtn.type = 'button';
+    tuneBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      selectGame(g.game_id, { focusRtp: true });
+    });
+
     const toggleBtn = el('button', g.enabled ? 'Disable' : 'Enable', `btn-toggle ${g.enabled ? 'is-on' : 'is-off'}`);
     toggleBtn.type = 'button';
     toggleBtn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       quickToggleGame(g);
     });
-    actTd.appendChild(toggleBtn);
+
+    actWrap.append(tuneBtn, toggleBtn);
+    actTd.appendChild(actWrap);
     tr.appendChild(actTd);
 
     tbody.appendChild(tr);
@@ -165,7 +277,7 @@ function summarizeChange(entry) {
   if (b.demo_only !== a.demo_only) parts.push(`mode ${a.demo_only ? 'demoOnly' : 'authoritative'}`);
   if (b.rtp_bps !== a.rtp_bps) parts.push(`RTP ${(b.rtp_bps / 100).toFixed(2)}% → ${(a.rtp_bps / 100).toFixed(2)}%`);
   if (b.min_bet !== a.min_bet || b.max_bet !== a.max_bet) parts.push(`bets ${a.min_bet}–${a.max_bet} VC`);
-  if (b.maintenance_msg !== a.maintenance_msg && a.maintenance_msg) parts.push(`note updated`);
+  if (b.maintenance_msg !== a.maintenance_msg && a.maintenance_msg) parts.push('note updated');
   return parts.length ? parts.join(' · ') : 'Saved config';
 }
 
@@ -221,7 +333,7 @@ async function loadAudit() {
   }
 }
 
-async function loadAll() {
+async function loadAll(options = {}) {
   try {
     const res = await fetch('/api/admin/games', { credentials: 'include', cache: 'no-store' });
     if (res.status === 401 || res.status === 403) {
@@ -237,6 +349,7 @@ async function loadAll() {
     kpisEl.hidden = false;
     gamesSectionEl.hidden = false;
     games = Array.isArray(data.games) ? data.games : [];
+    adminPermissions = data.permissions && typeof data.permissions === 'object' ? data.permissions : null;
     storageModeEl.textContent = data.storageMode === 'postgres'
       ? 'Storage: PostgreSQL (Persistent)'
       : 'Storage: Live Session Memory';
@@ -244,9 +357,9 @@ async function loadAll() {
     updateKpis();
     renderTable();
     if (selectedId && games.some((g) => g.game_id === selectedId)) {
-      selectGame(selectedId);
+      selectGame(selectedId, { keepFeedback: Boolean(options.keepFeedback) });
     } else if (!selectedId && games.length > 0) {
-      selectGame(games[0].game_id);
+      selectGame(games[0].game_id, { keepFeedback: Boolean(options.keepFeedback) });
     }
     await loadAudit();
   } catch {
@@ -274,9 +387,83 @@ function renderSimulation(data) {
   simOut.hidden = false;
 }
 
-document.getElementById('btn-refresh').addEventListener('click', loadAll);
+function readValidatedRtpBps() {
+  const raw = Math.round(Number(rtpInput.value));
+  if (!Number.isSafeInteger(raw) || raw < MIN_RTP_BPS || raw > MAX_RTP_BPS) {
+    return null;
+  }
+  return raw;
+}
+
+async function saveConfigPayload(payload, successLabel) {
+  if (!selectedId) return;
+  const res = await fetch(`/api/admin/games/${encodeURIComponent(selectedId)}`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = `Save failed: ${data.error || res.status}`;
+    statusEl.textContent = msg;
+    setConsoleFeedback(msg, true);
+    return;
+  }
+  statusEl.textContent = successLabel;
+  setConsoleFeedback(successLabel, false);
+  await loadAll({ keepFeedback: true });
+}
+
+document.getElementById('btn-refresh').addEventListener('click', () => loadAll());
 searchInput.addEventListener('input', renderTable);
-rtpInput.addEventListener('input', updateRtpPreview);
+
+rtpInput.addEventListener('input', () => {
+  syncRtpControls(rtpInput.value, 'bps');
+});
+
+rtpPctInput.addEventListener('input', () => {
+  const pct = Number(rtpPctInput.value);
+  if (Number.isFinite(pct)) {
+    syncRtpControls(Math.round(pct * 100), 'pct');
+  }
+});
+
+rtpPctInput.addEventListener('blur', () => {
+  const pct = Number(rtpPctInput.value);
+  const clamped = clampRtpBps(Number.isFinite(pct) ? Math.round(pct * 100) : MIN_RTP_BPS);
+  if (clamped !== null) syncRtpControls(clamped, 'blur');
+});
+
+rtpSlider.addEventListener('input', () => {
+  syncRtpControls(rtpSlider.value, 'slider');
+});
+
+for (const btn of document.querySelectorAll('.rtp-preset-btn[data-rtp-bps]')) {
+  btn.addEventListener('click', () => {
+    syncRtpControls(Number(btn.dataset.rtpBps), 'preset');
+  });
+}
+
+defaultRtpBtn.addEventListener('click', () => {
+  const def = Number(defaultRtpBtn.dataset.defaultBps);
+  if (Number.isFinite(def)) {
+    syncRtpControls(def, 'preset');
+  }
+});
+
+applyRtpBtn.addEventListener('click', async () => {
+  if (!selectedId) return;
+  const rtpBps = readValidatedRtpBps();
+  if (rtpBps === null) {
+    setConsoleFeedback('RTP must be between 75.00% (7500 bps) and 99.50% (9950 bps).', true);
+    return;
+  }
+  await saveConfigPayload(
+    { rtp_bps: rtpBps },
+    `Live RTP set to ${(rtpBps / 100).toFixed(2)}% (${rtpBps} bps) for ${selectedId}.`
+  );
+});
 
 for (const chip of document.querySelectorAll('.admin-chip')) {
   chip.addEventListener('click', () => {
@@ -290,25 +477,26 @@ for (const chip of document.querySelectorAll('.admin-chip')) {
 
 document.getElementById('btn-save').addEventListener('click', async () => {
   if (!selectedId) return;
+  const rtpBps = readValidatedRtpBps();
+  if (rtpBps === null) {
+    setConsoleFeedback('RTP must be between 75.00% (7500 bps) and 99.50% (9950 bps).', true);
+    return;
+  }
+  const canRtp = adminPermissions ? Boolean(adminPermissions['games:rtp']) : true;
   const payload = {
     enabled: document.getElementById('cfg-enabled').value === 'true',
     demo_only: document.getElementById('cfg-demo').value === 'true',
-    rtp_bps: Number(document.getElementById('cfg-rtp').value),
     min_bet: Number(document.getElementById('cfg-min').value),
     max_bet: Number(document.getElementById('cfg-max').value),
     maintenance_msg: document.getElementById('cfg-msg').value.trim() || null
   };
-  const res = await fetch(`/api/admin/games/${encodeURIComponent(selectedId)}`, {
-    method: 'PATCH',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  const data = await res.json().catch(() => ({}));
-  statusEl.textContent = res.ok
-    ? `Saved live configuration for ${selectedId}.`
-    : `Save failed: ${data.error || res.status}`;
-  if (res.ok) await loadAll();
+  if (canRtp) {
+    payload.rtp_bps = rtpBps;
+  }
+  await saveConfigPayload(
+    payload,
+    `Saved live configuration for ${selectedId} (RTP ${(rtpBps / 100).toFixed(2)}%).`
+  );
 });
 
 document.getElementById('btn-reset').addEventListener('click', async () => {
@@ -318,24 +506,32 @@ document.getElementById('btn-reset').addEventListener('click', async () => {
     credentials: 'include'
   });
   const data = await res.json().catch(() => ({}));
-  statusEl.textContent = res.ok
+  const msg = res.ok
     ? `Reset ${selectedId} to catalog defaults.`
     : `Reset failed: ${data.error || res.status}`;
-  if (res.ok) await loadAll();
+  statusEl.textContent = msg;
+  setConsoleFeedback(msg, !res.ok);
+  if (res.ok) await loadAll({ keepFeedback: true });
 });
 
 document.getElementById('btn-sim').addEventListener('click', async () => {
   if (!selectedId) return;
-  const rtp_bps = Number(document.getElementById('cfg-rtp').value);
+  const rtpBps = readValidatedRtpBps();
+  if (rtpBps === null) {
+    setConsoleFeedback('Enter a valid RTP (75.00%–99.50%) before simulating.', true);
+    return;
+  }
   const res = await fetch(`/api/admin/games/${encodeURIComponent(selectedId)}/simulate`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ rounds: 10000, rtp_bps })
+    body: JSON.stringify({ rounds: 10000, rtp_bps: rtpBps })
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    statusEl.textContent = `Simulation failed: ${data.error || res.status}`;
+    const msg = `Simulation failed: ${data.error || res.status}`;
+    statusEl.textContent = msg;
+    setConsoleFeedback(msg, true);
     return;
   }
   renderSimulation(data);

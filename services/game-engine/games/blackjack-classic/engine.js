@@ -122,7 +122,31 @@ export function sanitizeHandView(hand) {
   };
 }
 
-function resolveDealerAndSettle(hand) {
+export const DEFAULT_RTP_BPS = 9850;
+export const MIN_RTP_BPS = 7500;
+export const MAX_RTP_BPS = 9950;
+const PUSH_CONTRIBUTION_BPS = 850;
+
+export function normalizeRtpBps(rawRtpBps) {
+  if (rawRtpBps === undefined || rawRtpBps === null || rawRtpBps === '') return null;
+  const n = Number(rawRtpBps);
+  if (!Number.isFinite(n)) return null;
+  return Math.max(MIN_RTP_BPS, Math.min(MAX_RTP_BPS, Math.round(n)));
+}
+
+function scaleBlackjackPayout(basePayout, bet, outcome, rtpBps, rng = (n) => randomInt(n)) {
+  if (rtpBps == null || rtpBps === DEFAULT_RTP_BPS || basePayout <= 0 || outcome === 'push') {
+    return basePayout;
+  }
+  const winScale = (rtpBps - PUSH_CONTRIBUTION_BPS) / (DEFAULT_RTP_BPS - PUSH_CONTRIBUTION_BPS);
+  const exact = basePayout * winScale;
+  const floorPayout = Math.floor(exact);
+  const fracBps = Math.round((exact - floorPayout) * 10000);
+  const rolled = floorPayout + (fracBps > 0 && rng(10000) < fracBps ? 1 : 0);
+  return Math.max(bet + 1, rolled);
+}
+
+function resolveDealerAndSettle(hand, rng = (n) => randomInt(n)) {
   while (evaluateHand(hand.dealerHand).total < DEALER_STAND_VALUE) {
     const nextCard = hand.deck.pop();
     if (!nextCard) break;
@@ -136,12 +160,12 @@ function resolveDealerAndSettle(hand) {
 
   if (dealerEval.isBust) {
     hand.outcome = 'dealer_bust';
-    hand.multiplier = 2;
-    hand.payout = hand.bet * 2;
+    hand.payout = scaleBlackjackPayout(hand.bet * 2, hand.bet, hand.outcome, hand.rtpBps, rng);
+    hand.multiplier = Number((hand.payout / hand.bet).toFixed(2));
   } else if (playerEval.total > dealerEval.total) {
     hand.outcome = 'win';
-    hand.multiplier = 2;
-    hand.payout = hand.bet * 2;
+    hand.payout = scaleBlackjackPayout(hand.bet * 2, hand.bet, hand.outcome, hand.rtpBps, rng);
+    hand.multiplier = Number((hand.payout / hand.bet).toFixed(2));
   } else if (playerEval.total === dealerEval.total) {
     hand.outcome = 'push';
     hand.multiplier = 1;
@@ -158,13 +182,15 @@ function resolveDealerAndSettle(hand) {
  * Starts a new authoritative Blackjack hand from a CSPRNG-shuffled deck.
  * Returns `{ hand, view }` where `hand` is kept server-side and `view` is sent to the client.
  */
-export function startHand(bet, options = {}) {
+export function startHand(bet, options = {}, config = {}) {
   if (!validateBet(bet)) {
     throw new Error('INVALID_BET');
   }
+  const rng = options.rng ?? ((n) => randomInt(n));
+  const targetRtpBps = normalizeRtpBps(config?.rtpBps ?? options?.rtpBps);
   const deck = Array.isArray(options.deck)
     ? options.deck.map((c) => ({ ...c }))
-    : createShuffledDeck(options.rng);
+    : createShuffledDeck(rng);
 
   const playerHand = [deck.pop(), deck.pop()];
   const dealerHand = [deck.pop(), deck.pop()];
@@ -175,6 +201,7 @@ export function startHand(bet, options = {}) {
     bet,
     initialBet: bet,
     doubled: false,
+    rtpBps: targetRtpBps,
     deck,
     playerHand,
     dealerHand,
@@ -197,8 +224,9 @@ export function startHand(bet, options = {}) {
       hand.payout = bet;
     } else if (playerEval.isBlackjack) {
       hand.outcome = 'blackjack';
-      hand.multiplier = NATURAL_BLACKJACK_MULTIPLIER;
-      hand.payout = Math.floor(bet * NATURAL_BLACKJACK_MULTIPLIER);
+      const basePayout = Math.floor(bet * NATURAL_BLACKJACK_MULTIPLIER);
+      hand.payout = scaleBlackjackPayout(basePayout, bet, hand.outcome, hand.rtpBps, rng);
+      hand.multiplier = Number((hand.payout / bet).toFixed(2));
     } else {
       hand.outcome = 'dealer_blackjack';
       hand.multiplier = 0;
@@ -275,8 +303,8 @@ export function applyHandAction(existingHand, action) {
 /**
  * Registry-compatible single-call `deal` action (redacts hole card while open).
  */
-export function deal(bet, options = {}) {
-  return startHand(bet, options).view;
+export function deal(bet, options = {}, config = {}) {
+  return startHand(bet, options, config).view;
 }
 
 /**

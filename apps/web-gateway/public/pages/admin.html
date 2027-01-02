@@ -97,6 +97,57 @@
         <a id="btn-open-game" href="/lobby" class="btn btn-secondary btn-sm">Open Game</a>
       </div>
 
+      <div class="rtp-studio" id="rtp-studio">
+        <div class="rtp-studio-head">
+          <div>
+            <h3 class="rtp-studio-title">Target Return to Player (RTP)</h3>
+            <p id="cfg-rtp-preview" class="rtp-studio-metrics">RTP 96.00% · House Edge 4.00%</p>
+          </div>
+          <span id="cfg-rtp-perm-note" class="admin-hint" hidden></span>
+        </div>
+
+        <div class="rtp-controls-row">
+          <div class="rtp-slider-wrap">
+            <input type="range" id="cfg-rtp-slider" min="7500" max="9950" step="10" aria-label="Target RTP slider" />
+            <div class="rtp-slider-scale" aria-hidden="true">
+              <span>75.0%</span>
+              <span>88.0%</span>
+              <span>95.0%</span>
+              <span>99.5%</span>
+            </div>
+          </div>
+
+          <label class="rtp-num-box">
+            <span>RTP (%)</span>
+            <div class="rtp-num-input-wrap">
+              <input type="number" id="cfg-rtp-pct" min="75" max="99.5" step="0.05" />
+              <span class="rtp-unit">%</span>
+            </div>
+          </label>
+
+          <label class="rtp-num-box">
+            <span>Basis Points</span>
+            <div class="rtp-num-input-wrap">
+              <input type="number" id="cfg-rtp" min="7500" max="9950" step="1" />
+              <span class="rtp-unit">bps</span>
+            </div>
+          </label>
+
+          <button type="button" id="btn-apply-rtp" class="btn-rtp-apply">Apply RTP</button>
+        </div>
+
+        <div class="rtp-presets" role="group" aria-label="Quick RTP presets">
+          <span class="rtp-presets-label">Presets:</span>
+          <button type="button" class="rtp-preset-btn" data-rtp-bps="8800">88.0%</button>
+          <button type="button" class="rtp-preset-btn" data-rtp-bps="9200">92.0%</button>
+          <button type="button" class="rtp-preset-btn" data-rtp-bps="9500">95.0%</button>
+          <button type="button" class="rtp-preset-btn" data-rtp-bps="9600">96.0%</button>
+          <button type="button" class="rtp-preset-btn" data-rtp-bps="9800">98.0%</button>
+          <button type="button" class="rtp-preset-btn" data-rtp-bps="9900">99.0%</button>
+          <button type="button" class="rtp-preset-btn is-default-btn" id="btn-rtp-default">Catalog Default</button>
+        </div>
+      </div>
+
       <div class="console-grid">
         <label class="admin-field">
           <span>Power Switch</span>
@@ -113,11 +164,6 @@
           </select>
         </label>
         <label class="admin-field">
-          <span>Target RTP (bps · 7500–9950)</span>
-          <input type="number" id="cfg-rtp" min="7500" max="9950" step="10" />
-          <small id="cfg-rtp-preview" class="admin-hint"></small>
-        </label>
-        <label class="admin-field">
           <span>Min Bet (VC)</span>
           <input type="number" id="cfg-min" min="1" step="1" />
         </label>
@@ -132,9 +178,10 @@
       </div>
 
       <div class="actions">
-        <button class="btn btn-save" id="btn-save" type="button">Save Changes</button>
+        <button class="btn btn-save" id="btn-save" type="button">Save All Changes</button>
         <button class="btn btn-primary" id="btn-sim" type="button">Simulate 10,000 Rounds</button>
         <button class="btn btn-secondary" id="btn-reset" type="button">Reset Defaults</button>
+        <span id="console-feedback" class="console-feedback" role="status" aria-live="polite" hidden></span>
       </div>
 
       <div id="sim-output" class="sim-panel" hidden></div>

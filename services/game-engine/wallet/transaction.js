@@ -35,7 +35,8 @@ export async function executeAction(pool, request) {
   const parsed = resolved.parseOptions(payload);
   if (!parsed.ok) reject(parsed.error);
   const options = parsed.options;
-  const rtpBps = await loadRtpBps(pool, gameId);
+  const dbRtpBps = await loadRtpBps(pool, gameId);
+  const rtpBps = dbRtpBps ?? (Number.isSafeInteger(payload?.rtpBps) ? payload.rtpBps : undefined);
 
   // Hash covers every player choice (bet, plus target/direction for dice) so a replayed key with a different choice conflicts.
   const requestHash = createHash('sha256')

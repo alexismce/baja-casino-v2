@@ -14,6 +14,17 @@ function readJsonSafe(filePath) {
   }
 }
 
+export const DEFAULT_GAME_RTP_BPS = Object.freeze({
+  'sun-stone': 9600,
+  'vault-777': 9550,
+  'phantom-touchman': 9550,
+  'dice-classic': 9800,
+  'blackjack-classic': 9850,
+  'roulette-european': 9730,
+  'baccarat-lounge': 9890,
+  'video-poker-jacks': 9950
+});
+
 export function loadCatalogDefaults(catalogFile = path.resolve(process.cwd(), 'games/catalog.json')) {
   const gamesDir = path.dirname(catalogFile);
   const catalog = readJsonSafe(catalogFile);
@@ -34,9 +45,12 @@ export function loadCatalogDefaults(catalogFile = path.resolve(process.cwd(), 'g
       : [10, 25, 50, 100, 250, 500];
     const minBet = Number.isSafeInteger(econ.minBet) && econ.minBet > 0 ? econ.minBet : Math.min(...availableBets);
     const maxBet = Number.isSafeInteger(econ.maxBet) && econ.maxBet >= minBet ? econ.maxBet : Math.max(...availableBets);
+    const fallbackRtpBps = Object.prototype.hasOwnProperty.call(DEFAULT_GAME_RTP_BPS, id)
+      ? DEFAULT_GAME_RTP_BPS[id]
+      : 9600;
     const rtpBps = Number.isSafeInteger(econ.rtpBps) && econ.rtpBps >= MIN_RTP_BPS && econ.rtpBps <= MAX_RTP_BPS
       ? econ.rtpBps
-      : 9600;
+      : fallbackRtpBps;
 
     defaults.set(id, {
       game_id: id,
@@ -46,6 +60,7 @@ export function loadCatalogDefaults(catalogFile = path.resolve(process.cwd(), 'g
       enabled: manifest.enabled !== false,
       demo_only: !isAuthoritativeRegistered ? true : manifest.mode !== 'authoritative',
       rtp_bps: rtpBps,
+      default_rtp_bps: rtpBps,
       house_edge_bps: 10000 - rtpBps,
       min_bet: minBet,
       max_bet: maxBet,

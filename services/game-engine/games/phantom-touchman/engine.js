@@ -112,13 +112,25 @@ export function evaluateRow(rowSymbols) {
   return { symbol: target, count, multiplier: mult };
 }
 
+export const DEFAULT_RTP_BPS = 9550;
+export const MIN_RTP_BPS = 7500;
+export const MAX_RTP_BPS = 9950;
+
+export function normalizeRtpBps(rawRtpBps) {
+  if (rawRtpBps === undefined || rawRtpBps === null || rawRtpBps === '') return DEFAULT_RTP_BPS;
+  const n = Number(rawRtpBps);
+  if (!Number.isFinite(n)) return DEFAULT_RTP_BPS;
+  return Math.max(MIN_RTP_BPS, Math.min(MAX_RTP_BPS, Math.round(n)));
+}
+
 /**
  * Execute one authoritative 3x5 horizontal row-spin for Phantom Touchman.
  * `options.rng` exists for deterministic tests only; engine never forwards client rng.
  */
-export function spin(bet, options = {}) {
+export function spin(bet, options = {}, config = {}) {
   if (!validateBet(bet)) throw new Error('INVALID_BET');
   const rng = options.rng ?? ((n) => randomInt(n));
+  const targetRtpBps = normalizeRtpBps(config?.rtpBps ?? options?.rtpBps);
   const spinsLeftBefore = Number.isSafeInteger(options.hauntSpins) && options.hauntSpins > 0
     ? Math.min(options.hauntSpins, 20)
     : 0;
@@ -168,7 +180,29 @@ export function spin(bet, options = {}) {
     }
   }
 
-  const payout = Math.floor(bet * totalMult);
+  const basePayout = Math.floor(bet * totalMult);
+  let payout = basePayout;
+
+  if (targetRtpBps !== DEFAULT_RTP_BPS && basePayout > 0) {
+    const ratio = targetRtpBps / DEFAULT_RTP_BPS;
+    const exact = basePayout * ratio;
+    const floorPayout = Math.floor(exact);
+    const fracBps = Math.round((exact - floorPayout) * 10000);
+    payout = floorPayout + (fracBps > 0 && rng(10000) < fracBps ? 1 : 0);
+
+    const rowScale = payout / basePayout;
+    for (const rw of rowWins) {
+      rw.payout = Math.max(0, Math.round(rw.payout * rowScale));
+      rw.multiplier = Number((rw.payout / bet).toFixed(2));
+    }
+    const rowSum = rowWins.reduce((acc, rw) => acc + rw.payout, 0);
+    const diff = payout - rowSum;
+    if (diff !== 0 && rowWins.length > 0) {
+      rowWins[0].payout = Math.max(0, rowWins[0].payout + diff);
+      rowWins[0].multiplier = Number((rowWins[0].payout / bet).toFixed(2));
+    }
+    totalMult = Number((payout / bet).toFixed(2));
+  }
 
   const triggered = scatterCount >= HAUNT_TRIGGER_SCATTERS;
   let nextSpins = spinsLeftBefore > 0 ? spinsLeftBefore - 1 : 0;
@@ -198,6 +232,7 @@ export function spin(bet, options = {}) {
     scatterCount,
     multiplier: totalMult,
     payout,
+    ...(targetRtpBps !== DEFAULT_RTP_BPS ? { rtpBps: targetRtpBps } : {}),
     state: {
       grid,
       winningRows,

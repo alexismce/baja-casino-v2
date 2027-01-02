@@ -72,12 +72,62 @@ describe('Admin console live game configuration bridge', () => {
     assert.equal(html.includes('<script type="module">'), false, 'admin.html must not contain inline <script>');
     assert.equal(html.includes('/js/admin.js'), true);
     assert.equal(html.includes('/styles/admin.css'), true);
+    assert.equal(html.includes('id="cfg-rtp-slider"'), true);
+    assert.equal(html.includes('id="cfg-rtp-pct"'), true);
+    assert.equal(html.includes('id="cfg-rtp"'), true);
+    assert.equal(html.includes('id="btn-apply-rtp"'), true);
     for (const sink of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write']) {
       assert.equal(js.includes(sink), false, `Forbidden DOM sink in admin.js: ${sink}`);
     }
 
     const router = createAdminGamesRouter({ pgPool: null });
     assert.equal(typeof router, 'function');
+  });
+
+  it('simulates adjusted RTP accurately across sun-stone and blackjack-classic via admin router', async () => {
+    const store = createGameConfigStore({ pgPool: null });
+    const router = createAdminGamesRouter({ pgPool: null, configStore: store });
+
+    const invokeRouter = (method, urlPath, body) =>
+      new Promise((resolve, reject) => {
+        const req = {
+          method,
+          url: urlPath,
+          path: urlPath,
+          originalUrl: urlPath,
+          body,
+          query: {},
+          params: {},
+          headers: {},
+          authUser: { id: 'admin-1', email: 'owner@example.com', role: 'admin', isAdmin: true }
+        };
+        const res = {
+          statusCode: 200,
+          status(code) { this.statusCode = code; return this; },
+          json(payload) { resolve({ status: this.statusCode, body: payload }); }
+        };
+        router(req, res, (err) => (err ? reject(err) : reject(new Error('Route not handled'))));
+      });
+
+    const patchRes = await invokeRouter('PATCH', '/sun-stone', { rtp_bps: 8100 });
+    assert.equal(patchRes.status, 200);
+    assert.equal(patchRes.body.game.rtp_bps, 8100);
+
+    const simSun = await invokeRouter('POST', '/sun-stone/simulate', { bet: 100, rounds: 12000 });
+    assert.equal(simSun.status, 200);
+    assert.equal(simSun.body.targetRtpBps, 8100);
+    assert.ok(
+      simSun.body.observedRtpPct >= 75 && simSun.body.observedRtpPct <= 87,
+      `Expected sun-stone sim RTP near 81%, got ${simSun.body.observedRtpPct}%`
+    );
+
+    const simBj = await invokeRouter('POST', '/blackjack-classic/simulate', { bet: 100, rounds: 4000, rtp_bps: 9000 });
+    assert.equal(simBj.status, 200);
+    assert.equal(simBj.body.action, 'full_hand_basic');
+    assert.ok(
+      simBj.body.observedRtpPct >= 82 && simBj.body.observedRtpPct <= 96,
+      `Expected blackjack-classic sim RTP near 90%, got ${simBj.body.observedRtpPct}%`
+    );
   });
 
   it('fixes Phantom Duchess overlay hidden rule and includes floating & haunted phantoms', () => {

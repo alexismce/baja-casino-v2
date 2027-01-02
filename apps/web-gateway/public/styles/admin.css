@@ -296,6 +296,210 @@
   color: #6ee7b7;
 }
 
+.admin-row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-tune {
+  appearance: none;
+  border: 1px solid rgba(229, 184, 92, 0.45);
+  background: rgba(229, 184, 92, 0.14);
+  color: #fde68a;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-tune:hover {
+  background: rgba(229, 184, 92, 0.25);
+}
+
+.rtp-custom-tag {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.72rem;
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.rtp-studio {
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(9, 14, 24, 0.88);
+  border: 1px solid rgba(229, 184, 92, 0.28);
+  display: grid;
+  gap: 12px;
+}
+
+.rtp-studio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rtp-studio-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.rtp-studio-metrics {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #34d399;
+  font-variant-numeric: tabular-nums;
+}
+
+.rtp-controls-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 132px 138px auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.rtp-slider-wrap {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 2px;
+}
+
+.rtp-slider-wrap input[type="range"] {
+  width: 100%;
+  accent-color: #e5b85c;
+  cursor: pointer;
+  height: 8px;
+}
+
+.rtp-slider-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.rtp-num-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.rtp-num-input-wrap {
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: #0b111d;
+  padding-right: 9px;
+}
+
+.rtp-num-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #f8fafc;
+  padding: 8px 6px 8px 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.rtp-unit {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.btn-rtp-apply {
+  appearance: none;
+  border: 1px solid rgba(229, 184, 92, 0.65);
+  background: rgba(229, 184, 92, 0.22);
+  color: #fef3c7;
+  padding: 9px 15px;
+  border-radius: 9px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-rtp-apply:hover:not(:disabled) {
+  background: rgba(229, 184, 92, 0.34);
+}
+
+.btn-rtp-apply:disabled,
+.rtp-preset-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rtp-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rtp-presets-label {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.rtp-preset-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.rtp-preset-btn:hover:not(:disabled) {
+  border-color: rgba(229, 184, 92, 0.55);
+}
+
+.rtp-preset-btn.is-active {
+  border-color: #e5b85c;
+  background: rgba(229, 184, 92, 0.22);
+  color: #fde68a;
+}
+
+.rtp-preset-btn.is-default-btn {
+  border-style: dashed;
+}
+
+.console-feedback {
+  align-self: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #6ee7b7;
+}
+
+.console-feedback.is-error {
+  color: #fda4af;
+}
+
 .sim-panel {
   margin-top: 16px;
   padding: 16px;
@@ -348,6 +552,15 @@
   .console-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .rtp-controls-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rtp-slider-wrap {
+    grid-column: span 2;
+  }
+  .btn-rtp-apply {
+    grid-column: span 2;
+  }
   .admin-field--wide {
     grid-column: span 2;
   }
@@ -357,9 +570,12 @@
 }
 
 @media (max-width: 600px) {
-  .console-grid {
+  .console-grid,
+  .rtp-controls-row {
     grid-template-columns: 1fr;
   }
+  .rtp-slider-wrap,
+  .btn-rtp-apply,
   .admin-field--wide {
     grid-column: span 1;
   }
