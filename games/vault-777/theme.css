@@ -441,3 +441,21 @@
   .v7-action-group { justify-content: space-between; }
   .v7-spin-btn { width: 100%; }
 }
+
+/* PATCH_VAULT_WIDE_ENHANCE */
+.game-root,
+[class*="vault"] {
+  width: min(96vw, 1520px);
+  max-width: 1520px;
+  margin-inline: auto;
+  padding: clamp(18px, 2.2vw, 30px);
+  box-sizing: border-box;
+}
+
+@media (min-width: 1200px) {
+  [class*="vault"] [class*="reel"],
+  [class*="vault"] [class*="grid"] {
+    min-height: clamp(280px, 36vh, 420px);
+    gap: 18px;
+  }
+}

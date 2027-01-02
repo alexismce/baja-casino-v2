@@ -6,7 +6,7 @@ const NAV_ITEMS = [
   { href: "/lobby?filter=slots", label: "◆ Slot Games", key: "lobby" },
   { href: "/lobby?filter=tables", label: "♠ Board Tables", key: "tables" },
   { href: "/vip", label: "VIP", key: "vip" },
-  { href: "/legal", label: "Legal", key: "legal" }
+  { href: "/legal", label: "Legal", key: "legal" },
 ];
 
 const PROMO_DISMISSED_KEY = "bc_promo_dismissed";
@@ -43,9 +43,12 @@ export function mountPageShell(activeKey = "") {
   nav.className = "nav-links";
   nav.setAttribute("aria-label", "Primary");
 
-  const urlFilter = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
+  const urlFilter = (
+    new URLSearchParams(window.location.search).get("filter") || ""
+  ).toLowerCase();
   const effectiveActive =
-    window.location.pathname === "/lobby" && (urlFilter === "tables" || urlFilter === "mesas")
+    window.location.pathname === "/lobby" &&
+    (urlFilter === "tables" || urlFilter === "mesas")
       ? "tables"
       : window.location.pathname === "/lobby"
         ? "lobby"
@@ -102,7 +105,9 @@ export function mountPageShell(activeKey = "") {
     noticesBtn.textContent = "Notices";
     noticesBtn.setAttribute("aria-label", "Toggle notifications panel");
     noticesBtn.addEventListener("click", () => {
-      const dismissed = document.body.classList.contains("promo-rail-dismissed");
+      const dismissed = document.body.classList.contains(
+        "promo-rail-dismissed",
+      );
       if (dismissed) {
         try {
           localStorage.removeItem(PROMO_DISMISSED_KEY);
@@ -118,7 +123,10 @@ export function mountPageShell(activeKey = "") {
         } catch {}
         document.body.classList.add("promo-rail-dismissed");
       }
-      noticesBtn.setAttribute("aria-pressed", String(!document.body.classList.contains("promo-rail-dismissed")));
+      noticesBtn.setAttribute(
+        "aria-pressed",
+        String(!document.body.classList.contains("promo-rail-dismissed")),
+      );
     });
     right.append(noticesBtn);
   }
@@ -163,7 +171,7 @@ function showVerificationBannerFromUrl() {
     color: "#f8fafc",
     fontSize: "14px",
     border: status === "ok" ? "1px solid #10b981" : "1px solid #f59e0b",
-    boxShadow: "0 12px 30px rgba(0, 0, 0, 0.45)"
+    boxShadow: "0 12px 30px rgba(0, 0, 0, 0.45)",
   });
   toast.textContent =
     status === "ok"
@@ -190,7 +198,8 @@ function renderLoggedOut(container) {
   container.replaceChildren(signIn, join);
 }
 
-const DEFAULT_AVATAR_URL = "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
+const DEFAULT_AVATAR_URL =
+  "/assets/images_webp/lounge_hero_artwork_1796376654223.webp";
 
 function safeAvatarUrl(raw) {
   const val = String(raw || "").trim();
@@ -234,7 +243,10 @@ function renderLoggedIn(container, user, balanceVC) {
   signOutBtn.textContent = "Sign Out";
   signOutBtn.addEventListener("click", async () => {
     try {
-      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+      });
     } finally {
       window.location.reload();
     }
@@ -262,7 +274,9 @@ async function hydrateTopbarAuth(container, knownUser = null) {
 
     let balanceVC = 0;
     try {
-      const walletRes = await fetch("/api/wallet", { credentials: "same-origin" });
+      const walletRes = await fetch("/api/wallet", {
+        credentials: "same-origin",
+      });
       if (walletRes.ok) {
         const wallet = await walletRes.json();
         balanceVC = wallet.balanceVC ?? wallet.balance ?? 0;
@@ -302,7 +316,7 @@ export function openAuthModal(initialMode = "login") {
     alignItems: "center",
     justifyContent: "center",
     zIndex: "9999",
-    padding: "16px"
+    padding: "16px",
   });
 
   const card = document.createElement("div");
@@ -315,7 +329,7 @@ export function openAuthModal(initialMode = "login") {
     padding: "24px",
     boxShadow: "0 20px 50px rgba(0, 0, 0, 0.6)",
     color: "#f8fafc",
-    position: "relative"
+    position: "relative",
   });
 
   const closeBtn = document.createElement("button");
@@ -331,7 +345,7 @@ export function openAuthModal(initialMode = "login") {
     color: "#94a3b8",
     fontSize: "24px",
     lineHeight: "1",
-    cursor: "pointer"
+    cursor: "pointer",
   });
 
   const title = document.createElement("h2");
@@ -357,7 +371,14 @@ export function openAuthModal(initialMode = "login") {
   form.style.flexDirection = "column";
   form.style.gap = "12px";
 
-  function makeField(labelText, type, placeholder, autocomplete, minLength, maxLength) {
+  function makeField(
+    labelText,
+    type,
+    placeholder,
+    autocomplete,
+    minLength,
+    maxLength,
+  ) {
     const wrap = document.createElement("label");
     wrap.style.display = "flex";
     wrap.style.flexDirection = "column";
@@ -379,21 +400,49 @@ export function openAuthModal(initialMode = "login") {
       border: "1px solid #334155",
       background: "#1e293b",
       color: "#f8fafc",
-      fontSize: "14px"
+      fontSize: "14px",
     });
 
     wrap.append(span, input);
     return { wrap, input };
   }
 
-  const userField = makeField("Username", "text", "e.g. solo_baja", "username", 3, 24);
+  const userField = makeField(
+    "Username",
+    "text",
+    "e.g. solo_baja",
+    "username",
+    3,
+    24,
+  );
   userField.input.required = true;
 
-  const displayField = makeField("Display Name", "text", "e.g. Solo", "nickname", 0, 32);
+  const displayField = makeField(
+    "Display Name",
+    "text",
+    "e.g. Solo",
+    "nickname",
+    0,
+    32,
+  );
 
-  const emailField = makeField("Email", "email", "you@example.com", "email", 3, 120);
+  const emailField = makeField(
+    "Email",
+    "email",
+    "you@example.com",
+    "email",
+    3,
+    120,
+  );
 
-  const passField = makeField("Password", "password", "At least 8 characters", "current-password", 8, 128);
+  const passField = makeField(
+    "Password",
+    "password",
+    "At least 8 characters",
+    "current-password",
+    8,
+    128,
+  );
   passField.input.required = true;
 
   // Terms & Conditions + 18+ VC-only checkbox
@@ -405,7 +454,7 @@ export function openAuthModal(initialMode = "login") {
     fontSize: "12px",
     color: "#cbd5e1",
     lineHeight: "1.4",
-    cursor: "pointer"
+    cursor: "pointer",
   });
   const termsCheckbox = document.createElement("input");
   termsCheckbox.type = "checkbox";
@@ -422,19 +471,37 @@ export function openAuthModal(initialMode = "login") {
   termsText.append(termsLink, " (Virtual Credits entertainment only).");
   termsWrap.append(termsCheckbox, termsText);
 
+  const privacyWrap = termsWrap.cloneNode(false);
+  const privacyCheckbox = document.createElement("input");
+  privacyCheckbox.type = "checkbox";
+  privacyCheckbox.id = "bc-privacy-checkbox";
+  privacyCheckbox.style.marginTop = "2px";
+  const privacyText = document.createElement("span");
+  privacyText.append("I accept the Privacy Policy and data processing notice.");
+  privacyWrap.append(privacyCheckbox, privacyText);
+
   const errorEl = document.createElement("p");
   Object.assign(errorEl.style, {
     color: "#f87171",
     fontSize: "13px",
     minHeight: "18px",
-    margin: "0"
+    margin: "0",
   });
 
   const submitBtn = document.createElement("button");
   submitBtn.type = "submit";
   submitBtn.className = "btn btn-primary";
 
-  form.append(userField.wrap, displayField.wrap, emailField.wrap, passField.wrap, termsWrap, errorEl, submitBtn);
+  form.append(
+    userField.wrap,
+    displayField.wrap,
+    emailField.wrap,
+    passField.wrap,
+    termsWrap,
+    privacyWrap,
+    errorEl,
+    submitBtn,
+  );
 
   // Verify email pending view
   const verifyBox = document.createElement("div");
@@ -475,7 +542,14 @@ export function openAuthModal(initialMode = "login") {
   otpMsg.style.fontSize = "14px";
   otpMsg.style.color = "#cbd5e1";
 
-  const otpField = makeField("6-digit verification code", "text", "000000", "one-time-code", 6, 6);
+  const otpField = makeField(
+    "6-digit verification code",
+    "text",
+    "000000",
+    "one-time-code",
+    6,
+    6,
+  );
   otpField.input.inputMode = "numeric";
   otpField.input.pattern = "\\d{6}";
   otpField.input.required = true;
@@ -485,7 +559,7 @@ export function openAuthModal(initialMode = "login") {
     color: "#f87171",
     fontSize: "13px",
     minHeight: "18px",
-    margin: "0"
+    margin: "0",
   });
 
   const otpSubmitBtn = document.createElement("button");
@@ -521,10 +595,17 @@ export function openAuthModal(initialMode = "login") {
     emailField.wrap.style.display = isReg ? "flex" : "none";
     emailField.input.required = isReg;
     termsWrap.style.display = isReg ? "flex" : "none";
+    privacyWrap.style.display = isReg ? "flex" : "none";
+    termsCheckbox.required = isReg;
+    privacyCheckbox.required = isReg;
     passField.input.autocomplete = isReg ? "new-password" : "current-password";
     submitBtn.textContent = isReg ? "Create Account" : "Sign In";
-    tabLogin.className = isReg ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm";
-    tabRegister.className = isReg ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+    tabLogin.className = isReg
+      ? "btn btn-secondary btn-sm"
+      : "btn btn-primary btn-sm";
+    tabRegister.className = isReg
+      ? "btn btn-primary btn-sm"
+      : "btn btn-secondary btn-sm";
     errorEl.textContent = "";
   }
 
@@ -576,7 +657,7 @@ export function openAuthModal(initialMode = "login") {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ email: pendingEmail })
+        body: JSON.stringify({ email: pendingEmail }),
       });
       verifyStatus.textContent = res.ok
         ? "Confirmation email sent. Check your inbox or spam folder."
@@ -597,11 +678,15 @@ export function openAuthModal(initialMode = "login") {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ userId: pendingUserId, code: otpField.input.value.trim() })
+        body: JSON.stringify({
+          userId: pendingUserId,
+          code: otpField.input.value.trim(),
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        otpError.textContent = data.message || data.error || "Invalid or expired code.";
+        otpError.textContent =
+          data.message || data.error || "Invalid or expired code.";
         return;
       }
       closeModal();
@@ -626,17 +711,51 @@ export function openAuthModal(initialMode = "login") {
     const password = passField.input.value;
     const displayName = displayField.input.value.trim();
     const email = emailField.input.value.trim();
+    const dateOfBirth = document.getElementById("bc-dob-input")?.value || "";
+    const countryCode =
+      document.getElementById("bc-country-select")?.value || "MX";
+    const stateSelect = document.getElementById("bc-state-select")?.value || "";
+    const stateOther = document.getElementById("bc-state-other")?.value || "";
+    const stateCode = countryCode === "OTHER" ? stateOther : stateSelect;
+    const city = document.getElementById("bc-city-input")?.value || "";
+    const phone = document.getElementById("bc-phone-input")?.value || "";
+    const whatsapp =
+      document.getElementById("bc-whatsapp-input")?.value || phone;
+    const promoCode = document.getElementById("bc-promo-input")?.value || "";
 
     if (mode === "register" && !termsCheckbox.checked) {
-      errorEl.textContent = "Please confirm you are 18+ and accept the Terms & Conditions.";
+      errorEl.textContent =
+        "Please confirm you are 18+ and accept the Terms & Conditions.";
+      return;
+    }
+    if (mode === "register" && !privacyCheckbox.checked) {
+      errorEl.textContent =
+        "Please accept the Privacy Policy and data processing notice.";
       return;
     }
 
     submitBtn.disabled = true;
-    const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const endpoint =
+      mode === "register" ? "/api/auth/register" : "/api/auth/login";
     const body =
       mode === "register"
-        ? { username, password, displayName, email, acceptedTerms: true }
+        ? {
+            username,
+            password,
+            displayName,
+            email,
+            dateOfBirth,
+            countryCode,
+            stateCode,
+            city,
+            phone,
+            whatsapp,
+            promoCode,
+            acceptedTerms: termsCheckbox.checked,
+            termsVersion: "mx-vc-2027-01-01",
+            acceptedPrivacy: privacyCheckbox.checked,
+            privacyVersion: "mx-privacy-2027-01-01",
+          }
         : { username, password };
 
     try {
@@ -644,11 +763,12 @@ export function openAuthModal(initialMode = "login") {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        errorEl.textContent = data.message || data.error || "Authentication failed.";
+        errorEl.textContent =
+          data.message || data.error || "Authentication failed.";
         return;
       }
 
@@ -701,7 +821,10 @@ function readHiddenPromoCards() {
 
 function saveHiddenPromoCards(hiddenSet) {
   try {
-    localStorage.setItem(PROMO_HIDDEN_CARDS_KEY, JSON.stringify([...hiddenSet]));
+    localStorage.setItem(
+      PROMO_HIDDEN_CARDS_KEY,
+      JSON.stringify([...hiddenSet]),
+    );
   } catch {}
 }
 
@@ -722,7 +845,8 @@ function setPromoRailDismissed(dismissed) {
 
 function mountDesktopPromoRail(activeKey = "", { force = false } = {}) {
   if (activeKey === "home") return;
-  if (window.matchMedia && !window.matchMedia("(min-width: 1320px)").matches) return;
+  if (window.matchMedia && !window.matchMedia("(min-width: 1320px)").matches)
+    return;
   if (document.getElementById("desktop-promo-rail")) return;
 
   let persistedDismissed = false;
@@ -735,12 +859,14 @@ function mountDesktopPromoRail(activeKey = "", { force = false } = {}) {
     {
       id: "spotlight",
       title: "Featured Spotlight",
-      body: activeKey === "tables"
-        ? "Play Blackjack Classic in VC Mode with instant demo hands."
-        : "Spin Tenochtitlan: Sun Stone in VC Mode with instant demo rounds.",
-      href: activeKey === "tables" ? "/lobby?filter=tables" : "/lobby?filter=slots",
+      body:
+        activeKey === "tables"
+          ? "Play Blackjack Classic in VC Mode with instant demo hands."
+          : "Spin Tenochtitlan: Sun Stone in VC Mode with instant demo rounds.",
+      href:
+        activeKey === "tables" ? "/lobby?filter=tables" : "/lobby?filter=slots",
       cta: activeKey === "tables" ? "Open Tables" : "Play Slot Games",
-      primary: true
+      primary: true,
     },
     {
       id: "vip-notice",
@@ -748,8 +874,8 @@ function mountDesktopPromoRail(activeKey = "", { force = false } = {}) {
       body: "Track your tier, customize your avatar, and manage profile details anytime. Virtual Credits only · 18+.",
       href: "/vip",
       cta: "View VIP Perks",
-      primary: false
-    }
+      primary: false,
+    },
   ].filter((n) => !hiddenCards.has(n.id));
 
   if (!force && (persistedDismissed || notices.length === 0)) {
@@ -807,7 +933,9 @@ function mountDesktopPromoRail(activeKey = "", { force = false } = {}) {
 
     const link = document.createElement("a");
     link.href = notice.href;
-    link.className = notice.primary ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+    link.className = notice.primary
+      ? "btn btn-primary btn-sm"
+      : "btn btn-secondary btn-sm";
     link.textContent = notice.cta;
 
     card.append(closeBtn, heading, body, link);
@@ -818,8 +946,11 @@ function mountDesktopPromoRail(activeKey = "", { force = false } = {}) {
 }
 
 function applyFilterInPlace(target) {
-  const normalized = (target === "mesas" || target === "tables") ? "tables" : target;
-  const chip = document.querySelector(`.filter-chip[data-filter="${normalized}"]`);
+  const normalized =
+    target === "mesas" || target === "tables" ? "tables" : target;
+  const chip = document.querySelector(
+    `.filter-chip[data-filter="${normalized}"]`,
+  );
   if (chip) {
     chip.click();
     return true;
@@ -833,7 +964,7 @@ function applyFilterInPlace(target) {
           ? "instant & arcade"
           : "all games";
   const btn = Array.from(document.querySelectorAll("button")).find(
-    (b) => b.textContent.trim().toLowerCase() === labelMatch
+    (b) => b.textContent.trim().toLowerCase() === labelMatch,
   );
   if (btn) {
     btn.click();
@@ -852,33 +983,56 @@ function interceptFilterNav() {
     const href = link.getAttribute("href") || "";
     if (!href.includes("/lobby?filter=") && href !== "/tables") return;
 
-    const target = href === "/tables"
-      ? "tables"
-      : (new URL(link.href, window.location.origin).searchParams.get("filter") || "").toLowerCase();
+    const target =
+      href === "/tables"
+        ? "tables"
+        : (
+            new URL(link.href, window.location.origin).searchParams.get(
+              "filter",
+            ) || ""
+          ).toLowerCase();
 
     if (!target) return;
 
     const onFilterablePage =
-      window.location.pathname === "/lobby" || window.location.pathname === "/catalog";
+      window.location.pathname === "/lobby" ||
+      window.location.pathname === "/catalog";
     if (onFilterablePage && applyFilterInPlace(target)) {
       e.preventDefault();
       const nextUrl = `${window.location.pathname}?filter=${target}`;
       window.history.replaceState(null, "", nextUrl);
       document.querySelectorAll(".nav-link").forEach((el) => {
-        const key = el.textContent.includes("Board Tables") ? "tables" : el.textContent.includes("Slot Games") ? "lobby" : "";
-        if (key) el.classList.toggle("active", key === (target === "tables" ? "tables" : "lobby"));
+        const key = el.textContent.includes("Board Tables")
+          ? "tables"
+          : el.textContent.includes("Slot Games")
+            ? "lobby"
+            : "";
+        if (key)
+          el.classList.toggle(
+            "active",
+            key === (target === "tables" ? "tables" : "lobby"),
+          );
       });
     }
   });
 }
 
 export function applyUrlFilter() {
-  const f = (new URLSearchParams(window.location.search).get("filter") || "").toLowerCase();
+  const f = (
+    new URLSearchParams(window.location.search).get("filter") || ""
+  ).toLowerCase();
   if (!f) return;
-  const target = (f === "mesas" || f === "tables") ? "tables" : (f === "slots" || f === "demo" || f === "instant") ? f : "all";
+  const target =
+    f === "mesas" || f === "tables"
+      ? "tables"
+      : f === "slots" || f === "demo" || f === "instant"
+        ? f
+        : "all";
   let attempts = 0;
   const trySelect = () => {
-    const chip = document.querySelector(`.filter-chip[data-filter="${target}"]`);
+    const chip = document.querySelector(
+      `.filter-chip[data-filter="${target}"]`,
+    );
     if (chip) {
       if (!chip.classList.contains("is-active")) chip.click();
       return;
@@ -888,6 +1042,8 @@ export function applyUrlFilter() {
   if (document.readyState === "complete") {
     setTimeout(trySelect, 150);
   } else {
-    window.addEventListener("load", () => setTimeout(trySelect, 150), { once: true });
+    window.addEventListener("load", () => setTimeout(trySelect, 150), {
+      once: true,
+    });
   }
 }

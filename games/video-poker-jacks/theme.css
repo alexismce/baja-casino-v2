@@ -636,3 +636,13 @@
     transition: none !important;
   }
 }
+
+/* PATCH_JOB_TABLE_BG */
+.game-root,
+[class*="jacks"],
+[class*="poker"] {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(22, 101, 52, 0.42) 0%, rgba(10, 46, 26, 0.72) 55%, rgba(6, 12, 10, 0.96) 100%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.65), 0 18px 42px rgba(0, 0, 0, 0.55);
+  border-color: rgba(212, 175, 55, 0.35);
+}

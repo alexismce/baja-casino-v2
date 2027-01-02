@@ -1,6 +1,7 @@
 import pg from "pg";
 import { randomUUID, createHash } from "node:crypto";
 import { createProfileAuthRouter } from "./routes/profile-auth.js";
+import { createComplianceRouter } from "./routes/compliance.js";
 import { createVipRouter } from "./routes/vip.js";
 import express from "express";
 import path from "node:path";
@@ -10,20 +11,27 @@ import { Server } from "socket.io";
 import { createClient } from "redis";
 import { createAdminGamesRouter } from "./routes/adminGames.js";
 import { createGameConfigStore } from "./lib/gameConfigStore.js";
-import { attachAccess } from "./lib/rbac.js";
+import { adminMfaSatisfied, attachAccess } from "./lib/rbac.js";
 import { createAdminUsersRouter } from "./routes/adminUsers.js";
+import { assertProductionConfig } from "./lib/productionConfig.js";
 import { callEngine } from "./engine-client.js";
 import { createRateLimit } from "./middleware/rate-limit.js";
 import { saveLoungeMessage } from "./lib/socialRedis.js";
-import { spin as sunStoneSpin, validateBet as validateSunStoneBet } from "../../services/game-engine/games/sun-stone/engine.js";
+import {
+  spin as sunStoneSpin,
+  validateBet as validateSunStoneBet,
+} from "../../services/game-engine/games/sun-stone/engine.js";
 
-import { resolveGameAction } from '../../services/game-engine/games/registry.js';
+import { resolveGameAction } from "../../services/game-engine/games/registry.js";
 import {
   startHand as startBlackjackHand,
   applyHandAction as applyBlackjackHandAction,
   validateBet as validateBlackjackBet,
-  parseOptions as parseBlackjackOptions
-} from '../../services/game-engine/games/blackjack-classic/engine.js';
+  parseOptions as parseBlackjackOptions,
+} from "../../services/game-engine/games/blackjack-classic/engine.js";
+
+assertProductionConfig(process.env);
+
 const app = express();
 const httpServer = createServer(app);
 
@@ -43,10 +51,16 @@ function isAllowedOriginValue(originHeader, hostHeader) {
   if (!hostHeader) return false;
   try {
     const parsedOrigin = new URL(cleanOrigin);
-    if (parsedOrigin.protocol !== "http:" && parsedOrigin.protocol !== "https:") {
+    if (
+      parsedOrigin.protocol !== "http:" &&
+      parsedOrigin.protocol !== "https:"
+    ) {
       return false;
     }
-    return parsedOrigin.host.toLowerCase() === String(hostHeader).split(",")[0].trim().toLowerCase();
+    return (
+      parsedOrigin.host.toLowerCase() ===
+      String(hostHeader).split(",")[0].trim().toLowerCase()
+    );
   } catch {
     return false;
   }
@@ -163,11 +177,17 @@ if (process.env.REDIS_URL) {
     await realRedis.connect();
     redis = realRedis;
   } catch (err) {
+    if (process.env.NODE_ENV === "production") throw err;
     console.warn("Redis unavailable — using in-memory stub:", err.message);
     redis = createInMemoryRedis();
   }
 } else {
-  console.warn("REDIS_URL not set — using in-memory stub (data resets on restart)");
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("REDIS_URL is required in production");
+  }
+  console.warn(
+    "REDIS_URL not set — using in-memory stub (data resets on restart)",
+  );
   redis = createInMemoryRedis();
 }
 
@@ -248,7 +268,9 @@ app.get("/games/:gameId/manifest.json", authenticate, async (req, res) => {
     const manifest = JSON.parse(raw);
     const cfg = await gameConfigStore.get(gameId);
     res.setHeader("Cache-Control", "no-store");
-    return res.json(cfg ? gameConfigStore.applyToManifest(manifest, cfg) : manifest);
+    return res.json(
+      cfg ? gameConfigStore.applyToManifest(manifest, cfg) : manifest,
+    );
   } catch {
     return res.status(404).json({ error: "GAME_NOT_FOUND" });
   }
@@ -260,14 +282,21 @@ app.use(
   express.static("games", {
     dotfiles: "ignore",
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith(".json") || filePath.endsWith(".js") || filePath.endsWith(".css")) {
+      if (
+        filePath.endsWith(".json") ||
+        filePath.endsWith(".js") ||
+        filePath.endsWith(".css")
+      ) {
         res.setHeader("Cache-Control", "no-store");
       }
     },
   }),
 );
-app.use("/game-sdk", authenticate, express.static("packages/game-sdk", { dotfiles: "ignore" }));
-
+app.use(
+  "/game-sdk",
+  authenticate,
+  express.static("packages/game-sdk", { dotfiles: "ignore" }),
+);
 
 function normalizeSessionUser(rawSession) {
   if (!rawSession || typeof rawSession !== "object") {
@@ -330,7 +359,9 @@ async function resolveSessionFromCookieHeader(cookieHeader = "") {
 
 async function authenticate(req, res, next) {
   try {
-    const result = await resolveSessionFromCookieHeader(req.headers.cookie || "");
+    const result = await resolveSessionFromCookieHeader(
+      req.headers.cookie || "",
+    );
     if (result.error) {
       return res.status(result.status).json({ error: result.error });
     }
@@ -346,7 +377,10 @@ async function authenticate(req, res, next) {
 io.use(async (socket, next) => {
   try {
     const origin = socket.handshake.headers.origin || "";
-    const host = socket.handshake.headers["x-forwarded-host"] || socket.handshake.headers.host || "";
+    const host =
+      socket.handshake.headers["x-forwarded-host"] ||
+      socket.handshake.headers.host ||
+      "";
     if (!isAllowedOriginValue(origin, host)) {
       return next(new Error("INVALID_ORIGIN"));
     }
@@ -482,7 +516,10 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     return res.status(415).json({ error: "JSON_REQUIRED" });
   }
   const { gameId: rawGameId, action, idempotencyKey, payload } = req.body ?? {};
-  if (typeof rawGameId !== "string" || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(rawGameId)) {
+  if (
+    typeof rawGameId !== "string" ||
+    !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(rawGameId)
+  ) {
     return res.status(400).json({ error: "INVALID_GAME_ID" });
   }
   const gameId = canonicalizeGameId(rawGameId);
@@ -493,29 +530,61 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
   if (liveCfg && liveCfg.enabled === false) {
     return res.status(422).json({
       error: "GAME_DISABLED",
-      maintenanceMsg: liveCfg.maintenance_msg || "This game is temporarily disabled by an administrator.",
+      maintenanceMsg:
+        liveCfg.maintenance_msg ||
+        "This game is temporarily disabled by an administrator.",
     });
   }
   if (hasExternalEngine) {
     // Note: blackjack-classic is multi-step stateful; keep disabled on single-shot external engine until blackjack_hands DB table is deployed.
     const enabled =
-      (gameId === "sun-stone" && action === "spin" && process.env.ENABLE_SUN_STONE === "true") ||
-      (gameId === "vault-777" && action === "spin" && process.env.ENABLE_VAULT_777 === "true") ||
-      (gameId === "dice-classic" && action === "roll" && process.env.ENABLE_DICE_CLASSIC === "true") ||
-      (gameId === "phantom-touchman" && action === "spin" && process.env.ENABLE_PHANTOM_TOUCHMAN === "true");
+      (gameId === "sun-stone" &&
+        action === "spin" &&
+        process.env.ENABLE_SUN_STONE === "true") ||
+      (gameId === "vault-777" &&
+        action === "spin" &&
+        process.env.ENABLE_VAULT_777 === "true") ||
+      (gameId === "dice-classic" &&
+        action === "roll" &&
+        process.env.ENABLE_DICE_CLASSIC === "true") ||
+      (gameId === "phantom-touchman" &&
+        action === "spin" &&
+        process.env.ENABLE_PHANTOM_TOUCHMAN === "true");
     if (!enabled) return res.status(422).json({ error: "GAME_DISABLED" });
-    if (liveCfg && typeof payload?.bet === "number" && (payload.bet < liveCfg.min_bet || payload.bet > liveCfg.max_bet)) {
-      return res.status(422).json({ error: "BET_OUT_OF_RANGE", minBet: liveCfg.min_bet, maxBet: liveCfg.max_bet });
+    if (
+      liveCfg &&
+      typeof payload?.bet === "number" &&
+      (payload.bet < liveCfg.min_bet || payload.bet > liveCfg.max_bet)
+    ) {
+      return res.status(422).json({
+        error: "BET_OUT_OF_RANGE",
+        minBet: liveCfg.min_bet,
+        maxBet: liveCfg.max_bet,
+      });
     }
     if (!process.env.INTERNAL_ENGINE_SECRET) {
       return res.status(503).json({ error: "ENGINE_UNAVAILABLE" });
     }
     try {
-      const forwardedPayload = gameId === "dice-classic"
-        ? { bet: payload?.bet, target: payload?.target, direction: payload?.direction, rtpBps: liveCfg?.rtp_bps }
-        : gameId === "phantom-touchman"
-          ? { bet: payload?.bet, hauntActive: Boolean(payload?.hauntActive), hauntSpins: Number(payload?.hauntSpins || 0), lockedRows: Array.isArray(payload?.lockedRows) ? payload.lockedRows : [], rtpBps: liveCfg?.rtp_bps }
-          : { bet: payload?.bet, rtpBps: liveCfg?.rtp_bps };
+      const forwardedPayload =
+        gameId === "dice-classic"
+          ? {
+              bet: payload?.bet,
+              target: payload?.target,
+              direction: payload?.direction,
+              rtpBps: liveCfg?.rtp_bps,
+            }
+          : gameId === "phantom-touchman"
+            ? {
+                bet: payload?.bet,
+                hauntActive: Boolean(payload?.hauntActive),
+                hauntSpins: Number(payload?.hauntSpins || 0),
+                lockedRows: Array.isArray(payload?.lockedRows)
+                  ? payload.lockedRows
+                  : [],
+                rtpBps: liveCfg?.rtp_bps,
+              }
+            : { bet: payload?.bet, rtpBps: liveCfg?.rtp_bps };
       const out = await callEngine("/internal/actions", {
         userId: req.user.id,
         gameId,
@@ -534,16 +603,20 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
   const devEnabled =
     (gameId === "sun-stone" && process.env.ENABLE_SUN_STONE !== "false") ||
     (gameId === "vault-777" && process.env.ENABLE_VAULT_777 !== "false") ||
-    (gameId === "dice-classic" && process.env.ENABLE_DICE_CLASSIC !== "false") ||
-    (gameId === "phantom-touchman" && process.env.ENABLE_PHANTOM_TOUCHMAN !== "false") ||
-    (gameId === "blackjack-classic" && process.env.ENABLE_BLACKJACK_CLASSIC !== "false");
+    (gameId === "dice-classic" &&
+      process.env.ENABLE_DICE_CLASSIC !== "false") ||
+    (gameId === "phantom-touchman" &&
+      process.env.ENABLE_PHANTOM_TOUCHMAN !== "false") ||
+    (gameId === "blackjack-classic" &&
+      process.env.ENABLE_BLACKJACK_CLASSIC !== "false");
   const resolved = devEnabled ? resolveGameAction(gameId, action) : null;
   if (!resolved) {
     return res.status(422).json({ error: "GAME_DISABLED" });
   }
   {
     const key = typeof idempotencyKey === "string" ? idempotencyKey.trim() : "";
-    if (!key || key.length > 128) return res.status(422).json({ error: "INVALID_IDEMPOTENCY_KEY" });
+    if (!key || key.length > 128)
+      return res.status(422).json({ error: "INVALID_IDEMPOTENCY_KEY" });
 
     // Multi-step stateful Blackjack hand handling (server stores deck & hidden dealer hole card).
     if (gameId === "blackjack-classic") {
@@ -552,7 +625,10 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
         return res.status(422).json({ error: parsedOpts.error });
       }
       const opts = parsedOpts.options;
-      const hashPayload = action === "deal" ? { bet: payload?.bet } : { handId: opts.handId || null };
+      const hashPayload =
+        action === "deal"
+          ? { bet: payload?.bet }
+          : { handId: opts.handId || null };
       const requestHash = createHash("sha256")
         .update(JSON.stringify({ gameId, action, payload: hashPayload }))
         .digest("hex");
@@ -580,7 +656,11 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
           return res.status(422).json({ error: "INVALID_BET" });
         }
         if (liveCfg && (bet < liveCfg.min_bet || bet > liveCfg.max_bet)) {
-          return res.status(422).json({ error: "BET_OUT_OF_RANGE", minBet: liveCfg.min_bet, maxBet: liveCfg.max_bet });
+          return res.status(422).json({
+            error: "BET_OUT_OF_RANGE",
+            minBet: liveCfg.min_bet,
+            maxBet: liveCfg.max_bet,
+          });
         }
         if (balanceBefore < bet) {
           return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });
@@ -590,7 +670,10 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
         roundBet = bet;
         deltaVC = view.payout - bet;
         if (view.phase === "player_turn") {
-          if (devBlackjackHands.size >= MAX_DEV_BLACKJACK_HANDS && !devBlackjackHands.has(req.user.id)) {
+          if (
+            devBlackjackHands.size >= MAX_DEV_BLACKJACK_HANDS &&
+            !devBlackjackHands.has(req.user.id)
+          ) {
             const oldestUser = devBlackjackHands.keys().next().value;
             if (oldestUser !== undefined) devBlackjackHands.delete(oldestUser);
           }
@@ -618,7 +701,9 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
         try {
           step = applyBlackjackHandAction(activeHand, action);
         } catch (err) {
-          return res.status(422).json({ error: err.message || "INVALID_ACTION" });
+          return res
+            .status(422)
+            .json({ error: err.message || "INVALID_ACTION" });
         }
         view = step.view;
         roundBet = step.extraDebit;
@@ -655,7 +740,11 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
       return res.status(422).json({ error: "INVALID_BET" });
     }
     if (liveCfg && (bet < liveCfg.min_bet || bet > liveCfg.max_bet)) {
-      return res.status(422).json({ error: "BET_OUT_OF_RANGE", minBet: liveCfg.min_bet, maxBet: liveCfg.max_bet });
+      return res.status(422).json({
+        error: "BET_OUT_OF_RANGE",
+        minBet: liveCfg.min_bet,
+        maxBet: liveCfg.max_bet,
+      });
     }
     const parsedOptions = resolved.parseOptions(payload);
     if (!parsedOptions.ok) {
@@ -681,7 +770,9 @@ app.post("/api/game/action", authenticate, actionLimiter, async (req, res) => {
     if (balanceBefore < bet) {
       return res.status(422).json({ error: "INSUFFICIENT_BALANCE" });
     }
-    const gameResult = resolved.execute(bet, options, { rtpBps: liveCfg?.rtp_bps });
+    const gameResult = resolved.execute(bet, options, {
+      rtpBps: liveCfg?.rtp_bps,
+    });
     const deltaVC = gameResult.payout - bet;
     const balanceAfter = balanceBefore + deltaVC;
     devWallets.set(req.user.id, balanceAfter);
@@ -712,7 +803,11 @@ if (pgPool) {
   });
 }
 const CATALOG_FILE = path.resolve(process.cwd(), "games/catalog.json");
-const gameConfigStore = createGameConfigStore({ pgPool, redis, catalogFile: CATALOG_FILE });
+const gameConfigStore = createGameConfigStore({
+  pgPool,
+  redis,
+  catalogFile: CATALOG_FILE,
+});
 
 function creditDevWallet(userId, amountVC) {
   const safeAmount = Math.max(0, Math.floor(Number(amountVC) || 0));
@@ -768,6 +863,14 @@ app.use(
   }),
 );
 
+app.use(
+  "/api",
+  createComplianceRouter({
+    pgPool,
+    authenticate,
+  }),
+);
+
 function requireAdmin(req, res, next) {
   const user = req.authUser || req.user || req.sessionUser || null;
   if (!user) return res.status(401).json({ error: "LOGIN_REQUIRED" });
@@ -787,11 +890,17 @@ function requireAdmin(req, res, next) {
     Boolean(perms?.["games:read"]) ||
     (email && (allowlist.includes(email) || ownerlist.includes(email)));
   if (!isAdmin) return res.status(403).json({ error: "ADMIN_REQUIRED" });
+  if (!adminMfaSatisfied(user)) {
+    return res.status(403).json({ error: "ADMIN_MFA_REQUIRED" });
+  }
   return next();
 }
 
 function requireAdminMutationOrigin(req, res, next) {
-  if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method) && !isAllowedRequestOrigin(req)) {
+  if (
+    ["POST", "PUT", "PATCH", "DELETE"].includes(req.method) &&
+    !isAllowedRequestOrigin(req)
+  ) {
     return res.status(403).json({ error: "INVALID_ORIGIN" });
   }
   return next();
@@ -803,7 +912,12 @@ app.use(
   requireAdminMutationOrigin,
   pgPool ? attachAccess(pgPool) : (_req, _res, next) => next(),
   requireAdmin,
-  createAdminGamesRouter({ pgPool, redis, configStore: gameConfigStore, requireAdmin })
+  createAdminGamesRouter({
+    pgPool,
+    redis,
+    configStore: gameConfigStore,
+    requireAdmin,
+  }),
 );
 
 if (pgPool) {
@@ -812,7 +926,7 @@ if (pgPool) {
     authenticate,
     requireAdminMutationOrigin,
     attachAccess(pgPool),
-    createAdminUsersRouter({ pgPool, redis })
+    createAdminUsersRouter({ pgPool, redis }),
   );
 } else {
   app.use("/api/admin/users", authenticate, requireAdmin, (_req, res) => {
@@ -873,23 +987,36 @@ function getActiveCatalogGameIds() {
 
 app.get("/play/:gameId", async (req, res) => {
   try {
-    const session = await resolveSessionFromCookieHeader(req.headers.cookie || "");
+    const session = await resolveSessionFromCookieHeader(
+      req.headers.cookie || "",
+    );
     if (session.error) {
-      if (req.headers.accept?.includes("application/json") && !req.headers.accept?.includes("text/html")) {
-        return res.status(session.status).json({ error: session.error, settlementMode: "vc-only" });
+      if (
+        req.headers.accept?.includes("application/json") &&
+        !req.headers.accept?.includes("text/html")
+      ) {
+        return res
+          .status(session.status)
+          .json({ error: session.error, settlementMode: "vc-only" });
       }
       return res.redirect(302, "/?auth=required");
     }
   } catch {
-    return res.status(503).json({ error: "SESSION_UNAVAILABLE", settlementMode: "vc-only" });
+    return res
+      .status(503)
+      .json({ error: "SESSION_UNAVAILABLE", settlementMode: "vc-only" });
   }
   const gameId = String(req.params.gameId || "").trim();
   if (!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(gameId)) {
-    return res.status(404).json({ error: "GAME_NOT_FOUND", settlementMode: "vc-only" });
+    return res
+      .status(404)
+      .json({ error: "GAME_NOT_FOUND", settlementMode: "vc-only" });
   }
   const activeIds = getActiveCatalogGameIds();
   if (!activeIds.has(gameId)) {
-    return res.status(404).json({ error: "GAME_NOT_ACTIVE", settlementMode: "vc-only" });
+    return res
+      .status(404)
+      .json({ error: "GAME_NOT_ACTIVE", settlementMode: "vc-only" });
   }
   return res.redirect(302, `/lobby?game=${encodeURIComponent(gameId)}`);
 });
@@ -949,7 +1076,9 @@ app.use((err, _req, res, _next) => {
 });
 
 httpServer.listen(Number(process.env.PORT || 3000), "0.0.0.0", () => {
-  console.log("Lucky Lounge Gateway ready on 0.0.0.0:" + Number(process.env.PORT || 3000));
+  console.log(
+    "Lucky Lounge Gateway ready on 0.0.0.0:" + Number(process.env.PORT || 3000),
+  );
 });
 
 let shuttingDown = false;

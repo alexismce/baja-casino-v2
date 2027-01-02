@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="/c/Projects/baja-casino-v2"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR" && pwd)"
 
-# Fallback for WSL paths if /c/Projects doesn't exist
-if [[ ! -d "$PROJECT_ROOT" && -d "/mnt/c/Projects/baja-casino-v2" ]]; then
-  PROJECT_ROOT="/mnt/c/Projects/baja-casino-v2"
-fi
-
-if [[ ! -d "$PROJECT_ROOT" ]]; then
-  echo "Project root not found: $PROJECT_ROOT"
+if [[ ! -f "$PROJECT_ROOT/package.json" || ! -d "$PROJECT_ROOT/games" ]]; then
+  echo "Project root not found from script: $PROJECT_ROOT"
   exit 1
 fi
 
@@ -21,19 +17,19 @@ cat << 'EOF' > .vscode/settings.json
 {
   "files.encoding": "utf8",
   "files.eol": "\n",
-  "editor.formatOnSave": true,
   "editor.tabSize": 2,
-  "files.exclude": {
-    "**/node_modules": true,
-    "**/dist": true,
-    "**/coverage": true
+  "editor.insertSpaces": true,
+  "editor.formatOnSave": true,
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/.git/**": true
   },
   "search.exclude": {
-    "**/node_modules": true,
-    "**/dist": true,
-    "**/coverage": true,
-    "**/logs": true
-  }
+    "**/node_modules/**": true,
+    "**/coverage/**": true,
+    "**/dist/**": true
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell"
 }
 EOF
 
@@ -43,9 +39,7 @@ cat << 'EOF' > .vscode/extensions.json
   "recommendations": [
     "dbaeumer.vscode-eslint",
     "esbenp.prettier-vscode",
-    "eamodio.gitlens",
-    "rangav.vscode-thunder-client",
-    "GitHub.copilot"
+    "ms-playwright.playwright"
   ]
 }
 EOF
@@ -56,40 +50,27 @@ cat << 'EOF' > .vscode/tasks.json
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Start: web-gateway",
-      "type": "shell",
-      "command": "npm start",
-      "options": { "cwd": "${workspaceFolder}/apps/web-gateway" },
-      "isBackground": true,
-      "presentation": { "group": "services", "panel": "dedicated" }
-    },
-    {
-      "label": "Start: game-engine",
-      "type": "shell",
-      "command": "npm start",
-      "options": { "cwd": "${workspaceFolder}/services/game-engine" },
-      "isBackground": true,
-      "presentation": { "group": "services", "panel": "dedicated" }
-    },
-    {
-      "label": "Start: worker",
-      "type": "shell",
-      "command": "npm start",
-      "options": { "cwd": "${workspaceFolder}/services/worker" },
-      "isBackground": true,
-      "presentation": { "group": "services", "panel": "dedicated" }
-    },
-    {
-      "label": "Start: All Services",
-      "dependsOn": ["Start: web-gateway", "Start: game-engine", "Start: worker"],
-      "dependsOrder": "parallel",
-      "problemMatcher": []
-    },
-    {
-      "label": "Test: Run npm test",
+      "label": "baja: test",
       "type": "shell",
       "command": "npm test",
       "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "baja: check engine",
+      "type": "shell",
+      "command": "node --check services/game-engine/server.js && node --check services/game-engine/security/verifySignature.js && node --check services/game-engine/wallet/transaction.js"
+    },
+    {
+      "label": "baja: gateway",
+      "type": "shell",
+      "command": "npm run gateway",
+      "isBackground": true
+    },
+    {
+      "label": "baja: engine",
+      "type": "shell",
+      "command": "npm run engine",
+      "isBackground": true
     }
   ]
 }
@@ -101,9 +82,7 @@ if command -v code >/dev/null 2>&1; then
   EXTENSIONS=(
     "dbaeumer.vscode-eslint"
     "esbenp.prettier-vscode"
-    "eamodio.gitlens"
-    "rangav.vscode-thunder-client"
-    "GitHub.copilot"
+    "ms-playwright.playwright"
   )
   for ext in "${EXTENSIONS[@]}"; do
     code --install-extension "$ext" --force

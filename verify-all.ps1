@@ -5,8 +5,7 @@
   runs Playwright E2E against Railway and/or baja-casino.com, and checks live production endpoints.
 
 .USAGE
-  cd C:\Projects\baja-casino-v2
-  .\verify-all.ps1                  # Run everything (local + Railway + baja-casino.com)
+  pwsh -File <repo>\verify-all.ps1  # Run everything (local + Railway + baja-casino.com) from any working directory
   .\verify-all.ps1 -SkipE2E         # Quick local + live curl verification
   .\verify-all.ps1 -CommitPush      # Also stage, commit, and push if there are changes
 
@@ -25,6 +24,8 @@ param(
 $ErrorActionPreference = "Stop"
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $Summary = New-Object System.Collections.Generic.List[string]
+$RepoRoot = (Resolve-Path $PSScriptRoot).Path
+Push-Location $RepoRoot
 
 function Write-Section([string]$Title) {
   Write-Host "`n================================================================" -ForegroundColor Cyan
@@ -36,7 +37,8 @@ function Record-Status([string]$Label, [bool]$Ok, [string]$Detail = "") {
   if ($Ok) {
     Write-Host "[OK]   $Label $Detail" -ForegroundColor Green
     $Summary.Add("[OK]   $Label $Detail")
-  } else {
+  }
+  else {
     Write-Host "[FAIL] $Label $Detail" -ForegroundColor Red
     $Summary.Add("[FAIL] $Label $Detail")
   }
@@ -47,7 +49,7 @@ function Record-Status([string]$Label, [bool]$Ok, [string]$Detail = "") {
 # ==============================================================================
 Write-Section "1. Git & Workspace Check"
 if (-not (Test-Path "package.json") -or -not (Test-Path "games\catalog.json")) {
-  throw "Run this script from C:\Projects\baja-casino-v2"
+  throw "Unable to locate repository files under $RepoRoot"
 }
 
 $branch = (git branch --show-current).Trim()
@@ -99,10 +101,12 @@ foreach ($g in $catalog.games) {
     if ($LASTEXITCODE -ne 0) {
       Write-Host "[!] Syntax error in $entryPath" -ForegroundColor Red
       $manifestOk = $false
-    } else {
+    }
+    else {
       Write-Host "  + $id [$($m.mode)] OK" -ForegroundColor DarkGreen
     }
-  } else {
+  }
+  else {
     Write-Host "  - $id [$($m.mode)] (no index.js at games/$id/index.js)" -ForegroundColor DarkYellow
   }
 }
@@ -144,7 +148,8 @@ if ($CommitPush) {
     git commit -m $CommitMessage
     git push origin $branch
     Record-Status "Git commit & push" $true "Pushed to origin/$branch"
-  } else {
+  }
+  else {
     Write-Host "Working tree clean — nothing to commit." -ForegroundColor DarkGray
     Record-Status "Git commit & push" $true "Already clean"
   }
@@ -155,21 +160,21 @@ if ($CommitPush) {
 # ==============================================================================
 Write-Section "7. Live Production Endpoint Checks"
 foreach ($target in @(
-  @{ Name = "Railway"; Base = $RailwayUrl },
-  @{ Name = "Prod";    Base = $ProdUrl }
-)) {
+    @{ Name = "Railway"; Base = $RailwayUrl },
+    @{ Name = "Prod"; Base = $ProdUrl }
+  )) {
   $name = $target.Name
   $base = $target.Base
 
   # Catalog check
   $catBody = curl.exe -sS "$base/games/catalog.json"
   $hasVault = [bool]($catBody -match "vault-777")
-  $hasBJ    = [bool]($catBody -match "blackjack-classic")
+  $hasBJ = [bool]($catBody -match "blackjack-classic")
   Record-Status "$name /games/catalog.json" ($hasVault -and $hasBJ) "vault-777=$hasVault, blackjack-classic=$hasBJ"
 
   # pageShell.js cache & patch check
   $shellBody = curl.exe -sS "$base/core/pageShell.js"
-  $hasPatch  = [bool]($shellBody -match 'window\.location\.pathname === "/lobby"')
+  $hasPatch = [bool]($shellBody -match 'window\.location\.pathname === "/lobby"')
   $cacheLine = (curl.exe -sSI "$base/core/pageShell.js" | Select-String "cf-cache-status|Age:") -join " | "
   Record-Status "$name /core/pageShell.js" $hasPatch $cacheLine
 }
@@ -195,7 +200,8 @@ if (-not $SkipE2E) {
   npm run test:e2e
   $prodE2eOk = ($LASTEXITCODE -eq 0)
   Record-Status "Playwright E2E ($ProdUrl)" $prodE2eOk
-} else {
+}
+else {
   Write-Host "`n[=] Skipped Playwright E2E (-SkipE2E)" -ForegroundColor Yellow
 }
 
@@ -206,7 +212,8 @@ Write-Section "FINAL VERIFICATION SUMMARY"
 foreach ($line in $Summary) {
   if ($line.StartsWith("[OK]")) {
     Write-Host "  $line" -ForegroundColor Green
-  } else {
+  }
+  else {
     Write-Host "  $line" -ForegroundColor Red
   }
 }

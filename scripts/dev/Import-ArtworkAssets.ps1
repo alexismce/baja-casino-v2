@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if (-not $SourceDir) {
-  $SourceDir = Join-Path $repoRoot "docs\art-direction\source-archive\desktop-assets"
+  $SourceDir = Join-Path $repoRoot "docs\art-direction\artwork-inbox-refs"
 }
 $toolsPath = Join-Path $repoRoot "scripts\dev\BajaTools.ps1"
 if (Test-Path -LiteralPath $toolsPath) {

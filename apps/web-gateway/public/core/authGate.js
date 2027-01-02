@@ -14,7 +14,6 @@ function getOrCreateAuthDeferred() {
   return window.__bcAuthDeferred;
 }
 
-
 function mountVerificationBanner(user) {
   if (!user || user.emailVerified || !user.email) return;
   if (document.getElementById("gate-verify-banner")) return;
@@ -103,11 +102,22 @@ function resolveAuth(user) {
   }
   document.body?.classList.remove("auth-pending", "auth-locked");
   document.getElementById(GATE_ID)?.remove();
-  window.dispatchEvent(new CustomEvent("bc:auth-unlocked", { detail: { user } }));
+  window.dispatchEvent(
+    new CustomEvent("bc:auth-unlocked", { detail: { user } }),
+  );
   return user;
 }
 
-function buildInputField({ id, labelText, type, placeholder, autocomplete, minLength, maxLength, required }) {
+function buildInputField({
+  id,
+  labelText,
+  type,
+  placeholder,
+  autocomplete,
+  minLength,
+  maxLength,
+  required,
+}) {
   const wrap = document.createElement("label");
   wrap.className = "auth-gate-field";
 
@@ -170,7 +180,8 @@ function mountAuthGate(initialMode = "login") {
 
   const subtitle = document.createElement("p");
   subtitle.className = "auth-gate-subtitle";
-  subtitle.textContent = "Private Members Lounge · Sign in or create an account to enter and play.";
+  subtitle.textContent =
+    "Private Members Lounge · Sign in or create an account to enter and play.";
 
   brand.append(mark, title, subtitle);
 
@@ -238,14 +249,32 @@ function mountAuthGate(initialMode = "login") {
 
   const footerNote = document.createElement("p");
   footerNote.className = "auth-gate-note";
-  footerNote.textContent = "Virtual Credits entertainment only · 18+ · No real-money rails";
+  footerNote.textContent =
+    "Virtual Credits entertainment only · 18+ · No real-money rails";
   const termsWrap = document.createElement("label");
   termsWrap.className = "auth-gate-terms";
   const termsBox = document.createElement("input");
   termsBox.type = "checkbox";
   termsBox.id = "gate-accepted-terms";
   termsBox.name = "acceptedTerms";
-  termsWrap.append(termsBox, document.createTextNode(" I confirm I am 18+ and accept the Terms & Conditions."));
+  termsWrap.append(
+    termsBox,
+    document.createTextNode(
+      " I confirm I am 18+ and accept the Terms & Conditions.",
+    ),
+  );
+  const privacyWrap = document.createElement("label");
+  privacyWrap.className = "auth-gate-terms";
+  const privacyBox = document.createElement("input");
+  privacyBox.type = "checkbox";
+  privacyBox.id = "gate-accepted-privacy";
+  privacyBox.name = "acceptedPrivacy";
+  privacyWrap.append(
+    privacyBox,
+    document.createTextNode(
+      " I accept the Privacy Policy and data processing notice.",
+    ),
+  );
 
   const otpField = buildInputField({
     id: "gate-otp",
@@ -260,7 +289,16 @@ function mountAuthGate(initialMode = "login") {
   otpField.wrap.classList.add("is-hidden");
   otpField.input.inputMode = "numeric";
 
-  form.append(userField.wrap, displayField.wrap, passField.wrap, otpField.wrap, termsWrap, errorEl, submitBtn);
+  form.append(
+    userField.wrap,
+    displayField.wrap,
+    passField.wrap,
+    otpField.wrap,
+    termsWrap,
+    privacyWrap,
+    errorEl,
+    submitBtn,
+  );
   card.append(brand, tabs, form, footerNote);
   overlay.append(backdrop, audioCorner, card);
   document.body.append(overlay);
@@ -275,10 +313,14 @@ function mountAuthGate(initialMode = "login") {
     tabRegister.setAttribute("aria-selected", String(isReg));
     displayField.wrap.classList.toggle("is-hidden", !isReg);
     termsWrap.classList.toggle("is-hidden", !isReg);
+    privacyWrap.classList.toggle("is-hidden", !isReg);
     termsBox.required = isReg;
+    privacyBox.required = isReg;
     if (pendingOtpUserId) setOtpStep(false);
     passField.input.autocomplete = isReg ? "new-password" : "current-password";
-    submitBtn.textContent = isReg ? "Create Account & Enter" : "Sign In & Enter";
+    submitBtn.textContent = isReg
+      ? "Create Account & Enter"
+      : "Sign In & Enter";
     errorEl.textContent = "";
   }
 
@@ -294,10 +336,16 @@ function mountAuthGate(initialMode = "login") {
   let pendingOtpUserId = null;
 
   function setOtpStep(on) {
-    [userField.wrap, displayField.wrap, passField.wrap, termsWrap].forEach((el) => el.classList.toggle("is-hidden", on));
+    [userField.wrap, displayField.wrap, passField.wrap, termsWrap].forEach(
+      (el) => el.classList.toggle("is-hidden", on),
+    );
     otpField.wrap.classList.toggle("is-hidden", !on);
     form.noValidate = on;
-    submitBtn.textContent = on ? "Verify & Enter" : (mode === "register" ? "Create Account & Enter" : "Sign In & Enter");
+    submitBtn.textContent = on
+      ? "Verify & Enter"
+      : mode === "register"
+        ? "Create Account & Enter"
+        : "Sign In & Enter";
     if (!on) {
       pendingOtpUserId = null;
       otpField.input.value = "";
@@ -319,7 +367,8 @@ function mountAuthGate(initialMode = "login") {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.ok || !data.user) {
-        errorEl.textContent = data.message || "Invalid or expired 6-digit code.";
+        errorEl.textContent =
+          data.message || "Invalid or expired 6-digit code.";
         return;
       }
       pendingOtpUserId = null;
@@ -342,16 +391,48 @@ function mountAuthGate(initialMode = "login") {
     const username = userField.input.value.trim();
     const password = passField.input.value;
     const displayName = displayField.input.value.trim();
-    const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
-    const email = (document.getElementById("bc-email-input")?.value || "").trim();
-    const countryCode = document.getElementById("bc-country-select")?.value || "MX";
+    const endpoint =
+      mode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const email = (
+      document.getElementById("bc-email-input")?.value || ""
+    ).trim();
+    const countryCode =
+      document.getElementById("bc-country-select")?.value || "MX";
     const city = (document.getElementById("bc-city-input")?.value || "").trim();
-    const phone = (document.getElementById("bc-phone-input")?.value || "").trim();
-    const whatsapp = (document.getElementById("bc-whatsapp-input")?.value || "").trim() || phone;
-    const promoCode = (document.getElementById("bc-promo-input")?.value || "").trim();
+    const phone = (
+      document.getElementById("bc-phone-input")?.value || ""
+    ).trim();
+    const whatsapp =
+      (document.getElementById("bc-whatsapp-input")?.value || "").trim() ||
+      phone;
+    const promoCode = (
+      document.getElementById("bc-promo-input")?.value || ""
+    ).trim();
+    const dateOfBirth = document.getElementById("bc-dob-input")?.value || "";
+    const stateSelect = document.getElementById("bc-state-select")?.value || "";
+    const stateOther = document.getElementById("bc-state-other")?.value || "";
+    const stateCode = countryCode === "OTHER" ? stateOther : stateSelect;
+    const termsVersion = "mx-vc-2027-01-01";
+    const privacyVersion = "mx-privacy-2027-01-01";
     const body =
       mode === "register"
-        ? { username, password, displayName, email, countryCode, city, phone, whatsapp, promoCode, acceptedTerms: termsBox.checked }
+        ? {
+            username,
+            password,
+            displayName,
+            email,
+            dateOfBirth,
+            countryCode,
+            stateCode,
+            city,
+            phone,
+            whatsapp,
+            promoCode,
+            acceptedTerms: termsBox.checked,
+            termsVersion,
+            acceptedPrivacy: privacyBox.checked,
+            privacyVersion,
+          }
         : { username, password };
 
     try {
@@ -365,7 +446,8 @@ function mountAuthGate(initialMode = "login") {
       if (res.ok && data?.requires2FA) {
         pendingOtpUserId = data.userId;
         setOtpStep(true);
-        errorEl.textContent = "We emailed you a 6-digit code. Enter it to finish signing in.";
+        errorEl.textContent =
+          "We emailed you a 6-digit code. Enter it to finish signing in.";
         otpField.input.focus();
         return;
       }
@@ -383,7 +465,9 @@ function mountAuthGate(initialMode = "login") {
       if (mode === "register" && data.requiresEmailVerification) {
         mountVerificationBanner(data.user);
         syncMode("login");
-        errorEl.textContent = data.message || "Check your email to confirm your account before signing in.";
+        errorEl.textContent =
+          data.message ||
+          "Check your email to confirm your account before signing in.";
         return;
       }
       mountVerificationBanner(data.user);
@@ -415,7 +499,7 @@ export function waitForAuthenticatedUser() {
           const data = await res.json().catch(() => ({}));
           if (data?.ok && data.user) {
             mountVerificationBanner(data.user);
-      resolveAuth(data.user);
+            resolveAuth(data.user);
             return;
           }
         }
@@ -423,12 +507,11 @@ export function waitForAuthenticatedUser() {
         // Fall through to locked login gate when session verification fails.
       }
       const params = new URLSearchParams(window.location.search);
-      const initialMode = params.get("mode") === "register" ? "register" : "login";
+      const initialMode =
+        params.get("mode") === "register" ? "register" : "login";
       mountAuthGate(initialMode);
     })();
   }
 
   return deferred.promise;
 }
-
-

@@ -2,7 +2,7 @@
 
 ## 1. Architecture & Services
 
-- **Repo root:** `C:\Projects\baja-casino-v2`
+- **Repo root:** The directory containing this `AGENTS.md` file.
 - **Stack:** Node.js, Express, Socket.IO, Phaser 4 / WebGL, PostgreSQL, Redis, SQLite (where applicable)
 - **Railway Services (live):**
   - `web-gateway` — HTTP/Express API, Socket.IO, frontend static assets (`apps/web-gateway/`)
@@ -16,7 +16,7 @@
 ## 2. Branching & Deployment Safety
 
 - **Protect `main`:** Do not push directly to `main`. Always work on a feature branch (e.g., `fix/antigravity-frontend`, `feat/ledger-hardening`).
-- **Keep Antigravity / cloud edits isolated:** Pull and verify diffs (`git status`, `git diff`) against `C:\Projects\baja-casino-v2` before merging.
+- **Keep Antigravity / cloud edits isolated:** Pull and verify diffs (`git status`, `git diff`) from the repository root before merging.
 - **Secrets:** Never commit `.env` files, GitHub tokens, or raw `DATABASE_URL` strings. Use Railway environment variables (`${{ Postgres.DATABASE_URL }}`).
 - **Deploy gate:** Do not apply DB migrations, force-push, or deploy to Railway without explicit user approval and a clean `npm test` pass.
 
